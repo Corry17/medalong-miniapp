@@ -1,0 +1,25 @@
+{
+  "easycom": {
+    "autoscan": true
+  },
+  "pages": [
+    {
+      "path": "pages/hello/index",
+      "style": {
+        "navigationBarTitleText": "接口联调"
+      }
+    },
+    {
+      "path": "pages/spike/index",
+      "style": {
+        "navigationBarTitleText": "长连接压测"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTitleText": "安诊同行",
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "backgroundColor": "#F5F7FA"
+  }
+}

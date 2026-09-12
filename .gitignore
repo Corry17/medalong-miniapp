@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------- 前端（uni-app / node） ----------
+node_modules/
+unpackage/
+.hbuilderx/
+*.local
+pnpm-debug.log*

@@ -1,0 +1,67 @@
+name: medalong-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: medalong
+      POSTGRES_USER: medalong
+      POSTGRES_PASSWORD: medalong_dev_pwd
+      TZ: Asia/Shanghai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # 首次启动自动执行 db/init 下的脚本（按文件名排序）
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medalong -d medalong"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+  # 本地对象存储，替代线上的 OSS/COS：存录音分片、检查报告图片
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: medalong
+      MINIO_ROOT_PASSWORD: medalong_dev_pwd
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  backend:
+    build:
+      context: ./backend
+      target: dev
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://medalong:medalong_dev_pwd@postgres:5432/medalong
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT: http://minio:9000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    profiles: ["full"]   # 默认只起依赖，本机跑 uvicorn；make dev-up --profile full 才起容器
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:

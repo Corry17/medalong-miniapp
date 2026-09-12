@@ -1,0 +1,23 @@
+{
+  "name": "安诊同行",
+  "appid": "",
+  "description": "AI 老人就医陪伴：诊前准备、诊中实时陪伴、诊后总结",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "vueVersion": "3",
+  "mp-weixin": {
+    "appid": "wxb2b01ae53b9f7328",
+    "setting": {
+      "urlCheck": false,
+      "minified": true
+    },
+    "usingComponents": true,
+    "permission": {},
+    "requiredPrivateInfos": []
+  },
+  "h5": {
+    "router": {
+      "base": "/"
+    }
+  }
+}
