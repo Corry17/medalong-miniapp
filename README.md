@@ -25,10 +25,10 @@ AI 老人就医陪伴小程序（前后端一体化 monorepo）。覆盖三大�
 medalong-miniapp/
 ├── backend/            Python 3.11 + FastAPI 服务端
 ├── frontend/           uni-app（Vue3 + Vite + TS）小程序端
-├── db/                 建库 / 初始化 / 种子数据 SQL
+├── db/                 建表约定（schema 走 Alembic，种子走 Python）
 ├── deploy/             部署编排与运维脚本
 ├── docs/               架构、API、部署文档
-├── docker-compose.yml  本地开发依赖（Postgres / Redis / MinIO）
+├── docker-compose.yml  本地开发依赖（MySQL / Redis / MinIO）
 └── Makefile            常用命令入口
 ```
 
@@ -215,19 +215,12 @@ frontend/
 录音与 WebSocket 这类需要 mount/unmount 管理的逻辑放 `composables/`。
 适老化基线见 [frontend/README.md](frontend/README.md)。
 
-## db/ —— 建库脚本放这里
+## db/ —— 建表约定放这里
 
-```
-db/
-├── init/       容器首次启动自动执行的 SQL（compose 已挂载到 postgres 的
-│               docker-entrypoint-initdb.d，按文件名排序）
-├── seeds/      基础字典与演示数据（科室、常见症状、常用药）
-└── scripts/    维护 SQL 与工具：schema 导出、索引重建、数据清理
-```
-
-分工：**日常表结构变更走 `backend/migrations/`（Alembic）**，`db/init/` 只放扩展启用、
-库与角色初始化，以及从迁移导出的全量 schema 快照，用于全新环境一键建库。
-两者不要各写一份、各自演进。表设计待数据库详细需求确认后补充，细节见 [db/README.md](db/README.md)。
+表结构只走 `backend/migrations/`（Alembic），种子数据只走 `make seed`（`app.scripts.seed`）。
+本地 `make dev-up` 起的是空库，再 `make migrate` 建表；线上同样只跑迁移。
+字符集、时区、`ngram_token_size` 在 `docker-compose.yml` 的 `command` 里给，线上由云数据库
+参数组负责。主键、密文列、全文索引等写迁移时要遵守的约定见 [db/README.md](db/README.md)。
 
 ## deploy/ —— 部署脚本放这里
 
@@ -272,7 +265,7 @@ make install                            # 建 backend/.venv 并装依赖
 make backend                            # http://127.0.0.1:8000/docs
 ```
 
-当前接口不依赖数据库，第一次跑通不用起 Postgres。
+当前接口不依赖数据库，第一次跑通不用起 MySQL。
 
 ## 2. 验证后端
 
@@ -387,7 +380,7 @@ cd backend
 
 ```bash
 cd backend && alembic init -t async migrations   # 首次生成 alembic.ini 与 migrations/env.py
-make dev-up && make migrate                      # 起 Postgres/Redis/MinIO 并建表
+make dev-up && make migrate                      # 起 MySQL/Redis/MinIO 并建表
 ```
 
 ---
@@ -419,8 +412,8 @@ make dev-up && make migrate                      # 起 Postgres/Redis/MinIO 并�
    环境变量按 `backend/.env.example` 填、`WEB_CONCURRENCY` 保持 1
 3. 前端 `.env.production` 设 `VITE_API_MODE=cloudrun`，填环境 ID 与服务名，
    `make frontend-build` 后上传体验版
-4. 数据库：云托管内置的是 MySQL，本项目用 Postgres，需单独买 TencentDB for PostgreSQL，
-   与云托管选同地域同 VPC 同子网，安全组放通 5432，服务里开启「私有网络」走内网地址
+4. 数据库：用云托管内置的 MySQL，或单独买 TencentDB for MySQL（双节点 + InnoDB），
+   与云托管选同地域同 VPC 同子网，安全组放通 3306，服务里开启「私有网络」走内网地址
 5. **关掉公网出口后必须在 VPC 里配 NAT 网关**，否则调不到外部 AI 供应商
 6. arq worker 会被缩容到 0 导致用药提醒不推送，单独建 worker 服务并把最小实例数设为 ≥1
 

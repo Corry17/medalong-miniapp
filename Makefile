@@ -12,8 +12,8 @@ help: ## 显示可用命令
 
 # ---------- 本地依赖 ----------
 .PHONY: dev-up dev-down dev-logs
-dev-up: ## 启动本地依赖（postgres/redis/minio）
-	$(COMPOSE) up -d postgres redis minio
+dev-up: ## 启动本地依赖（mysql/redis/minio）
+	$(COMPOSE) up -d mysql redis minio
 
 dev-down: ## 停止并清理本地依赖
 	$(COMPOSE) down

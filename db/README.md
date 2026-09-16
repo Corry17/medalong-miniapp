@@ -1,35 +1,36 @@
-# 数据库脚本
+# 数据库约定
 
-## 目录分工
+表结构只走 Alembic（`backend/migrations/`），种子数据只走 Python（`make seed` → `app.scripts.seed`）。
+本地：`make dev-up` 起空库，再 `make migrate`。线上同样只跑迁移，不另挂 SQL 快照。
 
-| 目录 | 放什么 | 何时执行 |
-| --- | --- | --- |
-| `init/` | 扩展启用、库与角色初始化、全量 schema 快照 | 全新环境首次建库（容器启动自动执行，按文件名排序） |
-| `seeds/` | 基础字典与演示数据（科室、常见症状、常用药名） | 建库后手动执行，`make seed` |
-| `scripts/` | 运维 SQL：索引重建、慢查询排查、过期数据清理 | 按需 |
+字符集、排序规则、时区、`ngram_token_size` 在 `docker-compose.yml` 的 `command` 里给
+（`ngram_token_size` 是只读启动参数，SQL 改不了）。线上由云数据库参数组负责。
 
-命名用 `NN_描述.sql` 前缀保证执行顺序，例如 `01_extensions.sql`、`02_schema.sql`。
+备份脚本在 `deploy/scripts/backup_db.sh`，不放这里。
 
-## 与 Alembic 的关系
+## 建表约定（写迁移时按这个来）
 
-**表结构的唯一权威来源是 `backend/migrations/versions/` 里的 Alembic 迁移。**
-`init/` 下的 schema 快照由迁移导出，不手工维护：
-
-```bash
-cd backend && alembic upgrade head
-bash db/scripts/dump_schema.sh        # 导出快照到 db/init/02_schema.sql
-```
-
-新环境两种建库方式，任选其一，不要混用：
-
-1. 空库 + `alembic upgrade head`（推荐，线上用这个）
-2. 空库 + `db/init/*.sql` 快照（本地起容器时自动走这条）
+- **主键**：`BIGINT UNSIGNED AUTO_INCREMENT`。InnoDB 主键就是聚簇索引，随机 UUID 会持续页分裂
+  并让所有二级索引膨胀，`consultation_message` 这种写密集表最先受影响。需要对外暴露 ID 的表
+  （目前只有 `consultation`）另开一列 `public_id CHAR(26)` 存 ULID。
+- **字符集**：每张表的 DDL 里显式写 `CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci`，
+  不要依赖库级默认——这样本地与云上参数组不一致时也不会出现差异。
+- **时间**：一律 `DATETIME(3)` 存 UTC。不要用 `TIMESTAMP`，它按会话时区来回转换，和 `DATETIME`
+  混用必然出现偏移。
+- **状态枚举**：用 `VARCHAR(32)` + 应用层校验，不用 DB `ENUM`。`consultation.status` 这类枚举要
+  频繁扩值，`ENUM` 改顺序或删值就得重建表。
+- **密文**：用 `VARBINARY`，不能用 `VARCHAR`（字符集转换会破坏字节）。配套三列：密文、
+  `content_iv BINARY(12)`、`key_version SMALLINT UNSIGNED`。没有 `key_version` 的话密钥一轮换，
+  旧数据就永久解不开了。
+- **中文检索**：用 `ngram` 全文索引（`WITH PARSER ngram`），MySQL 没有 `pg_trgm`。
 
 ## 待办
 
-表结构设计待数据库详细需求确认后补充。届时需要一并明确：
-
-- 敏感字段（身份证、手机号、病历文本）的加密与脱敏边界
+- 敏感字段加密：`consultation_message`、`patient_info.medical_history` / `allergy`、
+  `consultation_card.card_text`、`consultation_summary.summary_json` 一律按加密列建表
+  （密文列 + `_iv BINARY(12)` + `key_version`）。测试期 `key_version=0`、IV 为 NULL，
+  把 UTF-8 明文（摘要为 UTF-8 JSON）直接写入密文列；上线打开 AES-256-GCM 后不用改表。
+  需要被 SQL 查询的字段（如 `next_visit_date`）保持明文列。密文列用 `VARBINARY` / `MEDIUMBLOB`，
+  不能用 `VARCHAR` / `TEXT` / `JSON`。
 - 录音与转写文本的留存周期，以及到期清理任务
-- 家庭 / 成员角色对老人档案的读写权限矩阵
 - 就诊、转写、提醒三类高增长表的分区或归档策略

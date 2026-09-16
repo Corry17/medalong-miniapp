@@ -6,7 +6,7 @@ ENV PYTHONUNBUFFERED=1 \
     TZ=Asia/Shanghai
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        curl postgresql-client tzdata \
+        curl default-mysql-client tzdata \
     && rm -rf /var/lib/apt/lists/*
 
 # ---------- 依赖层：单独 COPY 依赖清单，利用缓存 ----------

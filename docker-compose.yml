@@ -1,21 +1,27 @@
 name: medalong-dev
 
 services:
-  postgres:
-    image: postgres:16-alpine
+  mysql:
+    image: mysql:8.0
+    command:
+      # 中文与 emoji 必须 utf8mb4；服务端时区设为 UTC，入库统一 UTC，展示时区交给应用层
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+      # 中文病历的模糊检索用 ngram 全文索引，token 大小是只读启动参数，只能在这里给
+      - --ngram_token_size=2
     environment:
-      POSTGRES_DB: medalong
-      POSTGRES_USER: medalong
-      POSTGRES_PASSWORD: medalong_dev_pwd
+      MYSQL_DATABASE: medalong
+      MYSQL_USER: medalong
+      MYSQL_PASSWORD: medalong_dev_pwd
+      MYSQL_ROOT_PASSWORD: medalong_root_dev_pwd
       TZ: Asia/Shanghai
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      - pgdata:/var/lib/postgresql/data
-      # 首次启动自动执行 db/init 下的脚本（按文件名排序）
-      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - mysqldata:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U medalong -d medalong"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -umedalong -pmedalong_dev_pwd --silent"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -47,7 +53,7 @@ services:
       target: dev
     env_file: ./backend/.env
     environment:
-      DATABASE_URL: postgresql+asyncpg://medalong:medalong_dev_pwd@postgres:5432/medalong
+      DATABASE_URL: mysql+asyncmy://medalong:medalong_dev_pwd@mysql:3306/medalong
       REDIS_URL: redis://redis:6379/0
       S3_ENDPOINT: http://minio:9000
     ports:
@@ -55,13 +61,13 @@ services:
     volumes:
       - ./backend:/app
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       redis:
         condition: service_started
     profiles: ["full"]   # 默认只起依赖，本机跑 uvicorn；make dev-up --profile full 才起容器
 
 volumes:
-  pgdata:
+  mysqldata:
   redisdata:
   miniodata:

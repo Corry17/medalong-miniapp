@@ -30,7 +30,7 @@ make backend         # 开发服务 http://127.0.0.1:8000/docs
 ## 常用命令
 
 ```bash
-make dev-up            # 起 Postgres / Redis / MinIO
+make dev-up            # 起 MySQL / Redis / MinIO
 make backend           # uvicorn 热重载
 make migration m="xxx" # 生成迁移
 make migrate           # 执行迁移

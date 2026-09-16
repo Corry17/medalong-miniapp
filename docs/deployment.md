@@ -36,9 +36,10 @@ ICP 备案、不需要自己配证书。走 CVM 路线时微信要求 `request` 
 
 ### 数据库与网络
 
-云托管内置数据库是 MySQL，本项目用 Postgres，需要单独买 TencentDB for PostgreSQL：
+本项目用 MySQL 8.0，可以直接用云托管内置的 MySQL，或单独买 TencentDB for MySQL
+（双节点一主一备 + InnoDB，测试期单节点也够）：
 
-- 数据库与云托管选**同地域、同 VPC、同子网**，安全组放通 TCP 5432
+- 数据库与云托管选**同地域、同 VPC、同子网**，安全组放通 TCP 3306
 - 在服务设置里开启「私有网络」并绑定该 VPC，代码用内网地址连接
 - **关掉公网出口后必须在 VPC 里配 NAT 网关**，否则调用外部 AI 供应商的请求出不去
 - Redis 同理，用 VPC 内的云数据库 Redis
@@ -87,7 +88,7 @@ bash deploy/scripts/backup_db.sh       # 手动备份（也建议配每日 cron�
 
 | 环境 | 用途 | 数据库 | 说明 |
 | --- | --- | --- | --- |
-| local | 本机开发 | docker compose 起的 Postgres | AI 供应商用 mock，不产生费用 |
+| local | 本机开发 | docker compose 起的 MySQL | AI 供应商用 mock，不产生费用 |
 | staging | 联调与小程序体验版 | 云数据库（低配） | 真 AI Key，脱敏数据 |
 | prod | 正式版 | 云数据库（高可用 + 备份） | 变更必须走发布脚本 |
 

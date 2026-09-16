@@ -17,7 +17,7 @@
      ├─ realtime/*      房间与连接管理（Redis Pub/Sub 跨实例广播）
      └─ workers/*       异步任务：摘要生成、用药提醒推送
         ▼
-   PostgreSQL 16      Redis 7            对象存储（OSS/COS/MinIO）
+   MySQL 8.0          Redis 7            对象存储（OSS/COS/MinIO）
    业务与病历数据      会话/房间/限流/队列   录音分片、报告图片
 ```
 
@@ -69,7 +69,11 @@
 
 ## 技术选型理由（简要）
 
-- **异步 SQLAlchemy 2.0 + asyncpg**：WebSocket 长连接与 LLM 流式响应都是 IO 密集。
+- **异步 SQLAlchemy 2.0 + asyncmy**：WebSocket 长连接与 LLM 流式响应都是 IO 密集。
 - **arq 而非 Celery**：任务少、全异步栈，避免再引入独立的同步 worker 运行时。
-- **Postgres 而非 MySQL**：`JSONB` 存 AI 结构化输出很顺手，后续做知识检索可直接上 `pgvector`。
+- **MySQL 8.0 而非 Postgres**：用腾讯云 TencentDB for MySQL 双节点（一主一备）、InnoDB，
+  运维与备份最省心，团队也更熟。代价要清楚：AI 结构化输出只能用 `JSON` 列，想按字段建索引得先
+  加生成列（`ALTER TABLE ... ADD COLUMN x VARCHAR(64) AS (json_value(...)) STORED` 再建索引）；
+  中文病历检索用 `ngram` 全文索引而不是 `pg_trgm`；后续要做知识检索得外挂向量库（腾讯云
+  VectorDB 或 Milvus），不能像 `pgvector` 那样在库内解决。
 - **供应商抽象**：ASR/LLM 在国内合规环境下大概率会换（讯飞/阿里/腾讯），换供应商只改 `ai/`。
