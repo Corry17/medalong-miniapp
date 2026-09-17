@@ -22,6 +22,12 @@ main:
               -t "$IMAGE:$TAG" -t "$IMAGE:latest" backend
             docker push "$IMAGE:$TAG"
             docker push "$IMAGE:latest"
+            # 轻量机访问不了 Docker Hub；nginx 转存到同一制品库，服务器只 pull CNB。
+            NGINX_TAG="nginx-1.27-alpine"
+            echo "==> cache $IMAGE:$NGINX_TAG"
+            docker pull --platform linux/amd64 nginx:1.27-alpine
+            docker tag nginx:1.27-alpine "$IMAGE:$NGINX_TAG"
+            docker push "$IMAGE:$NGINX_TAG"
         - name: deploy-lighthouse
           image: cnbcool/ssh
           imports: https://cnb.cool/ai-home-care/medalong-secrets/-/blob/main/lighthouse.yml
@@ -41,6 +47,7 @@ main:
               docker pull "${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${CNB_COMMIT_SHORT}"
               docker tag "${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${CNB_COMMIT_SHORT}" \
                 "${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:latest"
+              docker pull "${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:nginx-1.27-alpine"
               IMAGE_REGISTRY="${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}" \
               IMAGE_TAG="${CNB_COMMIT_SHORT}" \
               docker compose -f deploy/compose/docker-compose.test.yml \

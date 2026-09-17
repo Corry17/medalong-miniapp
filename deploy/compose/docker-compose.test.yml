@@ -28,7 +28,9 @@ services:
     command: ["arq", "app.workers.main.WorkerSettings"]
 
   nginx:
-    image: nginx:1.27-alpine
+    # 与 backend 同一制品库；不要写 docker.io/nginx，轻量机访问 Docker Hub 会超时
+    image: ${IMAGE_REGISTRY}:nginx-1.27-alpine
+    pull_policy: missing
     restart: always
     ports:
       - "80:80"

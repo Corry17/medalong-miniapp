@@ -32,7 +32,11 @@ chmod 700 "$DEPLOY_PATH/env"
 echo "==> 设置时区与日志轮转"
 timedatectl set-timezone Asia/Shanghai || true
 cat >/etc/docker/daemon.json <<'JSON'
-{ "log-driver": "json-file", "log-opts": { "max-size": "100m", "max-file": "5" } }
+{
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "100m", "max-file": "5" },
+  "registry-mirrors": ["https://mirror.ccs.tencentyun.com"]
+}
 JSON
 systemctl restart docker
 
