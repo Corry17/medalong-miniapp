@@ -1,27 +1,20 @@
 main:
   push:
-    - name: build-and-deploy
-      docker:
-        image: docker:latest  # 使用带有Docker客户端的镜像
-      stages:
-        # 1. 构建镜像
-        - name: build-image
-          script: |
-            docker build -t ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:latest .
-        # 2. 推送镜像到CNB制品库
-        - name: push-image
-          script: |
-            docker push ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:latest
-        # 3. 通过SSH部署到轻量服务器
-        - name: deploy-to-server
-          image: appleboy/drone-ssh  # 一个常用的SSH插件镜像
+    - stages:
+        - name: deploy-lighthouse
+          image: cnbcool/ssh
+          imports: https://cnb.cool/<组织>/medalong-secrets/-/blob/main/lighthouse.yml
           settings:
-            host: $SERVER_HOST          # 服务器IP，建议在CNB中配置为环境变量
-            username: $SERVER_USER      # SSH用户名，如ubuntu
-            key:
-              from_secret: SSH_PRIVATE_KEY  # 引用CNB中存储的SSH私钥密钥
-            script:
-              - docker pull ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:latest
-              - docker stop fastapi-app || true
-              - docker rm fastapi-app || true
-              - docker run -d --name fastapi-app --restart unless-stopped -p 8000:8000 --env-file /path/to/your/.env ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:latest
+            host: ${SSH_HOST}
+            username: ${SSH_USER}
+            key: $SSH_KEY
+            script: |
+              set -euo pipefail
+              cd /opt/medalong
+              git fetch origin main
+              git reset --hard origin/main
+              docker compose -f deploy/compose/docker-compose.test.yml \
+                --env-file deploy/env/.env.test \
+                up -d --build --remove-orphans
+              curl -fsS http://127.0.0.1/health
+              curl -fsS http://127.0.0.1/ready
