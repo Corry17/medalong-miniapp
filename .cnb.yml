@@ -1,6 +1,26 @@
+# CNB 云端构建并推送制品库，再 SSH 到轻量机 pull + compose up。
+# 密钥在密钥仓 lighthouse.yml：SSH_HOST / SSH_USER / SSH_KEY / CNB_DEPLOY_TOKEN
+#
+# IMAGE_REGISTRY 必须是：${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}
+# 例：docker.cnb.cool/ai-home-care/medalong-miniapp
+
 main:
   push:
-    - stages:
+    - name: build-and-deploy-test
+      services:
+        - docker
+      stages:
+        - name: build-and-push
+          script: |
+            set -euo pipefail
+            IMAGE="${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}"
+            TAG="${CNB_COMMIT_SHORT}"
+            echo "IMAGE_REGISTRY=$IMAGE"
+            echo "IMAGE_TAG=$TAG"
+            docker build --platform linux/amd64 --target prod \
+              -t "$IMAGE:$TAG" -t "$IMAGE:latest" backend
+            docker push "$IMAGE:$TAG"
+            docker push "$IMAGE:latest"
         - name: deploy-lighthouse
           image: cnbcool/ssh
           imports: https://cnb.cool/ai-home-care/medalong-secrets/-/blob/main/lighthouse.yml
@@ -13,11 +33,12 @@ main:
               cd /home/ubuntu/medalong
               git fetch origin main
               git reset --hard origin/main
-              # 登录 CNB 制品库（关键步骤）
-              docker login docker.cnb.cool -u cnb -p ${CNB_DEPLOY_TOKEN}
-
+              echo "${CNB_DEPLOY_TOKEN}" | docker login docker.cnb.cool -u cnb --password-stdin
+              export IMAGE_TAG="${CNB_COMMIT_SHORT}"
               docker compose -f deploy/compose/docker-compose.test.yml \
                 --env-file deploy/env/.env.test \
-                up -d --build --remove-orphans
+                pull
+              docker compose -f deploy/compose/docker-compose.test.yml \
+                --env-file deploy/env/.env.test \
+                up -d --remove-orphans
               curl -fsS http://127.0.0.1/health
-              curl -fsS http://127.0.0.1/ready

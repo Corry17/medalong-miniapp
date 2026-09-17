@@ -1,7 +1,9 @@
 # 数据库约定
 
-表结构只走 Alembic（`backend/migrations/`），种子数据只走 Python（`make seed` → `app.scripts.seed`）。
-本地：`make dev-up` 起空库，再 `make migrate`。线上同样只跑迁移，不另挂 SQL 快照。
+表结构的运行时权威是 Alembic（`backend/migrations/`）。本地：`make dev-up` 起空库，再 `make migrate`。
+
+对照用的 MySQL `CREATE TABLE` 放在 [`schema/`](schema/)：一张表一个文件，按外键顺序编号。
+不要把它们挂到容器 `docker-entrypoint-initdb.d`，也不要和迁移混跑。
 
 字符集、排序规则、时区、`ngram_token_size` 在 `docker-compose.yml` 的 `command` 里给
 （`ngram_token_size` 是只读启动参数，SQL 改不了）。线上由云数据库参数组负责。

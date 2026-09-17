@@ -56,7 +56,7 @@
 
 - **达标** → 全量放云托管，享受免备案、免证书、Git 自动构建发布。
 - **不达标** → 拆开部署：HTTP 业务留云托管，实时语音单独放一台轻量服务器，
-  Nginx 长连接超时自己控（`deploy/nginx/medalong.conf` 已配 3600s）。
+  Nginx 长连接超时自己控（`deploy/nginx/medalong.test.conf` / `medalong.prod.conf` 已配 3600s）。
 
 无论哪种结果，真正要沉淀下来的是两个参数：**心跳间隔**和**断线续传策略**，
 按实测值写进 `app/realtime/protocol.py` 与 `frontend/src/utils/socket.ts`。

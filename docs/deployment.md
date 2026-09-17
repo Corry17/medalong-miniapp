@@ -61,35 +61,74 @@ arq worker 会被缩容到 0，导致用药提醒不推送。两个办法：单�
 需要一个已备案的域名。仓库里的脚本就是这条路。
 
 ```bash
-# 1. 服务器装机（一次性）
-scp deploy/scripts/bootstrap.sh $DEPLOY_HOST:/tmp/ && ssh $DEPLOY_HOST bash /tmp/bootstrap.sh
+# 1. 服务器装机（一次性；test / prod 目录分开，可同机也可分机）
+scp deploy/scripts/bootstrap.sh $DEPLOY_HOST:/tmp/
+ssh $DEPLOY_HOST bash /tmp/bootstrap.sh test    # 或 prod
 
-# 2. 配置环境变量
-cp deploy/env/.env.prod.example deploy/env/.env.prod   # 填真实值，勿入库
-scp deploy/env/.env.prod $DEPLOY_HOST:/opt/medalong/env/
+# 2. 配置环境变量（IMAGE_REGISTRY 填 CNB 制品库地址，见下方「路线二」）
+cp deploy/env/.env.test.example deploy/env/.env.test   # 填真实值，勿入库
+scp deploy/env/.env.test $DEPLOY_HOST:/opt/medalong-test/env/
 
 # 3. 申请证书（小程序要求 HTTPS/WSS）
-ssh $DEPLOY_HOST certbot certonly --standalone -d api.example.com
+ssh $DEPLOY_HOST certbot certonly --standalone -d test-api.example.com
 
-# 4. 发布
-bash deploy/scripts/deploy.sh
+# 4. 同步编排（首次必须；之后改 compose/nginx 再跑）
+bash deploy/scripts/sync_config.sh test
 ```
 
-日常运维：
+日常发版走 **CNB 流水线**（push `main` → test，push `prod` → 生产）。本机紧急发布：
 
 ```bash
-bash deploy/scripts/deploy.sh          # 构建 → 推送 → 备份 → 迁移 → 滚动重启 → 健康检查
-bash deploy/scripts/migrate.sh         # 只补迁移
-bash deploy/scripts/rollback.sh <tag>  # 回滚镜像
-bash deploy/scripts/backup_db.sh       # 手动备份（也建议配每日 cron）
+bash deploy/scripts/deploy.sh test latest   # 同步编排 → 服务器 pull → 备份 → 迁移 → 重启
+bash deploy/scripts/migrate.sh test         # 只补迁移
+bash deploy/scripts/rollback.sh test <tag>  # 回滚镜像
 ```
+
+test 与 prod 不要共用数据库、Redis DB、对象存储桶和加解密密钥。同机部署时 `DEPLOY_PATH` 必须不同；80/443 冲突则分到两台机器，或只跑其中一个环境。
+
+## 路线二：CNB 构建 + 轻量服务器拉取
+
+流水线在云端 `docker build` 推到 CNB 制品库，再用 `tcloud-cmd` 调 TAT 在轻量机上 `docker compose pull && up`。
+
+### IMAGE_REGISTRY 怎么填
+
+它是**完整镜像名，不含 tag**，必须和流水线里这行一致：
+
+```text
+${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}
+```
+
+第一次跑构建任务时看日志里的 `IMAGE_REGISTRY=...`，原样写进服务器上的 `.env.test` / `.env.prod`，例如：
+
+```text
+IMAGE_REGISTRY=docker.cnb.cool/your-org/medalong-miniapp
+IMAGE_TAG=latest
+```
+
+compose 会拼成 `docker.cnb.cool/your-org/medalong-miniapp:abc1234`。不要再加 `/medalong-backend`。
+
+若改推腾讯云 TCR，则改成 `ccr.ccs.tencentyun.com/<命名空间>/medalong-backend`，并在 `.cnb.yml` 构建阶段加 `docker login` TCR；轻量机走内网域名拉取。
+
+### 一次性操作（控制台 + 本机）
+
+1. 轻量服务器开通 **自动化助手 TAT**（实例详情里启用，免费）。
+2. 腾讯云 CAM 建 API 密钥，授权 TAT 的 `RunCommand` / `DescribeInvocationTasks`（以及读取该轻量实例）。
+3. CNB 仓库 → 设置 → 密钥，添加：
+   - `TCLOUD_SECRET_ID` / `TCLOUD_SECRET_KEY`
+   - `LIGHTHOUSE_REGION`（如 `ap-guangzhou`）
+   - `LIGHTHOUSE_INSTANCE_ID_TEST`（`lhins-xxxxxxxx`；CVM 则是 `ins-xxxxxxxx`）
+   - `LIGHTHOUSE_INSTANCE_ID_PROD`（与 test 同机就填同一个）
+4. CNB 访问令牌（制品库只读）写入服务器 `.env` 的 `REGISTRY_USER` / `REGISTRY_PASSWORD`，否则 `docker pull` 私有镜像会 401。
+5. 提交并 push `.cnb.yml`；push `main` 后看流水线是否构建、TAT 是否在服务器执行 `remote_up.sh`。
+
+编排文件不会随镜像自动更新：改了 `deploy/compose` 或 nginx 后，本机再跑一次 `sync_config.sh`。
 
 ## 环境规划
 
 | 环境 | 用途 | 数据库 | 说明 |
 | --- | --- | --- | --- |
 | local | 本机开发 | docker compose 起的 MySQL | AI 供应商用 mock，不产生费用 |
-| staging | 联调与小程序体验版 | 云数据库（低配） | 真 AI Key，脱敏数据 |
+| test | 联调与小程序体验版 | 云数据库（低配，独立库） | 真 AI Key，脱敏数据 |
 | prod | 正式版 | 云数据库（高可用 + 备份） | 变更必须走发布脚本 |
 
 ## 小程序端发布
@@ -102,7 +141,7 @@ bash deploy/scripts/backup_db.sh       # 手动备份（也建议配每日 cron�
 
 ## 上线检查清单
 
-- [ ] `SECRET_KEY`、`FIELD_ENCRYPTION_KEY` 已用随机值，且与测试环境不同
+- [ ] `SECRET_KEY`、`FIELD_ENCRYPTION_KEYS` 已用随机值，且与测试环境不同
 - [ ] 数据库自动备份已开启，并演练过一次恢复
 - [ ] 长连接实测 30 分钟不断（尖刺验证结论已归档）
 - [ ] AI 接口限流阈值与供应商配额匹配，超限有兜底文案

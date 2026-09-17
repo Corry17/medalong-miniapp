@@ -226,11 +226,11 @@ frontend/
 
 ```
 deploy/
-├── compose/    生产编排（backend / worker / nginx）
-├── nginx/      反向代理与 WebSocket 转发配置
-├── env/        各环境变量模板（真实值由服务器或密钥管理下发）
-└── scripts/    bootstrap.sh 装机 · deploy.sh 发布 · migrate.sh 迁移
-                backup_db.sh 备份 · rollback.sh 回滚
+├── compose/    docker-compose.test.yml / docker-compose.prod.yml
+├── nginx/      medalong.test.conf / medalong.prod.conf
+├── env/        .env.test.example / .env.prod.example（真实值不入库）
+└── scripts/    bootstrap.sh 装机 · sync_config.sh 同步编排 · deploy.sh 紧急发布
+                remote_up.sh 服务器 pull+启动 · backup_db.sh 备份 · rollback.sh 回滚
 ```
 
 CI 只调用 `deploy/scripts/` 里的脚本，不在流水线里内联业务命令，保证本地与 CI 执行路径一致。
@@ -256,6 +256,7 @@ pages/prepare/symptom.vue        用户口述/输入症状，点「下一步」
 
 环境要求：Python ≥ 3.11、Node ≥ 20、npm（pnpm 也可，把命令里的 `npm` 换掉即可）。
 以下流程已在 Python 3.13 + Node 24 上实测通过。
+在根目录medalong-miniapp执行下列操作
 
 ## 1. 启动后端
 
@@ -293,9 +294,11 @@ websocat ws://127.0.0.1:8000/api/v1/spike/ws/echo
 make frontend-install   # npm install，首次约 2 分钟
 make frontend           # 产物在 frontend/dist/dev/mp-weixin
 ```
+需要先下载“微信开发者工具”，下载地址：https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html
 
 用微信开发者工具「导入项目」选择 `frontend/dist/dev/mp-weixin`。
 AppID `wxb2b01ae53b9f7328` 已写在 `frontend/src/manifest.json` 的 `mp-weixin.appid`。
+后端服务选“不使用云服务”，开发模式选“小程序”。
 连本机后端时，开发者工具「详情 → 本地设置」勾选**不校验合法域名**，否则 `127.0.0.1` 会被拦。
 
 真机预览时把 `frontend/.env.development` 的 `VITE_API_BASE_URL` 改成局域网 IP
@@ -405,7 +408,6 @@ make dev-up && make migrate                      # 起 MySQL/Redis/MinIO 并建�
 不用配证书。走 CVM 则要求 `request` 域名必须是已备案的 HTTPS 域名，没备案会卡两三周。
 
 ## 方案 A：微信云托管
-
 1. 控制台新建服务（如 `medalong-backend`），部署方式选**代码仓库自动构建**，
    Dockerfile 指向 `backend/Dockerfile`，构建目标 `prod`
 2. 服务设置：监听端口与镜像的 `PORT` 一致（默认 8000）、健康检查路径 `/health`、
@@ -417,29 +419,40 @@ make dev-up && make migrate                      # 起 MySQL/Redis/MinIO 并建�
 5. **关掉公网出口后必须在 VPC 里配 NAT 网关**，否则调不到外部 AI 供应商
 6. arq worker 会被缩容到 0 导致用药提醒不推送，单独建 worker 服务并把最小实例数设为 ≥1
 
+缺点：只支持短连接，不支持长连接，比如“诊中 90 分钟语音 + 家属字幕”。不能很好的支持python FastAPI框架
+
 ## 方案 B：轻量服务器 / CVM + Docker Compose
 
 需要一个已备案的域名，仓库里的脚本就是这条路：
 
 ```bash
-# 装机（一次性）
-scp deploy/scripts/bootstrap.sh $DEPLOY_HOST:/tmp/ && ssh $DEPLOY_HOST bash /tmp/bootstrap.sh
+# 装机（一次性，test / prod 目录分开）
+scp deploy/scripts/bootstrap.sh $DEPLOY_HOST:/tmp/
+ssh $DEPLOY_HOST bash /tmp/bootstrap.sh test    # 或 prod
 
-# 配置与证书
-cp deploy/env/.env.prod.example deploy/env/.env.prod   # 填真实值，勿入库
-scp deploy/env/.env.prod $DEPLOY_HOST:/opt/medalong/env/
-ssh $DEPLOY_HOST certbot certonly --standalone -d api.example.com
+# 配置与证书（以 test 为例；prod 把 test 换成 prod、域名换成正式域名）
+cp deploy/env/.env.test.example deploy/env/.env.test   # 填 IMAGE_REGISTRY 与密钥，勿入库
+scp deploy/env/.env.test $DEPLOY_HOST:/opt/medalong-test/env/
+ssh $DEPLOY_HOST certbot certonly --standalone -d test-api.example.com
+bash deploy/scripts/sync_config.sh test
 
-# 发布：构建 → 推送 → 备份 → 迁移 → 滚动重启 → 健康检查
-bash deploy/scripts/deploy.sh
-bash deploy/scripts/rollback.sh <tag>   # 回滚
+# 日常发版：git push main → CNB 构建并 TAT 拉取。紧急：
+bash deploy/scripts/deploy.sh test latest
+bash deploy/scripts/rollback.sh test <tag>   # 回滚
 ```
 
-Nginx 已对 `/api/v1/live/ws/` 关闭缓冲并把超时放到 3600s，见 `deploy/nginx/medalong.conf`。
+Nginx 已对 `/api/v1/live/ws/` 关闭缓冲并把超时放到 3600s，见 `deploy/nginx/medalong.test.conf` / `medalong.prod.conf`。
+缺点：需要备案域名
+
+## 方案 C：CloudBase云托管
+缺点：
+
+结论：选择。测试阶段
+
 
 ## 上线前必须确认
 
-- [ ] `SECRET_KEY`、`FIELD_ENCRYPTION_KEY` 是随机值且与测试环境不同
+- [ ] `SECRET_KEY`、`FIELD_ENCRYPTION_KEYS` 是随机值且与测试环境不同
 - [ ] 长连接实测 30 分钟不断，尖刺验证结论已归档
 - [ ] 数据库自动备份已开启并演练过恢复
 - [ ] 走方案 B 时，小程序后台的 `request` 与 `socket` 合法域名都已配置

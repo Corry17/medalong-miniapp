@@ -69,5 +69,6 @@ check: lint test frontend-check frontend-build ## 提交前跑一遍：后端检
 
 # ---------- 部署 ----------
 .PHONY: deploy
-deploy: ## 发布到服务器（读取 deploy/env/.env.prod）
-	bash deploy/scripts/deploy.sh
+deploy: ## 紧急发布（同步编排后服务器 pull），用法：make deploy env=test|prod
+	@[[ "$(env)" == "test" || "$(env)" == "prod" ]] || { echo "用法: make deploy env=test|prod"; exit 1; }
+	bash deploy/scripts/deploy.sh $(env)
