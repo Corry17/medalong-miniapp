@@ -3,7 +3,7 @@ main:
     - stages:
         - name: deploy-lighthouse
           image: cnbcool/ssh
-          imports: https://cnb.cool/<组织>/medalong-secrets/-/blob/main/lighthouse.yml
+          imports: https://cnb.cool/ai-home-care/medalong-secrets/-/blob/main/lighthouse.yml
           settings:
             host: ${SSH_HOST}
             username: ${SSH_USER}
