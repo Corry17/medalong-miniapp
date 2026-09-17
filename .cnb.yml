@@ -1,8 +1,9 @@
 # CNB 云端构建并推送制品库，再 SSH 到轻量机 pull + compose up。
-# 密钥在密钥仓 lighthouse.yml：SSH_HOST / SSH_USER / SSH_KEY / CNB_DEPLOY_TOKEN
+# 密钥仓 lighthouse.yml 需要：SSH_HOST / SSH_USER / SSH_KEY / CNB_DEPLOY_TOKEN
 #
-# IMAGE_REGISTRY 必须是：${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}
-# 例：docker.cnb.cool/ai-home-care/medalong-miniapp
+# CNB_DEPLOY_TOKEN 必须在本仓库（ai-home-care/medalong-miniapp）创建，
+# 授权范围勾选制品库（registry-package），使用范围选「指定仓库」= 本仓库。
+# 密钥仓 medalong-secrets 里的令牌只能拉 secrets 仓的镜像，登录会成功、pull 会 403。
 
 main:
   push:
@@ -33,11 +34,14 @@ main:
               cd /home/ubuntu/medalong
               git fetch origin main
               git reset --hard origin/main
+              IMAGE="${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}"
+              TAG="${CNB_COMMIT_SHORT}"
               echo "${CNB_DEPLOY_TOKEN}" | docker login docker.cnb.cool -u cnb --password-stdin
-              export IMAGE_TAG="${CNB_COMMIT_SHORT}"
-              docker compose -f deploy/compose/docker-compose.test.yml \
-                --env-file deploy/env/.env.test \
-                pull
+              echo "==> pull $IMAGE:$TAG"
+              docker pull "$IMAGE:$TAG"
+              docker tag "$IMAGE:$TAG" "$IMAGE:latest"
+              export IMAGE_REGISTRY="$IMAGE"
+              export IMAGE_TAG="$TAG"
               docker compose -f deploy/compose/docker-compose.test.yml \
                 --env-file deploy/env/.env.test \
                 up -d --remove-orphans
