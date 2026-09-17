@@ -10,7 +10,7 @@ main:
             key: $SSH_KEY
             script: |
               set -euo pipefail
-              cd /opt/medalong
+              cd /home/ubuntu/medalong
               git fetch origin main
               git reset --hard origin/main
               docker compose -f deploy/compose/docker-compose.test.yml \
