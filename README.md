@@ -12,10 +12,86 @@ AI 老人就医陪伴小程序（前后端一体化 monorepo）。覆盖三大�
 （`pages/hello/index` ↔ `GET /api/v1/hello`），以及一套长连接尖刺验证工具。
 业务代码与数据库表结构待需求细化后补充。
 
-本文档：[文件架构](#文件架构) · [本地开发与验证](#本地开发与验证) · [构建与测试](#构建与测试) · [部署](#部署)
+本文档：[新成员上手](#新成员上手) · [文件架构](#文件架构) · [本地开发与验证](#本地开发与验证) ·
+[构建与测试](#构建与测试) · [部署](#部署)
 
 详细文档：[接口设计](docs/api.md) · [关键流程](docs/architecture.md) ·
 [部署清单](docs/deployment.md) · [长连接尖刺验证](docs/spike-websocket.md)
+
+---
+
+# 新成员上手
+
+测试环境已经接好：**把代码推到 CNB 的 `main`，流水线会构建 Docker 镜像并部署到腾讯云轻量机。**
+GitHub 只做代码托管和协作，**push GitHub 不会发版**。
+
+大多数人只写代码、不碰服务器。流水线密钥（SSH、制品库令牌）已经放在 CNB 密钥仓
+`ai-home-care/medalong-secrets` 的 `lighthouse.yml` 里，**新成员不要重新配、不要写进本仓库。**
+
+## A. 只做本地开发（默认）
+
+找已有成员开通 **GitHub 仓库 `AI-Home-Care/medalong-miniapp` 的写权限**（或 fork + PR）。
+
+```bash
+git clone https://github.com/AI-Home-Care/medalong-miniapp.git
+cd medalong-miniapp
+```
+
+然后按 [本地开发与验证](#本地开发与验证) 做：`backend/.env`、`make install`、`make backend`、
+`make frontend`。本机不需要 Docker 登录 CNB，不需要轻量机 SSH，不需要 `lighthouse.yml`。
+
+提交前跑 `make check`。日常 `git push origin <你的分支>` 即可。
+
+## B. 需要触发测试环境自动部署
+
+在 A 的基础上，再要两样权限（找已有成员加）：
+
+1. [CNB](https://cnb.cool) 组织 `ai-home-care` 里仓库 `medalong-miniapp` 的**写权限**
+2. 自己的 **CNB 个人访问令牌**（用户名固定 `cnb`，密码是令牌；至少能 push 该仓库）
+
+本机加 CNB 远程并推送：
+
+```bash
+# 只需做一次
+git remote add cnb https://cnb.cool/ai-home-care/medalong-miniapp.git
+
+# 发测试环境：必须推 CNB 的 main（不是 GitHub）
+git checkout main
+git pull origin main          # 先和 GitHub 对齐，按你们习惯即可
+git push cnb main             # 触发流水线：构建 → 推制品库 → SSH 轻量机 pull + compose up
+```
+
+推完到 CNB 打开该仓库的云原生构建，看 `build-and-deploy-test` 是否绿。
+成功时轻量机 `http://<服务器>/health` 应返回 `{"status":"ok"}`。
+
+没有 CNB 写权限就不要配 remote，发版交给有权限的人 `git push cnb main`。
+
+## C. 不要做的事
+
+| 不要 | 原因 |
+| --- | --- |
+| 把 `lighthouse.yml`、`cnb_ci_lighthouse`、`deploy/env/.env.test`、`deploy/env/.env.prod` 提交到本仓库 | 含 SSH 私钥和令牌，已在 `.gitignore` |
+| 在本仓库里新建一份流水线密钥 | 密钥只放 `medalong-secrets`，由流水线 `imports` |
+| 在 `deploy/compose/*.yml` 里写 `nginx:1.27-alpine` 这种 Docker Hub 短名 | 轻量机访问不了 Docker Hub，会超时。第三方镜像加到 `deploy/hub-images.list`，compose 写 `${IMAGE_REGISTRY}:<tag>` |
+| 在 `.cnb.yml` 的 `settings.script` 里用 `$IMAGE` / `$TAG` | 插件会在 SSH 前把流水线里不存在的变量替换成空 |
+| 改服务器 `/etc/docker/daemon.json` 当常规发版步骤 | 镜像应走 CNB 制品库；加速源只是兜底 |
+
+服务器上的 `deploy/env/.env.test`（数据库、微信、AI Key 等）由运维放在机器上，**不入库**。
+新成员一般不用改；要改数据库或密钥时找已有成员要 SSH，改服务器文件，不要 commit。
+
+## D. 现有自动部署是怎么跑的（了解即可）
+
+```
+git push cnb main
+  → CNB 构建 linux/amd64 镜像，推到 docker.cnb.cool/ai-home-care/medalong-miniapp:<短 sha>
+  → 同时把 deploy/hub-images.list 里的第三方镜像（如 nginx）转存到同一制品库
+  → SSH 到轻量机：git fetch/reset → docker login → pull → compose up
+```
+
+流水线定义在仓库根目录 `.cnb.yml`。密钥仓文件 `lighthouse.yml` 提供 `SSH_HOST` / `SSH_USER` /
+`SSH_KEY` / `CNB_DEPLOY_TOKEN`（制品库拉取令牌必须在 **本代码仓** 创建，勾选制品库权限）。
+
+首次装机、证书、回滚等运维步骤见下方 [部署](#部署) 和 [docs/deployment.md](docs/deployment.md)。
 
 ---
 
@@ -229,8 +305,9 @@ deploy/
 ├── compose/    docker-compose.test.yml / docker-compose.prod.yml
 ├── nginx/      medalong.test.conf / medalong.prod.conf
 ├── env/        .env.test.example / .env.prod.example（真实值不入库）
-└── scripts/    bootstrap.sh 装机 · sync_config.sh 同步编排 · deploy.sh 紧急发布
-                remote_up.sh 服务器 pull+启动 · backup_db.sh 备份 · rollback.sh 回滚
+└── scripts/    bootstrap.sh 装机 · cnb_remote_deploy.sh 流水线远端发布
+                deploy.sh 紧急发布 · remote_up.sh 服务器 pull+启动
+                backup_db.sh 备份 · rollback.sh 回滚
 ```
 
 CI 只调用 `deploy/scripts/` 里的脚本，不在流水线里内联业务命令，保证本地与 CI 执行路径一致。
@@ -421,28 +498,36 @@ make dev-up && make migrate                      # 起 MySQL/Redis/MinIO 并建�
 
 缺点：只支持短连接，不支持长连接，比如“诊中 90 分钟语音 + 家属字幕”。不能很好的支持python FastAPI框架
 
-## 方案 B：轻量服务器 / CVM + Docker Compose
+## 方案 B：轻量服务器 + CNB 自动部署（当前测试环境）
 
-需要一个已备案的域名，仓库里的脚本就是这条路：
+日常发版见 [新成员上手](#新成员上手)：**`git push cnb main`**。下面这些是**装机/改密钥时**才做，新成员默认不用做。
 
 ```bash
-# 装机（一次性，test / prod 目录分开）
+# 装机（一次性；当前测试机代码目录是 /home/ubuntu/medalong）
 scp deploy/scripts/bootstrap.sh $DEPLOY_HOST:/tmp/
-ssh $DEPLOY_HOST bash /tmp/bootstrap.sh test    # 或 prod
+ssh $DEPLOY_HOST bash /tmp/bootstrap.sh test    # 脚本默认目录 /opt/medalong-test，按实际路径调整
 
-# 配置与证书（以 test 为例；prod 把 test 换成 prod、域名换成正式域名）
-cp deploy/env/.env.test.example deploy/env/.env.test   # 填 IMAGE_REGISTRY 与密钥，勿入库
-scp deploy/env/.env.test $DEPLOY_HOST:/opt/medalong-test/env/
+# 应用配置只放服务器，勿入库
+cp deploy/env/.env.test.example deploy/env/.env.test
+# IMAGE_REGISTRY 必须是：docker.cnb.cool/ai-home-care/medalong-miniapp
+scp deploy/env/.env.test ubuntu@<主机>:/home/ubuntu/medalong/deploy/env/.env.test
+
+# 正式 HTTPS（小程序要求备案域名）。没有证书时流水线会生成自签，仅供本机探活
 ssh $DEPLOY_HOST certbot certonly --standalone -d test-api.example.com
-bash deploy/scripts/sync_config.sh test
-
-# 日常发版：git push main → CNB 构建并 TAT 拉取。紧急：
-bash deploy/scripts/deploy.sh test latest
-bash deploy/scripts/rollback.sh test <tag>   # 回滚
 ```
 
-Nginx 已对 `/api/v1/live/ws/` 关闭缓冲并把超时放到 3600s，见 `deploy/nginx/medalong.test.conf` / `medalong.prod.conf`。
-缺点：需要备案域名
+密钥仓 `ai-home-care/medalong-secrets` 的 `lighthouse.yml` 需要：`SSH_HOST`、`SSH_USER`、`SSH_KEY`、
+`CNB_DEPLOY_TOKEN`（在 **medalong-miniapp** 创建，授权范围勾选制品库）。`.cnb.yml` 通过 `imports` 引用。
+
+紧急发布 / 回滚（不走流水线时）：
+
+```bash
+bash deploy/scripts/deploy.sh test latest
+bash deploy/scripts/rollback.sh test <tag>
+```
+
+Nginx 已对 `/api/v1/live/ws/` 关闭缓冲并把超时放到 3600s，见 `deploy/nginx/medalong.test.conf`。
+正式给小程序用需要备案域名；探活 `GET /health` 走 HTTP 80，不依赖证书。
 
 ## 方案 C：CloudBase云托管
 缺点：
