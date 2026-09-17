@@ -14,8 +14,8 @@ main:
               git fetch origin main
               git reset --hard origin/main
               # 登录 CNB 制品库（关键步骤）
-              docker login docker.cnb.cool -u cnb -p ${CNB_TOKEN}
-              
+              docker login docker.cnb.cool -u cnb -p ${CNB_DEPLOY_TOKEN}
+
               docker compose -f deploy/compose/docker-compose.test.yml \
                 --env-file deploy/env/.env.test \
                 up -d --build --remove-orphans
