@@ -29,19 +29,20 @@ main:
             host: ${SSH_HOST}
             username: ${SSH_USER}
             key: $SSH_KEY
+            # settings 会在 SSH 前做 $VAR 替换：流水线里没有的变量会变成空字符串。
+            # 不要在这里写 $IMAGE / $TAG；要用 CNB 内置变量，或对远端 shell 变量写成 \$NAME。
             script: |
               set -euo pipefail
               cd /home/ubuntu/medalong
               git fetch origin main
               git reset --hard origin/main
-              IMAGE="${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}"
-              TAG="${CNB_COMMIT_SHORT}"
               echo "${CNB_DEPLOY_TOKEN}" | docker login docker.cnb.cool -u cnb --password-stdin
-              echo "==> pull $IMAGE:$TAG"
-              docker pull "$IMAGE:$TAG"
-              docker tag "$IMAGE:$TAG" "$IMAGE:latest"
-              export IMAGE_REGISTRY="$IMAGE"
-              export IMAGE_TAG="$TAG"
+              echo "==> pull ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${CNB_COMMIT_SHORT}"
+              docker pull "${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${CNB_COMMIT_SHORT}"
+              docker tag "${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${CNB_COMMIT_SHORT}" \
+                "${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:latest"
+              IMAGE_REGISTRY="${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}" \
+              IMAGE_TAG="${CNB_COMMIT_SHORT}" \
               docker compose -f deploy/compose/docker-compose.test.yml \
                 --env-file deploy/env/.env.test \
                 up -d --remove-orphans
