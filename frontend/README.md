@@ -22,10 +22,10 @@ make frontend-build      # 生产包，产物 dist/build/mp-weixin
 
 由 `.env.*` 里的 `VITE_API_MODE` 切换，封装在 `src/utils/env.ts`：
 
-- `direct`：直连 `VITE_API_BASE_URL`，用于 H5 与本机调试。连 `127.0.0.1` 时微信开发者工具要在
-  「详情 → 本地设置」勾选**不校验合法域名**，真机预览改成局域网 IP。
-- `cloudrun`：走微信云托管，用 `wx.cloud.callContainer` / `connectContainer`，
-  网关自动注入 openid，不需要备案域名与证书。需基础库 ≥ 2.21.1。
+- `direct`：直连 `VITE_API_BASE_URL`。默认本机 `http://127.0.0.1:8000`；验收腾讯云时用注释里的
+  `http://124.221.173.153`。步骤见 [根 README「小程序联调」](../README.md#小程序联调本机--腾讯云)。
+  连本机或云 IP 时，开发者工具都要勾选**不校验合法域名**。
+- `cloudrun`：走微信云托管。当前测试环境是轻量机，不要用这个模式。
 
 ## 已实现的页面
 

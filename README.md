@@ -13,7 +13,7 @@ AI 老人就医陪伴小程序（前后端一体化 monorepo）。覆盖三大�
 业务代码与数据库表结构待需求细化后补充。
 
 本文档：[新成员上手](#新成员上手) · [文件架构](#文件架构) · [本地开发与验证](#本地开发与验证) ·
-[构建与测试](#构建与测试) · [部署](#部署)
+[小程序联调](#小程序联调本机--腾讯云) · [构建与测试](#构建与测试) · [部署](#部署)
 
 详细文档：[接口设计](docs/api.md) · [关键流程](docs/architecture.md) ·
 [部署清单](docs/deployment.md) · [长连接尖刺验证](docs/spike-websocket.md)
@@ -38,7 +38,8 @@ cd medalong-miniapp
 ```
 
 然后按 [本地开发与验证](#本地开发与验证) 做：`backend/.env`、`make install`、`make backend`、
-`make frontend`。本机不需要 Docker 登录 CNB，不需要轻量机 SSH，不需要 `lighthouse.yml`。
+`make frontend`。小程序默认连本机后端，见 [小程序联调](#小程序联调本机--腾讯云)。
+本机不需要 Docker 登录 CNB，不需要轻量机 SSH，不需要 `lighthouse.yml`。
 
 提交前跑 `make check`。日常 `git push origin <你的分支>` 即可。
 
@@ -376,12 +377,85 @@ make frontend           # 产物在 frontend/dist/dev/mp-weixin
 用微信开发者工具「导入项目」选择 `frontend/dist/dev/mp-weixin`。
 AppID `wxb2b01ae53b9f7328` 已写在 `frontend/src/manifest.json` 的 `mp-weixin.appid`。
 后端服务选“不使用云服务”，开发模式选“小程序”。
-连本机后端时，开发者工具「详情 → 本地设置」勾选**不校验合法域名**，否则 `127.0.0.1` 会被拦。
+「详情 → 本地设置」勾选**不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书**，
+否则 `127.0.0.1` 或云服务器 IP 都会被拦。
 
-真机预览时把 `frontend/.env.development` 的 `VITE_API_BASE_URL` 改成局域网 IP
-（如 `http://192.168.1.10:8000`），手机和电脑要在同一网络。
+连哪台后端由 `frontend/.env.development` 的 `VITE_API_BASE_URL` 决定，**默认本机**，见下一节。
 
-## 4. 页面验证
+## 小程序联调：本机 / 腾讯云
+
+地址写在 `frontend/.env.development`。默认启用本机；腾讯云轻量机公网 IP 已写在注释里，验收时再打开。
+`VITE_API_MODE` 保持 `direct`。不要用 `cloudrun`（那是微信云托管，不是这台轻量机）。
+改 `.env.*` 后必须重新 `make frontend`。
+
+### 怎么选
+
+| 目的 | 连哪里 | 配置 |
+| --- | --- | --- |
+| 改前端、改接口、日常开发 | 本机 FastAPI | `VITE_API_BASE_URL=http://127.0.0.1:8000`（默认，勿改） |
+| 真机预览，后端仍在自己电脑 | 电脑局域网 IP | 改成 `http://192.168.x.x:8000`，手机和电脑同一 Wi-Fi |
+| 确认流水线已经部署成功 | 腾讯云轻量机 | 注释掉本机那行，打开 `http://124.221.173.153` |
+| 缺 MySQL / Redis / MinIO | 仍用本机后端 | 不要为此去连云，跑 `make dev-up`（见下） |
+
+日常写代码用本机：快、能断点、不污染测试数据。云上后端适合验收部署，不适合当默认开发环境。
+
+当前 `GET /health`、`GET /api/v1/hello` **还不需要数据库**，只起 FastAPI 就能联调。
+
+### 本机联调（默认）
+
+1. `make backend`，确认 http://127.0.0.1:8000/health 返回 `{"status":"ok"}`
+2. `frontend/.env.development` 保持 `VITE_API_BASE_URL=http://127.0.0.1:8000`
+3. `make frontend`，开发者工具导入 `frontend/dist/dev/mp-weixin`，勾选不校验合法域名
+4. 打开 `pages/hello`，点「调用 GET /api/v1/hello」，应显示 `welcome to MedAlong`
+
+### 本机需要数据库时
+
+本地有这些组件，在 `docker-compose.yml` 里，不是「只能用云上的库」：
+
+```bash
+make dev-up      # 起 MySQL / Redis / MinIO
+make migrate     # 建表（接入数据库之后）
+```
+
+小程序仍然连 `http://127.0.0.1:8000`。`backend/.env` 里的 `DATABASE_URL` / `REDIS_URL` 指向本机 compose。
+
+### 连腾讯云验收部署
+
+轻量机公网 IP：**124.221.173.153**。
+
+1. 先确认云上服务活着（不经过小程序）：
+
+   ```bash
+   curl http://124.221.173.153/health
+   # {"status":"ok"}
+   ```
+
+2. 编辑 `frontend/.env.development`：注释掉本机那行，打开腾讯云那行：
+
+   ```
+   # VITE_API_BASE_URL=http://127.0.0.1:8000
+   VITE_API_BASE_URL=http://124.221.173.153
+   ```
+
+3. 重新 `make frontend`，开发者工具同样勾选不校验合法域名。
+
+**现在这样还调不通 `/api/`。** 云上 Nginx 只在 HTTP 80 放行 `/health`，其它路径会 301 到 HTTPS；
+证书是自签或占位域名，小程序对 HTTPS 很严。所以：
+
+| 场景 | 怎么测 | 现在行不行 |
+| --- | --- | --- |
+| 服务是否部署成功 | `curl http://124.221.173.153/health` | 可以 |
+| 开发者工具调 `/api/v1/hello` 打到云上 | HTTP 公网 IP | 会被 301 到 HTTPS，基本失败 |
+| 真机 / 体验版连云 | 已备案 HTTPS 域名，并配到小程序后台 request / socket 合法域名 | 没有域名先不要走真机连云 |
+
+测完请改回本机地址并再跑一次 `make frontend`，避免下次默认打到云上。
+
+### 真机预览（后端在本机）
+
+把 `VITE_API_BASE_URL` 改成电脑局域网 IP（如 `http://192.168.1.10:8000`），手机和电脑同一网络，
+重新 `make frontend`。这和连腾讯云是两回事。
+
+## 5. 页面验证
 
 **`pages/hello/index`（接口联调）**：点「调用 GET /api/v1/hello」，下方文本框显示
 `welcome to MedAlong` 即前后端链路打通。第二个按钮验证云托管免鉴权，直连模式下会提示
@@ -452,7 +526,8 @@ cd backend
 | --- | --- |
 | 请求报「网络不可用」 | 后端没起，或开发者工具没勾「不校验合法域名」 |
 | 真机能开页面但请求失败 | `VITE_API_BASE_URL` 还是 `127.0.0.1`，要换成局域网 IP |
-| 云托管模式报「仅微信小程序可用」 | H5 调试请把 `VITE_API_MODE` 改回 `direct` |
+| 小程序连腾讯云调 `/api/` 失败 | 云上 80 端口只放行 `/health`，`/api/` 会跳 HTTPS；先 `curl http://124.221.173.153/health` 验收部署 |
+| 云托管模式报「仅微信小程序可用」 | 当前测试环境是轻量机，把 `VITE_API_MODE` 保持 `direct` |
 | WebSocket 连上就断 | 检查心跳是否在发；云托管空闲 60s 会被网关断开 |
 | 改了 `.env` 不生效 | uni-app 的环境变量在编译期注入，要重启 `make frontend` |
 
