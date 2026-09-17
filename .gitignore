@@ -159,6 +159,7 @@ venv.bak/
 # 部署真实值不入库；deploy/env/.env.*.example 要入库
 deploy/env/.env.test
 deploy/env/.env.prod
+deploy/certs/
 # CNB 密钥仓文件，禁止提交到本代码仓
 /lighthouse.yml
 cnb_ci_lighthouse

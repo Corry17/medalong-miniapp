@@ -1,0 +1,4 @@
+# 轻量机访问不了 Docker Hub。这里列出所有要转存到 CNB 制品库的第三方镜像。
+# 格式：<Docker Hub 镜像>  <制品库 tag>
+# 新增服务时：加一行，并把 compose 的 image 改成 ${IMAGE_REGISTRY}:<tag>
+nginx:1.27-alpine  nginx-1.27-alpine

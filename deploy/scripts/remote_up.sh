@@ -34,7 +34,11 @@ if [[ -n "${REGISTRY_USER:-}" && -n "${REGISTRY_PASSWORD:-}" ]]; then
     echo "$REGISTRY_PASSWORD" | docker login -u "$REGISTRY_USER" --password-stdin "$REGISTRY_HOST"
 fi
 
-export IMAGE_TAG
+export IMAGE_TAG IMAGE_REGISTRY
+export NGINX_CERT_DIR
+NGINX_CERT_DIR="$(bash "$ROOT/scripts/ensure_nginx_certs.sh")"
+bash "$ROOT/scripts/assert_cnb_images.sh" "$COMPOSE" "$ENV_FILE"
+
 echo "==> pull ${IMAGE_REGISTRY}:${IMAGE_TAG}"
 docker compose -f "$COMPOSE" --env-file "$ENV_FILE" pull
 
@@ -46,7 +50,11 @@ if [[ "${SKIP_MIGRATE:-}" != "1" ]]; then
 fi
 
 echo "==> compose up"
-docker compose -f "$COMPOSE" --env-file "$ENV_FILE" up -d --remove-orphans
+up=(up -d --remove-orphans)
+if docker compose up --help 2>/dev/null | grep -q -- '--pull'; then
+    up=(up -d --pull never --remove-orphans)
+fi
+docker compose -f "$COMPOSE" --env-file "$ENV_FILE" "${up[@]}"
 
-curl -fsS http://127.0.0.1/health
+bash "$ROOT/scripts/wait_http.sh" http://127.0.0.1/health "$COMPOSE" "$ENV_FILE"
 echo "发布成功 ${IMAGE_REGISTRY}:${IMAGE_TAG}"
