@@ -6,7 +6,7 @@ name: medalong-test
 services:
   backend:
     image: ${IMAGE_REGISTRY}:${IMAGE_TAG:-latest}
-    pull_policy: always
+    pull_policy: missing
     restart: always
     env_file: ../env/.env.test
     expose:
@@ -22,7 +22,7 @@ services:
   # 异步任务：诊后摘要生成、用药提醒推送、报告 OCR
   worker:
     image: ${IMAGE_REGISTRY}:${IMAGE_TAG:-latest}
-    pull_policy: always
+    pull_policy: missing
     restart: always
     env_file: ../env/.env.test
     command: ["arq", "app.workers.main.WorkerSettings"]
