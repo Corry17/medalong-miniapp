@@ -160,6 +160,7 @@ def test_unhandled_exception_is_recorded_with_traceback(
     assert probe_client.get("/boom").status_code == 500
     record = _records(log_dir, event="api_exception")[-1]
     assert record["path"] == "/boom"
+    assert record["status"] == 500
     assert "RuntimeError: 下游炸了" in record["exception"]
     # WARNING 以上另写一份，出事时不用在 access 记录里捞
     assert "api_exception" in (log_dir / "error.log").read_text(encoding="utf-8")

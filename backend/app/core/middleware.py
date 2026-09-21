@@ -108,6 +108,9 @@ class RequestLogMiddleware:
                 logger.exception(
                     "api_exception",
                     **_request_fields(scope, bytes(body), body_bytes_seen, self.max_body_bytes),
+                    # 响应还没开始发时状态由上层的 ServerErrorMiddleware 定，就是 500；
+                    # 写死一个值是为了让「status >= 500」这一条过滤同时捞到异常记录
+                    status=status or 500,
                     duration_ms=_elapsed_ms(started),
                 )
                 raise

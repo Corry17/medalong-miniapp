@@ -43,7 +43,8 @@ make migrate           # 执行迁移
 
 - 位置：`LOG_DIR`（本机默认 `backend/logs`，容器里 `/app/logs`，线上挂到宿主机盘）。
 - 文件：`app[.实例].log` 全量、`error[.实例].log` 只收 WARNING 以上；按天切分，
-  保留 `LOG_RETENTION_DAYS` 天。多副本时文件名带容器名，避免切分时抢同一个文件。
+  保留 `LOG_RETENTION_DAYS` 天。多副本时文件名带容器名，避免切分时抢同一个文件——
+  也因此扩容要加副本数而不是 `WEB_CONCURRENCY`：同容器内多进程仍会写同一个文件。
 - 控制台：local 是彩色人读格式，其他环境是 JSON（`LOG_JSON_CONSOLE` 可强制）。
 
 每次接口调用出一条 `api_request`，业务失败（信封 `code != 0`）或 4xx 记 WARNING，
