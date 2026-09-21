@@ -131,6 +131,35 @@ compose 会拼成 `docker.cnb.cool/your-org/medalong-miniapp:abc1234`。不要�
 | test | 联调与小程序体验版 | 云数据库（低配，独立库） | 真 AI Key，脱敏数据 |
 | prod | 正式版 | 云数据库（高可用 + 备份） | 变更必须走发布脚本 |
 
+## 日志
+
+应用日志落在服务器硬盘上，不依赖外部日志服务。格式、字段与本地用法见
+[backend/README.md 的「日志」](../backend/README.md#日志)。
+
+- 落盘位置：容器内 `/app/logs`，compose 挂到 `$DEPLOY_PATH/logs`（test 默认
+  `/opt/medalong-test/logs`，prod `/opt/medalong/logs`），容器重建不丢。
+- 文件：`app.<容器名>.log` 全量、`error.<容器名>.log` 只收 WARNING 以上。每天切分，
+  默认留 14 天（`LOG_RETENTION_DAYS`）。带容器名是因为多副本写同一个文件会在切分那一刻
+  互相抢，丢掉整天的日志。
+- 目录属主必须是 uid `10001`（镜像里的 `appuser`），否则容器写不进去。`bootstrap.sh` 与
+  `remote_up.sh` 都会自动建好并 `chown`。
+- 容器 stdout 仍由 docker 的 json-file driver 收（`bootstrap.sh` 里限 100m × 5），
+  `docker compose logs` 看的是这一份。
+
+```bash
+# 最近 50 条接口调用
+tail -n 50 /opt/medalong/logs/app.*.log | jq -c '{ts,user_id,method,path,status,code,duration_ms}'
+# 某个用户今天做了什么
+grep '"user_id": 123' /opt/medalong/logs/app.*.log | jq .
+# 前端报错时把响应头 X-Request-Id 贴过来，一条日志定位到底
+grep '前端给的 request_id' /opt/medalong/logs/app.*.log | jq .
+# 只看出错
+tail -f /opt/medalong/logs/error.*.log
+```
+
+磁盘吃紧时先降 `LOG_RETENTION_DAYS`，再考虑 `LOG_REQUEST_BODY=false`（关掉后写接口只剩 URL
+和查询参数，排查会变瞎，不建议）。
+
 ## 小程序端发布
 
 1. `make frontend-build` 生成 `frontend/dist/build/mp-weixin`
@@ -146,6 +175,8 @@ compose 会拼成 `docker.cnb.cool/your-org/medalong-miniapp:abc1234`。不要�
 - [ ] 长连接实测 30 分钟不断（尖刺验证结论已归档）
 - [ ] AI 接口限流阈值与供应商配额匹配，超限有兜底文案
 - [ ] 录音留存策略与用户授权文案一致，过期清理任务已生效
-- [ ] 日志中无手机号、身份证、openid 明文
+- [ ] 日志中无手机号、身份证、openid 明文（新增敏感字段时同步加进
+      `app/core/logging.py` 的 `_SENSITIVE_KEY_PARTS`）
+- [ ] `$DEPLOY_PATH/logs` 属主是 uid 10001，服务起来后文件在长（`ls -l` 看时间戳）
 - [ ] 健康检查、错误率、AI 调用耗时已接入监控告警
 - [ ] 尖刺验证代码已删除（`spike.py` 与 `pages/spike/`）

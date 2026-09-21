@@ -26,7 +26,8 @@ ENV PORT=8000 WEB_CONCURRENCY=1
 COPY --from=deps /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
 COPY --from=deps /usr/local/bin /usr/local/bin
 COPY . .
-RUN useradd -m -u 10001 appuser && chown -R appuser:appuser /app
+# /app/logs 是 LOG_DIR 的默认位置，compose 把它挂到宿主机盘；uid 必须与宿主机目录属主一致
+RUN useradd -m -u 10001 appuser && mkdir -p /app/logs && chown -R appuser:appuser /app
 USER appuser
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --retries=5 \

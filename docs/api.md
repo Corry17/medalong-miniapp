@@ -5,6 +5,10 @@
 所有接口前缀 `/api/v1`，除 `auth/*` 与 `health` 外均需 `Authorization: Bearer <access_token>`。
 统一响应体：`{"code":0,"message":"ok","data":{...}}`。
 
+每个响应都带 `X-Request-Id` 响应头，服务端的那条访问日志用同一个值。请求里带了这个头就沿用，
+便于把小程序侧的一次失败对上服务端日志；前端报错提示里建议显示它（日志字段见
+[backend/README.md 的「日志」](../backend/README.md#日志)）。
+
 ## 页面 ↔ 接口对照
 
 | 前端页面 | 接口 |
@@ -13,7 +17,7 @@
 | `pages/spike/index`（尖刺验证，用完删） | `WS /spike/ws/echo`、`GET /spike/stats`，见 [spike-websocket.md](spike-websocket.md) |
 | `pages/login/index` | `POST /auth/wechat/login`、`POST /auth/refresh`、`POST /auth/phone` |
 | `pages/home/index`（首页） | `GET /visits?status=`、`GET /patients`、`GET /medications/today` |
-| `pages/profile/*` | `GET/PUT /users/me`、`PUT /users/me/preferences` |
+| `pages/profile/*` | `GET /users/me`（已实现）、`PUT /users/me/preferences`（已实现）、`PUT /users/me` |
 | `pages/patient/*`（老人档案） | `GET/POST /patients`、`GET/PUT/DELETE /patients/{id}` |
 | `pages/family/*`（家庭成员） | `GET /families/mine`、`POST /families`、`POST /families/invite`、`POST /families/join`、`GET/DELETE /families/{id}/members` |
 | `pages/prepare/index` | `POST /visits`、`GET /visits/{id}` |
@@ -27,6 +31,27 @@
 | `pages/summary/detail` | `GET /summaries/{visit_id}`、`POST /summaries/{visit_id}/regenerate`、`PUT /summaries/{visit_id}`、`GET /summaries/{visit_id}/share-card` |
 | `pages/summary/medication` | `GET /medications/plans`、`POST /medications/plans`、`PUT /medications/plans/{id}`、`POST /medications/reminders/{id}/ack` |
 | 上传（通用组件） | `POST /files/upload-token`、`POST /files/{id}/ocr`、`GET /files/{id}` |
+
+## 身份视角（注册第 3 步 / 之后切换）
+
+`user.default_view` 取 `self`（患者本人）、`family`（家属）或 `null`，由
+`PUT /users/me/preferences` 写入。第 3 步选完**当场提交**，不要攒到第 9 步：
+这一列是纯界面偏好、没有权限含义，提前落库不构成半条授权记录；而攒到最后意味着用户在
+第 4 到 8 步任何一处退出都要重选一遍，偏偏第 4、5 步要读协议，是最容易中断的地方。
+
+**`null` 表示还没选过**，前端据此决定要不要弹第 3 步——老用户登录不该再被问一次。
+所以这一列可空且不设默认值：一旦有了默认值，「选了患者本人」和「没选过」就是同一个值。
+渲染时把 `null` 当 `self` 处理即可，但别把它写回库。
+
+**它是界面偏好，不是身份。** 只影响首页布局与适老化默认值，不参与任何鉴权。
+身份是「用户 × 家庭」的属性，落在 `family_member.role`——同一个人可以在妈妈的家庭里是
+`companion`、在自己的家庭里是 `patient`。切换视角不改变任何家庭里的 `role`，
+用户也不能自己改 `role`（那等于改权限）。
+
+第 3 步这一次选择有两个落点：总是写 `default_view`，并在第 6 步有邀请时作为
+`POST /families/join` 的 `role` 传进去。没有家庭的用户只有前一个落点，`role` 无处存是正常的。
+
+`PUT` 只更新显式传了的字段，前端漏传不会把已选的身份抹回 `null`。
 
 ## WebSocket 事件
 
@@ -59,7 +84,7 @@
 | --- | --- |
 | 0 | 成功 |
 | 40001 | 参数错误 |
-| 40100 | 未登录 / token 失效 |
+| 40100 | 未登录 / token 失效（唯一走 HTTP 401 的错误码） |
 | 40300 | 无该患者/家庭的访问权限 |
 | 40400 | 资源不存在 |
 | 42900 | 频率限制（AI 接口按用户限流） |

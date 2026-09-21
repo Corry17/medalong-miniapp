@@ -20,6 +20,10 @@ else
 fi
 [[ -f "$COMPOSE" ]] || { echo "缺少 $COMPOSE，请先在本机跑 deploy/scripts/sync_config.sh" >&2; exit 1; }
 
+# 老机器是在加日志挂载之前 bootstrap 的，这里补一次；uid 要与镜像里的 appuser 对上
+mkdir -p "$ROOT/logs"
+chown 10001:10001 "$ROOT/logs" 2>/dev/null || true
+
 REQUESTED_TAG="${IMAGE_TAG:-}"
 set -a
 # shellcheck disable=SC1090

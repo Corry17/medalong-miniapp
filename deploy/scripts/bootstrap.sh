@@ -26,10 +26,12 @@ if ! command -v docker >/dev/null 2>&1; then
 fi
 
 echo "==> 创建目录结构（$ENV → $DEPLOY_PATH）"
-mkdir -p "$DEPLOY_PATH"/{compose,nginx,env,scripts} "$BACKUP_DIR"
+mkdir -p "$DEPLOY_PATH"/{compose,nginx,env,scripts,logs} "$BACKUP_DIR"
 chmod 700 "$DEPLOY_PATH/env"
+# logs 被容器挂成 /app/logs，属主必须是镜像里的 appuser（uid 10001），否则容器写不进去
+chown 10001:10001 "$DEPLOY_PATH/logs"
 
-echo "==> 设置时区与日志轮转"
+echo "==> 设置时区与容器 stdout 日志轮转（应用自身的文件日志按 LOG_RETENTION_DAYS 自行切分）"
 timedatectl set-timezone Asia/Shanghai || true
 cat >/etc/docker/daemon.json <<'JSON'
 {

@@ -10,6 +10,9 @@
 
 备份脚本在 `deploy/scripts/backup_db.sh`，不放这里。
 
+[`changes/`](changes/) 是 Alembic 接入前的过渡：手工建过表的库靠这里的增量脚本跟上 `schema/` 的变化。
+空库不用管，直接跑 `schema/` 就是最新结构。Alembic 落地后本目录作废，改表一律走 `make migration`。
+
 ## 建表约定（写迁移时按这个来）
 
 - **主键**：`BIGINT UNSIGNED AUTO_INCREMENT`。InnoDB 主键就是聚簇索引，随机 UUID 会持续页分裂

@@ -11,6 +11,9 @@ services:
     env_file: ../env/.env.prod
     expose:
       - "8000"
+    volumes:
+      # 应用日志写宿主机盘（$DEPLOY_PATH/logs），容器重建不丢；多副本各写 app.<容器名>.log
+      - ../logs:/app/logs
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
       interval: 5s
@@ -27,6 +30,9 @@ services:
     restart: always
     env_file: ../env/.env.prod
     command: ["arq", "app.workers.main.WorkerSettings"]
+    volumes:
+      # 与 backend 共用日志目录：文件名带容器名，两个服务不会写到同一个文件
+      - ../logs:/app/logs
 
   nginx:
     # tag 必须与 deploy/hub-images.list 一致；禁止写 docker.io/nginx

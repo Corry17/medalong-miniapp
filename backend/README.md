@@ -36,6 +36,40 @@ make migration m="xxx" # 生成迁移
 make migrate           # 执行迁移
 ```
 
+## 日志
+
+装配在 `app/core/logging.py`，访问日志在 `app/core/middleware.py`。JSON 行写本机磁盘，
+暂不接外部日志服务；将来接 CLS / ELK 只需在 `setup_logging` 里多挂一个 handler。
+
+- 位置：`LOG_DIR`（本机默认 `backend/logs`，容器里 `/app/logs`，线上挂到宿主机盘）。
+- 文件：`app[.实例].log` 全量、`error[.实例].log` 只收 WARNING 以上；按天切分，
+  保留 `LOG_RETENTION_DAYS` 天。多副本时文件名带容器名，避免切分时抢同一个文件。
+- 控制台：local 是彩色人读格式，其他环境是 JSON（`LOG_JSON_CONSOLE` 可强制）。
+
+每次接口调用出一条 `api_request`，业务失败（信封 `code != 0`）或 4xx 记 WARNING，
+5xx 与未捕获异常记 ERROR（异常那条叫 `api_exception`，带 traceback）：
+
+```json
+{"ts":"2026-09-22T10:03:41.882+08:00","level":"info","logger":"app.access","event":"api_request",
+ "request_id":"8afd6c518dba4402","user_id":1,"openid":"oT***01","method":"POST",
+ "path":"/api/v1/agreements/ack","route":"/agreements/ack","client_ip":"116.1.2.3",
+ "body":{"items":[{"code":"asr_sensitive","version":"v1.0.0","action":"agree"}]},
+ "status":200,"code":0,"duration_ms":17.1}
+```
+
+写日志时的三条规矩：
+
+- 调用者不用自己传。`api → deps.get_current_user_id` 已经把 `user_id`、脱敏 `openid` 绑进
+  contextvars，service 层直接 `get_logger(__name__).info("事件名", 字段=值)` 就会带上
+  `request_id` 与 `user_id`。
+- 事件名用固定的蛇形名（`api_request`、`agreement_revoked`），可变信息放字段，
+  不要拼进消息里——否则没法按事件聚合。
+- 敏感字段靠键名识别后脱敏（见 `_SENSITIVE_KEY_PARTS`），新增手机号、身份证之类的字段名时
+  要同步补进去；确实要记原文的走审计表（`user_authorization_log`），不写日志文件。
+
+`request_id` 会回写到响应头 `X-Request-Id`，前端报错截图里带上它就能直接定位到那一条。
+`/health`、`/ready`、`/docs` 不记：云托管每 15 秒探一次，记了会把真实调用冲掉。
+
 ## 开发约定
 
 - 分层方向 `api → services → models`，不允许反向依赖；`api` 层不写业务分支。

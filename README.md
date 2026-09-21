@@ -171,7 +171,7 @@ service 层负责在两者之间转换。表结构改了不一定影响接口，
 hello.py        连通性自测，返回固定文本（已实现）
 health.py       存活与就绪探针
 auth.py         微信登录、token 刷新、手机号绑定、隐私同意
-users.py        我的资料、关怀模式与字号偏好
+users.py        我的资料、默认视角与字号偏好（已实现 GET /me、PUT /me/preferences）
 families.py     家庭、成员角色、邀请与加入
 patients.py     老人健康档案
 visits.py       就诊记录主线
