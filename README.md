@@ -196,7 +196,7 @@ files.py        上传凭证、报告 OCR
 ```
 auth_service.py        code2session、首次登录建号、双 token 签发
 agreement_service.py   协议版本发布、同意/拒绝/撤回记录、必需协议与功能授权闸门
-family_service.py      邀请码有效期、角色权限矩阵、成员上限
+family_service.py      邀请有效性判定、名额条件更新、加入与重新加入（已实现）；角色权限矩阵、成员上限
 patient_service.py     档案字段加密解密、按角色决定脱敏程度
 visit_service.py       就诊状态机流转（draft → prepared → ongoing → summarized）
 prepare_service.py     组装患者画像 → 调 LLM → 校验输出 → 落库；红旗症状判急诊

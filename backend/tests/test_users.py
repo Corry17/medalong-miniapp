@@ -1,7 +1,7 @@
 """我的资料与偏好。
 
-default_view 是界面偏好而不是身份：它只换首页布局，不决定任何数据权限。
-「切换视角不改动家庭内角色」那条断言要等 family 模型落地后才能写，见 test_families.py。
+钉住一条容易被写错的规则：切换 default_view 不能碰 family_member.role——
+视角是界面偏好，role 是权限，两者混在一起会变成越权入口。
 """
 
 from __future__ import annotations
@@ -12,15 +12,17 @@ from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.db.base import Base
 from app.db.session import get_session
 from app.main import app
+from app.models.family import Family, FamilyMember
 from app.models.user import User, UserIdentity
 
 NOW = datetime.now(UTC).replace(tzinfo=None)
-USER_ID = 1
+USER_ID, FAMILY_ID = 1, 10
 OPENID = "oUSER0001"
 
 
@@ -45,6 +47,23 @@ def user_client() -> Iterator[TestClient]:
                         provider="wechat",
                         identifier=OPENID,
                         created_at=NOW,
+                    ),
+                    Family(
+                        id=FAMILY_ID,
+                        name="妈妈的就诊群",
+                        status="active",
+                        creator_id=USER_ID,
+                        created_at=NOW,
+                        updated_at=NOW,
+                    ),
+                    # 小敏在妈妈的家庭里是家属，这个身份不该因为切换视角而改变
+                    FamilyMember(
+                        family_id=FAMILY_ID,
+                        user_id=USER_ID,
+                        role="companion",
+                        member_role="owner",
+                        status="active",
+                        joined_at=NOW,
                     ),
                 ]
             )
@@ -98,6 +117,24 @@ def test_switch_view_persists(user_client: TestClient) -> None:
         "/api/v1/users/me/preferences", json={"default_view": "self"}, headers=_auth()
     ).json()["data"]
     assert back["default_view"] == "self"
+
+
+def test_switch_view_does_not_change_family_role(user_client: TestClient) -> None:
+    """从家属切到患者只换界面，不能把他在妈妈家庭里的 role 改掉。"""
+    user_client.put("/api/v1/users/me/preferences", json={"default_view": "self"}, headers=_auth())
+
+    async def fetch_role() -> str:
+        factory = user_client.app.state.test_session_factory
+        async with factory() as session:
+            role = await session.scalar(
+                select(FamilyMember.role).where(
+                    FamilyMember.family_id == FAMILY_ID, FamilyMember.user_id == USER_ID
+                )
+            )
+            assert role is not None
+            return role
+
+    assert asyncio.run(fetch_role()) == "companion"
 
 
 def test_empty_payload_keeps_current_value(user_client: TestClient) -> None:

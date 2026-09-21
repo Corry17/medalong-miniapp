@@ -7,10 +7,6 @@
 协议读取免鉴权是因为登录页底部的《用户协议》链接在登录前就要能点开。
 统一响应体：`{"code":0,"message":"ok","data":{...}}`。
 
-每个响应都带 `X-Request-Id` 响应头，服务端的那条访问日志用同一个值。请求里带了这个头就沿用，
-便于把小程序侧的一次失败对上服务端日志；前端报错提示里建议显示它（日志字段见
-[backend/README.md 的「日志」](../backend/README.md#日志)）。
-
 ## 页面 ↔ 接口对照
 
 | 前端页面 | 接口 |
@@ -22,7 +18,7 @@
 | `pages/home/index`（首页） | `GET /visits?status=`、`GET /patients`、`GET /medications/today` |
 | `pages/profile/*` | `GET /users/me`（已实现）、`PUT /users/me/preferences`（已实现）、`PUT /users/me` |
 | `pages/patient/*`（老人档案） | `GET/POST /patients`、`GET/PUT/DELETE /patients/{id}` |
-| `pages/family/*`（家庭成员） | `GET /families/mine`、`POST /families`、`POST /families/invite`、`POST /families/join`、`GET/DELETE /families/{id}/members` |
+| `pages/family/*`（家庭成员） | `GET /families/mine`、`POST /families`、`POST /families/invite`、`GET /families/invitation`（已实现）、`POST /families/join`（已实现）、`GET/DELETE /families/{id}/members` |
 | `pages/prepare/index` | `POST /visits`、`GET /visits/{id}` |
 | `pages/prepare/symptom` | `POST /prepare/{visit_id}/intake`、`POST /prepare/{visit_id}/followup` |
 | `pages/prepare/checklist` | `GET /prepare/{visit_id}`、`PUT /prepare/{visit_id}/checklist`、`PUT /prepare/{visit_id}/questions` |
@@ -71,6 +67,37 @@
 
 `PUT` 只更新显式传了的字段，前端漏传不会把已选的身份抹回 `null`。
 
+## 家庭邀请（注册第 6 步 / 老用户点链接）
+
+| 接口 | 说明 |
+| --- | --- |
+| `GET /families/invitation?token=` | 预览邀请，返回 `state` 决定要不要弹第 6 步 |
+| `POST /families/join` | 接受邀请，入参 `{token, role}`，`role` 来自第 3 步身份选择 |
+
+预览返回**单个对象而非列表**：`family_invitation` 没有被邀请人字段，邀请只能靠 token 发现，
+「列出我收到的邀请」这个查询不存在。将来做定向邀请（加 `invitee_phone`）时另开
+`GET /families/invitations`（复数）返回列表。
+
+`state` 取值与前端行为：
+
+| state | 含义 | 前端 |
+| --- | --- | --- |
+| `joinable` | 有效且未加入 | 弹第 6 步 |
+| `can_rejoin` | 曾退出，可重新加入 | 弹，文案改「重新加入」 |
+| `already_member` | 已是 active 成员 | 不弹，提示已在该家庭 |
+| `self` | 自己发出的链接 | 不弹 |
+| `invalid` | 过期 / 用完 / 撤销 / 家庭已归档 | 注册流程静默跳过 |
+
+几条不可改的规则：
+
+- **去重键是 `family_id` 不是 token**。群发链接与定向链接指向同一家庭时 token 不同，
+  从任一链接加入后另一个不再弹。
+- **已是成员的人点链接不消耗 `used_count`**，否则群发名额会被自己人点光。
+- 被移除的成员不能用移除之前创建的旧链接绕回来（比对 `invitation.created_at` 与 `left_at`）。
+- `invalid` 返回 200 而不是错误码，避免前端拦截器弹出用户看不懂的 toast。
+- `other_family_count > 0` 时，前端要提示「就诊记录将同时对多个家庭可见」——
+  一个用户可以同时属于多个家庭，这是表结构允许的。
+
 ## WebSocket 事件
 
 `WS /api/v1/live/ws/{session_id}?token=<jwt>&role=elder|family&last_seq=0`
@@ -104,6 +131,7 @@
 | 40001 | 参数错误 |
 | 40010 | 必需协议未同意（注册完成与关键业务接口的闸门） |
 | 40011 | 协议已更新，需重新查看后再确认（前端应重新拉 `GET /agreements`） |
+| 40020 | 邀请已失效（过期 / 名额用完 / 已撤销 / 自己的链接） |
 | 40100 | 未登录 / token 失效（唯一走 HTTP 401 的错误码） |
 | 40300 | 无该患者/家庭的访问权限 |
 | 40400 | 资源不存在 |
