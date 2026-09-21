@@ -2,7 +2,9 @@
 
 接口设计草案，实现时在 `backend/app/api/v1/` 下按下表分模块落地（一个功能页面组一个文件）。
 
-所有接口前缀 `/api/v1`，除 `auth/*` 与 `health` 外均需 `Authorization: Bearer <access_token>`。
+所有接口前缀 `/api/v1`，除 `auth/*`、`health` 与协议读取接口（`GET /agreements`、
+`GET /agreements/{code}`）外均需 `Authorization: Bearer <access_token>`。
+协议读取免鉴权是因为登录页底部的《用户协议》链接在登录前就要能点开。
 统一响应体：`{"code":0,"message":"ok","data":{...}}`。
 
 每个响应都带 `X-Request-Id` 响应头，服务端的那条访问日志用同一个值。请求里带了这个头就沿用，
@@ -16,6 +18,7 @@
 | `pages/hello/index`（联调自测，已实现） | `GET /hello` → 固定返回 `welcome to MedAlong`；`GET /hello/whoami` 验证云托管免鉴权 |
 | `pages/spike/index`（尖刺验证，用完删） | `WS /spike/ws/echo`、`GET /spike/stats`，见 [spike-websocket.md](spike-websocket.md) |
 | `pages/login/index` | `POST /auth/wechat/login`、`POST /auth/refresh`、`POST /auth/phone` |
+| `pages/login/*`（注册 9 步的协议与授权，已实现） | `GET /agreements`、`GET /agreements/{code}`、`GET /agreements/pending`、`POST /agreements/ack` |
 | `pages/home/index`（首页） | `GET /visits?status=`、`GET /patients`、`GET /medications/today` |
 | `pages/profile/*` | `GET /users/me`（已实现）、`PUT /users/me/preferences`（已实现）、`PUT /users/me` |
 | `pages/patient/*`（老人档案） | `GET/POST /patients`、`GET/PUT/DELETE /patients/{id}` |
@@ -31,6 +34,21 @@
 | `pages/summary/detail` | `GET /summaries/{visit_id}`、`POST /summaries/{visit_id}/regenerate`、`PUT /summaries/{visit_id}`、`GET /summaries/{visit_id}/share-card` |
 | `pages/summary/medication` | `GET /medications/plans`、`POST /medications/plans`、`PUT /medications/plans/{id}`、`POST /medications/reminders/{id}/ack` |
 | 上传（通用组件） | `POST /files/upload-token`、`POST /files/{id}/ocr`、`GET /files/{id}` |
+
+## 协议与授权（注册 9 步）
+
+| 接口 | 鉴权 | 说明 |
+| --- | --- | --- |
+| `GET /agreements` | 免 | 当前生效协议的元数据（`code`/`version`/`title`/`consent_type`/`content_hash`），**不含正文**。进登录页调一次 |
+| `GET /agreements/{code}` | 免 | 协议全文。带 `?version=` 可取历史版本，用于查看当年同意的那一版 |
+| `GET /agreements/pending` | 需 | 该用户还要处理的协议，`reason` 为 `never` 或 `reconsent`。协议升版时自动带出来 |
+| `POST /agreements/ack` | 需 | 记录 `agree` / `reject` / `revoke`，支持一次提交多条。IP 由服务端取，不接受前端传 |
+
+`consent_type` 只有 `required`（不同意无法完成注册）和 `optional` 两种。功能级影响不靠它表达：
+诊中开转写前由 `live` 模块调 `agreement_service.is_granted(user_id, "asr_sensitive")` 判断。
+
+正文不随元数据一起下发：6 份全文合计几十到上百 KB，而多数用户一份都不会点开
+（摘要卡文案 hardcode 在小程序端）。前端按 `content_hash` 缓存全文，命中就不请求。
 
 ## 身份视角（注册第 3 步 / 之后切换）
 
@@ -84,6 +102,8 @@
 | --- | --- |
 | 0 | 成功 |
 | 40001 | 参数错误 |
+| 40010 | 必需协议未同意（注册完成与关键业务接口的闸门） |
+| 40011 | 协议已更新，需重新查看后再确认（前端应重新拉 `GET /agreements`） |
 | 40100 | 未登录 / token 失效（唯一走 HTTP 401 的错误码） |
 | 40300 | 无该患者/家庭的访问权限 |
 | 40400 | 资源不存在 |

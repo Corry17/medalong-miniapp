@@ -6,9 +6,12 @@ import 一次，否则迁移会把它当成「不存在」而生成删表语句�
 
 from __future__ import annotations
 
+from app.models.agreement import Agreement, UserAuthorizationLog
 from app.models.user import User, UserIdentity
 
 __all__ = [
+    "Agreement",
     "User",
+    "UserAuthorizationLog",
     "UserIdentity",
 ]

@@ -18,4 +18,8 @@
 09_consultation_card.sql
 10_consultation_message.sql
 11_consultation_summary.sql
+12_agreement.sql
+13_user_authorization_log.sql
 ```
+
+`12` 不依赖任何表，`13` 只依赖 `01_user.sql`，位置靠后只是为了不打乱既有编号。

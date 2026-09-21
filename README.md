@@ -170,7 +170,8 @@ service 层负责在两者之间转换。表结构改了不一定影响接口，
 ```
 hello.py        连通性自测，返回固定文本（已实现）
 health.py       存活与就绪探针
-auth.py         微信登录、token 刷新、手机号绑定、隐私同意
+auth.py         微信登录、token 刷新、手机号绑定
+agreements.py   协议全文与授权记录（注册 9 步的协议部分，已实现）
 users.py        我的资料、默认视角与字号偏好（已实现 GET /me、PUT /me/preferences）
 families.py     家庭、成员角色、邀请与加入
 patients.py     老人健康档案
@@ -194,6 +195,7 @@ files.py        上传凭证、报告 OCR
 
 ```
 auth_service.py        code2session、首次登录建号、双 token 签发
+agreement_service.py   协议版本发布、同意/拒绝/撤回记录、必需协议与功能授权闸门
 family_service.py      邀请码有效期、角色权限矩阵、成员上限
 patient_service.py     档案字段加密解密、按角色决定脱敏程度
 visit_service.py       就诊状态机流转（draft → prepared → ongoing → summarized）

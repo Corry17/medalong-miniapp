@@ -13,6 +13,20 @@
 [`changes/`](changes/) 是 Alembic 接入前的过渡：手工建过表的库靠这里的增量脚本跟上 `schema/` 的变化。
 空库不用管，直接跑 `schema/` 就是最新结构。Alembic 落地后本目录作废，改表一律走 `make migration`。
 
+[`seed/`](seed/) 放可直接执行的种子 SQL，目前只有协议正文。运营后台还没有，这些 SQL 供手工插入用。
+它由 `cd backend && python -m app.scripts.seed --emit-sql` 生成，**不要手改**：
+正文的唯一来源是 `backend/app/scripts/agreements/*.md`，改字请改 Markdown 后重新生成。
+有数据库连接时直接 `make seed` 更省事，两条路写出来的内容一致。
+
+这些脚本和 `schema/` 一样都没有 `USE`（库名各环境不同），靠客户端的当前库：命令行要带
+`-D <库名>`，网页面板要先在顶部把当前库切过去。漏掉的话每条语句都报
+`ERROR 1046 (No database selected)`，包在事务里的种子脚本会整体回滚，
+现象是「脚本跑完了但表里查不到数据」。
+
+在腾讯云 DMC 这类网页面板里，如果整批不生效，用
+`python -m app.scripts.seed --emit-sql --no-transaction` 重新生成一份去掉事务包裹的：
+面板托管连接，`START TRANSACTION` 开的事务不一定能活到 `COMMIT`。
+
 ## 建表约定（写迁移时按这个来）
 
 - **主键**：`BIGINT UNSIGNED AUTO_INCREMENT`。InnoDB 主键就是聚簇索引，随机 UUID 会持续页分裂
