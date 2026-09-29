@@ -1,0 +1,35 @@
+// ===== 全局设计 Token（对应源 HTML :root CSS 变量） =====
+// 品牌色
+$coral: #FF8C69;            // 珊瑚橙（主品牌色）
+$coral-deep: #F56A44;       // 深珊瑚（渐变端/按压态）
+$coral-deeper: #F5603D;     // 更深珊瑚
+$coral-bg: #FFEDE8;         // 珊瑚浅底
+$warm: #FAF7F3;             // 暖白（页面底色）
+$surface: #FFFFFF;          // 卡片表面
+
+// 墨色阶
+$ink: #1A1410;              // 主文字
+$ink-2: #6B625B;            // 次要文字
+$ink-3: #A79E97;            // 辅助/占位文字
+
+// 线 / 底
+$border: #F0E9E2;           // 分隔线
+$fill: #F5F0EB;             // 浅灰底
+$fill-2: #EFE8E2;           // 禁用按钮底
+$hint: #B3A8A2;             // 禁用按钮字
+$overlay: rgba(26, 20, 16, 0.45); // 遮罩
+
+// 功能色
+$green: #22A06B;
+$green-bg: #E8F8F1;
+$red: #ef4444;
+$red-bg: #FDECEC;
+$blue: #3B82F6;
+$blue-bg: #EBF5FF;
+$yellow: #D9940A;
+$yellow-bg: #FFF3D6;
+
+// 圆角
+$radius-card: 28rpx;
+$radius-btn: 24rpx;
+$radius-input: 22rpx;

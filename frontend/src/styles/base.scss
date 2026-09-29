@@ -1,0 +1,252 @@
+// ===== 全局基础样式（1:1 迁移源 HTML 的通用类） =====
+@import './variables.scss';
+
+page {
+  margin: 0;
+  background: $warm;
+  color: $ink;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 28rpx;
+}
+
+view, text, scroll-view, button, input, textarea {
+  box-sizing: border-box;
+}
+
+button {
+  font-family: inherit;
+  line-height: 1.3;
+}
+
+button::after {
+  border: none; // 去除小程序按钮默认边框
+}
+
+// 页面根容器（每个页面 page-root 绝对铺满，自带滚动）
+.page-root {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: $warm;
+  overflow: hidden;
+}
+
+.page-scroll {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.page-body {
+  padding: 0 26rpx 56rpx;
+}
+
+// 自定义导航栏
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12rpx 4rpx 20rpx;
+}
+
+.navbar .brand {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: $ink;
+}
+
+.back-btn {
+  width: 80rpx;
+  height: 80rpx;
+  border: none;
+  background: $surface;
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+// 卡片
+.card {
+  background: $surface;
+  border-radius: $radius-card;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+}
+
+// 通用胶囊标签
+.vis-tag {
+  background: $fill;
+  color: $ink-2;
+  font-size: 21rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+// 设置页行
+.set-group-title {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: $ink-3;
+  margin: 26rpx 8rpx 12rpx;
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid $border;
+}
+
+// 开关
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 84rpx;
+  height: 48rpx;
+  flex-shrink: 0;
+}
+
+.switch .slider {
+  position: absolute;
+  inset: 0;
+  background: #d4ccc4;
+  border-radius: 48rpx;
+  transition: 0.25s;
+}
+
+.switch .slider::before {
+  content: '';
+  position: absolute;
+  height: 40rpx;
+  width: 40rpx;
+  left: 4rpx;
+  top: 4rpx;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.25s;
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.15);
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch input:checked + .slider {
+  background: $coral;
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(36rpx);
+}
+
+// 会员套餐选项
+.plan-opt {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  border: 2rpx solid $border;
+  border-radius: 22rpx;
+  padding: 22rpx;
+  background: $surface;
+}
+
+// 反馈标签
+.fb-chip {
+  background: $warm;
+  border: 2rpx solid $border;
+  color: $ink-2;
+  border-radius: 28rpx;
+  padding: 12rpx 22rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.fb-chip-on {
+  background: $coral-bg !important;
+  border-color: $coral !important;
+  color: $coral !important;
+}
+
+// 操作记录行
+.log-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid $border;
+}
+
+.log-dot {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+// 动画 keyframes（与源文件一致）
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(60rpx); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes draftReveal {
+  from { opacity: 0; transform: translateY(24rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spinKf {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cegSheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes cegFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cegPop {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.anim-sheet-up { animation: sheetUp 0.25s ease both; }
+.anim-fade-in { animation: fadeIn 0.25s ease both; }
+.anim-fade-up { animation: fadeUp 0.3s ease both; }
+.anim-slide-right { animation: slideInRight 0.3s ease both; }
+.draft-reveal { animation: draftReveal 0.3s ease both; }

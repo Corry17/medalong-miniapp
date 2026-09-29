@@ -1,0 +1,172 @@
+// ===== 二级页面共享样式（远程陪诊/诊前/摘要/提醒/家庭详情等）：1:1 迁移源 HTML =====
+// 全局引入一次（App.vue）。
+
+// 远程陪诊进度节点
+.rc-step {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: $border;
+  color: $ink-3;
+  font-size: 20rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rc-step.done {
+  background: $green;
+  color: #fff;
+}
+
+.rc-step.now {
+  background: $coral;
+  color: #fff;
+  box-shadow: 0 0 0 6rpx $coral-bg;
+}
+
+.rc-line {
+  flex: 1;
+  height: 4rpx;
+  background: $border;
+  min-width: 8rpx;
+}
+
+.rc-line.done {
+  background: $green;
+}
+
+.rc-line.now {
+  background: $coral;
+}
+
+.rc-q {
+  flex: 1;
+  padding: 14rpx 8rpx;
+  background: $coral-bg;
+  color: $coral;
+  border: none;
+  border-radius: 18rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.rc-q.on {
+  background: $coral;
+  color: #fff;
+}
+
+// 诊前观察卡
+.obs-cat {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: $ink-3;
+  padding: 22rpx 20rpx 8rpx;
+  letter-spacing: 1rpx;
+}
+
+.obs-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx;
+  border-radius: 22rpx;
+}
+
+.obs-box {
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: 14rpx;
+  border: 4rpx solid #e2d5cc;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s ease;
+}
+
+.obs-row.on .obs-box {
+  background: $coral;
+  border-color: $coral;
+}
+
+.obs-row.on .obs-box::after {
+  content: '';
+  width: 10rpx;
+  height: 18rpx;
+  border: solid #fff;
+  border-width: 0 4rpx 4rpx 0;
+  transform: rotate(45deg) translate(-2rpx, -2rpx);
+}
+
+.obs-label {
+  flex: 1;
+  font-size: 27rpx;
+  color: $ink;
+}
+
+.obs-val {
+  font-size: 23rpx;
+  color: $ink-3;
+}
+
+// 主诉草稿卡（深色）
+.pre-draft {
+  background: #232033;
+  border-radius: 36rpx;
+  padding: 40rpx 36rpx;
+  color: #fff;
+  margin-bottom: 16rpx;
+}
+
+.pre-draft.reveal {
+  animation: draftReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pre-draft-head {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  color: #ffb894;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+// 就诊行
+.visit-row {
+  transition: background 0.15s;
+}
+
+// 页面级导航栏（子页专用，与源 HTML 内联写法对齐）
+.sub-navbar {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 4rpx 4rpx 16rpx;
+}
+
+.sub-navbar .sub-back {
+  width: 72rpx;
+  height: 72rpx;
+  border: none;
+  background: $surface;
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sub-navbar .sub-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: $ink;
+  flex: 1;
+}
+
+.sub-navbar .sub-side {
+  width: 72rpx;
+  flex-shrink: 0;
+}

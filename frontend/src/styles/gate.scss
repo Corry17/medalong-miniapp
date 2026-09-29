@@ -1,0 +1,964 @@
+/* ============================================================
+   登录/邀请门（ceGate）公共样式 —— 11 个全屏页面通用
+   忠实翻译源 HTML 的 .ceg-* 样式（px → rpx，÷2）
+   ============================================================ */
+
+.gate-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #faf7f3;
+}
+
+.gate-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 12rpx 44rpx 40rpx;
+  box-sizing: border-box;
+}
+
+/* ---------- 顶部栏 ---------- */
+.ceg-top {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 32rpx 12rpx;
+  flex-shrink: 0;
+}
+
+.ceg-side {
+  width: 148rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.ceg-side.l {
+  justify-content: flex-start;
+}
+
+.ceg-title {
+  flex: 1;
+  text-align: center;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #2b2530;
+}
+
+.ceg-cap {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  background: #ffffff;
+  border: 2rpx solid #eee7e1;
+  border-radius: 30rpx;
+  padding: 8rpx 20rpx;
+}
+
+.ceg-cap .dots {
+  letter-spacing: 3rpx;
+  color: #6b6478;
+  font-size: 22rpx;
+  line-height: 1;
+}
+
+.ceg-cap .ring {
+  width: 26rpx;
+  height: 26rpx;
+  border: 3rpx solid #6b6478;
+  border-radius: 50%;
+  position: relative;
+}
+
+.ceg-cap .ring::after {
+  content: '';
+  position: absolute;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: #6b6478;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.ceg-cancel {
+  font-size: 30rpx;
+  color: #5e5760;
+  background: transparent;
+  line-height: 1.4;
+}
+
+/* ---------- Logo ---------- */
+.ceg-logo {
+  width: 172rpx;
+  height: 172rpx;
+  border-radius: 48rpx;
+  background: linear-gradient(140deg, #ff9a78 0%, #f56a44 100%);
+  color: #fff;
+  font-size: 76rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 36rpx auto 40rpx;
+  box-shadow: 0 36rpx 60rpx -24rpx rgba(245, 106, 68, 0.55);
+}
+
+.ceg-logo.sm {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 30rpx;
+  font-size: 48rpx;
+  margin: 0;
+}
+
+/* ---------- 欢迎页 ---------- */
+.ceg-h1 {
+  font-size: 52rpx;
+  font-weight: 800;
+  color: #2b2530;
+  letter-spacing: 1rpx;
+}
+
+.ceg-sub {
+  font-size: 27rpx;
+  color: #5e5760;
+  margin-top: 20rpx;
+  line-height: 1.9;
+}
+
+.ceg-feat {
+  background: #ffffff;
+  border-radius: 32rpx;
+  padding: 12rpx 32rpx;
+  margin: 44rpx 0 40rpx;
+  box-shadow: 0 8rpx 24rpx rgba(43, 37, 48, 0.06);
+}
+
+.ceg-frow {
+  display: flex;
+  align-items: center;
+  gap: 26rpx;
+  padding: 30rpx 0;
+  border-bottom: 2rpx solid #f5f0eb;
+}
+
+.ceg-frow:last-child {
+  border-bottom: none;
+}
+
+.ceg-fic {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 22rpx;
+  background: #fff0ea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #ff8c69;
+}
+
+
+
+.ceg-footnote {
+  font-size: 22rpx;
+  color: #a59b9a;
+  text-align: center;
+  margin-top: 24rpx;
+  line-height: 1.7;
+}
+
+.ceg-demo {
+  margin: 32rpx auto 0;
+  background: transparent;
+  color: #ff8c69;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+/* ---------- 通用按钮 ---------- */
+.ceg-btn {
+  width: 100%;
+  border-radius: 28rpx;
+  padding: 30rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  background: linear-gradient(140deg, #ff9a78 0%, #f56a44 100%);
+  color: #fff;
+  box-shadow: 0 28rpx 52rpx -20rpx rgba(245, 106, 68, 0.55);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.ceg-btn.disabled {
+  background: #ece5e0;
+  color: #b7aca6;
+  box-shadow: none;
+}
+
+.ceg-btn-outline {
+  background: #ffffff;
+  color: #ff8c69;
+  border: 3rpx solid #ff8c69;
+  box-shadow: none;
+}
+
+.ceg-btn-gray {
+  background: #f1ede9;
+  color: #5e5760;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.ceg-cta-stick {
+  flex-shrink: 0;
+  padding: 20rpx 44rpx calc(28rpx + constant(safe-area-inset-bottom));
+  padding: 20rpx 44rpx calc(28rpx + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, #faf7f3 70%, rgba(250, 247, 243, 0));
+}
+
+/* ---------- 弹层模态 ---------- */
+.ceg-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 110;
+  background: rgba(26, 20, 16, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx;
+}
+
+.ceg-modal {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 40rpx;
+  padding: 52rpx 44rpx;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.ceg-modal .ceg-logo {
+  margin: 0 auto 32rpx;
+}
+
+.ceg-mh {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #2b2530;
+}
+
+.ceg-mbd {
+  font-size: 26rpx;
+  color: #5e5760;
+  margin-top: 16rpx;
+  line-height: 1.7;
+}
+
+.ceg-ck {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  justify-content: center;
+  padding: 22rpx 0;
+  font-size: 27rpx;
+  color: #4a5568;
+}
+
+.ceg-box {
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 10rpx;
+  border: 4rpx solid #d8cfc7;
+  flex-shrink: 0;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.ceg-ck.on .ceg-box {
+  background: #ff8c69;
+  border-color: #ff8c69;
+}
+
+.ceg-ck.on .ceg-box::after {
+  content: '';
+  position: absolute;
+  left: 10rpx;
+  top: 3rpx;
+  width: 10rpx;
+  height: 20rpx;
+  border: solid #fff;
+  border-width: 0 4rpx 4rpx 0;
+  transform: rotate(45deg);
+}
+
+.ceg-perm {
+  text-align: left;
+  margin: 32rpx 0 8rpx;
+  padding: 0;
+}
+
+
+
+.ceg-perm-note {
+  font-size: 24rpx;
+  color: #5e5760;
+  background: #faf7f3;
+  border-radius: 20rpx;
+  padding: 20rpx 24rpx;
+  text-align: left;
+  margin: 20rpx 0 36rpx;
+  line-height: 1.6;
+}
+
+/* ---------- 完善资料 ---------- */
+.ceg-ava {
+  width: 184rpx;
+  height: 184rpx;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #ffd6cc, #ffb8a4);
+  color: #fff;
+  font-size: 72rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 36rpx auto 16rpx;
+  position: relative;
+  border: 6rpx solid #ffffff;
+  box-shadow: 0 16rpx 40rpx rgba(245, 106, 68, 0.25);
+}
+
+.ceg-cam {
+  position: absolute;
+  right: -4rpx;
+  bottom: -4rpx;
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: #ff8c69;
+  border: 5rpx solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.ceg-ava-tip {
+  text-align: center;
+  font-size: 24rpx;
+  color: #a59b9a;
+}
+
+.ceg-label {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2b2530;
+  margin: 36rpx 0 16rpx;
+}
+
+
+.ceg-input {
+  width: 100%;
+  border: 3rpx solid #eee7e0;
+  border-radius: 26rpx;
+  padding: 28rpx 30rpx;
+  font-size: 30rpx;
+  background: #ffffff;
+  color: #2b2530;
+  box-sizing: border-box;
+}
+
+.ceg-idopt {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  border: 3rpx solid #eee7e0;
+  border-radius: 30rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  background: #ffffff;
+}
+
+.ceg-idopt.on {
+  border-color: #ff8c69;
+  background: #fff0ea;
+}
+
+.ceg-idopt .ii {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 24rpx;
+  background: #fff0ea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 44rpx;
+}
+
+.ceg-idopt.on .ii {
+  background: #ffffff;
+}
+
+.ceg-idopt .it {
+  flex: 1;
+}
+
+
+
+.ceg-radio {
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: 50%;
+  border: 4rpx solid #ddd2ca;
+  flex-shrink: 0;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.ceg-idopt.on .ceg-radio {
+  border-color: #ff8c69;
+}
+
+.ceg-idopt.on .ceg-radio::after {
+  content: '';
+  position: absolute;
+  inset: 6rpx;
+  border-radius: 50%;
+  background: #ff8c69;
+}
+
+.ceg-tag {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #f56a44;
+  background: #fff;
+  border: 2rpx solid #ffd2c2;
+  border-radius: 12rpx;
+  padding: 4rpx 12rpx;
+}
+
+.ceg-banner {
+  display: flex;
+  gap: 16rpx;
+  background: linear-gradient(135deg, #fff1ea, #ffe7db);
+  border-radius: 26rpx;
+  padding: 24rpx 28rpx;
+  font-size: 24rpx;
+  color: #f56a44;
+  line-height: 1.6;
+  margin-bottom: 12rpx;
+}
+
+/* ---------- 空首页 ---------- */
+.ceg-empty-ic {
+  width: 132rpx;
+  height: 132rpx;
+  margin: 140rpx auto 40rpx;
+  opacity: 0.55;
+}
+
+.ceg-empty-h {
+  text-align: center;
+  font-size: 38rpx;
+  font-weight: 800;
+  color: #2b2530;
+}
+
+.ceg-empty-d {
+  text-align: center;
+  font-size: 27rpx;
+  color: #5e5760;
+  margin-top: 24rpx;
+  line-height: 1.8;
+  padding: 0 36rpx;
+}
+
+.ceg-empty-actions {
+  padding: 0;
+}
+
+.ceg-empty-tip {
+  font-size: 24rpx;
+  color: #a59b9a;
+  text-align: center;
+  margin-top: 36rpx;
+  line-height: 1.7;
+}
+
+/* ---------- 家庭卡片 ---------- */
+.ceg-famhead {
+  background: linear-gradient(135deg, #ff9a78, #f56a44);
+  border-radius: 36rpx;
+  padding: 36rpx;
+  color: #fff;
+  box-shadow: 0 28rpx 52rpx -24rpx rgba(245, 106, 68, 0.5);
+}
+
+
+
+.ceg-mini {
+  background: #ffffff;
+  border-radius: 32rpx;
+  padding: 30rpx;
+  margin-top: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(43, 37, 48, 0.06);
+}
+
+.ceg-mini-h {
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2b2530;
+  margin-bottom: 24rpx;
+}
+
+.ceg-mini-h .cnt {
+  margin-left: auto;
+  font-size: 22rpx;
+  color: #a59b9a;
+  font-weight: 600;
+}
+
+.ceg-ava-sm {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+  font-weight: 800;
+  flex-shrink:0;
+  position: relative;
+  color: #fff;
+}
+
+.ceg-member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+  width: 116rpx;
+}
+
+
+.ceg-badge-role {
+  position: absolute;
+  left: -6rpx;
+  bottom: -6rpx;
+  font-size: 17rpx;
+  font-weight: 700;
+  padding: 3rpx 8rpx;
+  border-radius: 10rpx;
+  color: #fff;
+  line-height: 1.3;
+}
+
+.ceg-add-dash {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 26rpx;
+  border: 4rpx dashed #ffd2c2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ff8c69;
+  font-size: 40rpx;
+  background: #fff0ea;
+  box-sizing: border-box;
+}
+
+.ceg-members-row {
+  display: flex;
+  gap: 16rpx;
+  align-items: flex-start;
+}
+
+.ceg-todo {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  font-size: 26rpx;
+  color: #2b2530;
+  padding: 14rpx 0;
+}
+
+.ceg-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---------- 联系人列表 ---------- */
+.ceg-search {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  background: #ffffff;
+  border-radius: 22rpx;
+  padding: 20rpx 26rpx;
+  color: #a59b9a;
+  font-size: 28rpx;
+  margin-bottom: 16rpx;
+}
+
+.ceg-contact {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 26rpx 16rpx;
+  border-bottom: 2rpx solid #f5f0eb;
+}
+
+.ceg-contact.on {
+  background: #fff0ea;
+  border-radius: 24rpx;
+  border-bottom-color: transparent;
+  margin: 0 -16rpx;
+  padding: 26rpx 32rpx;
+}
+
+.ceg-contact .ci {
+  flex: 1;
+  min-width: 0;
+}
+
+
+
+.ceg-picked {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #ff8c69;
+  flex-shrink: 0;
+}
+
+/* ---------- 微信聊天 ---------- */
+.ceg-chat {
+  background: #ececec;
+  flex: 1;
+  min-height: 0;
+  padding: 28rpx 28rpx 48rpx;
+  box-sizing: border-box;
+}
+
+.ceg-msg {
+  display: flex;
+  gap: 16rpx;
+  align-items: flex-start;
+  margin-bottom: 28rpx;
+}
+
+.ceg-msg .mava {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 30rpx;
+  flex-shrink: 0;
+}
+
+.ceg-bubble {
+  background: #fff;
+  border-radius: 10rpx;
+  padding: 22rpx 26rpx;
+  font-size: 29rpx;
+  color: #2b2530;
+  max-width: 76%;
+  line-height: 1.6;
+}
+
+.ceg-invcard {
+  background: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  max-width: 78%;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.ceg-invcard .hd {
+  background: linear-gradient(135deg, #34c77b, #1fa463);
+  color: #fff;
+  padding: 22rpx 28rpx;
+  font-size: 27rpx;
+  font-weight: 700;
+}
+
+
+.ceg-invcard .ft {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 20rpx 28rpx;
+  font-size: 24rpx;
+  color: #5e5760;
+}
+
+.ceg-invcard .ft .mini-logo {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 12rpx;
+  background: #ff8c69;
+  color: #fff;
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.ceg-tap-hint {
+  text-align: center;
+  font-size: 23rpx;
+  color: #8a8f99;
+  margin: -8rpx 0 32rpx;
+}
+
+/* ---------- 加入家庭 ---------- */
+.ceg-join-ic {
+  width: 148rpx;
+  height: 148rpx;
+  border-radius: 40rpx;
+  background: #ddebff;
+  color: #3b7dd8;
+  font-size: 60rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 52rpx auto 28rpx;
+  position: relative;
+}
+
+.ceg-join-ic .ht {
+  position: absolute;
+  right: -16rpx;
+  bottom: -16rpx;
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: #ff8c69;
+  border: 5rpx solid #faf7f3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 30rpx;
+}
+
+.ceg-joinby {
+  text-align: center;
+  font-size: 26rpx;
+  color: #5e5760;
+}
+
+.ceg-joinname {
+  text-align: center;
+  font-size: 42rpx;
+  font-weight: 800;
+  color: #2b2530;
+  margin-top: 8rpx;
+}
+
+.ceg-rolepill {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  background: #ffffff;
+  border-radius: 40rpx;
+  padding: 14rpx 30rpx;
+  font-size: 25rpx;
+  color: #5e5760;
+  margin: 32rpx auto 0;
+  box-shadow: 0 8rpx 24rpx rgba(43, 37, 48, 0.06);
+}
+
+
+.ceg-benefit {
+  background: #ffffff;
+  border-radius: 32rpx;
+  padding: 12rpx 32rpx;
+  margin-top: 36rpx;
+  box-shadow: 0 8rpx 24rpx rgba(43, 37, 48, 0.06);
+}
+
+.ceg-benefit .benefit-row {
+  display: flex;
+  gap: 18rpx;
+  align-items: flex-start;
+  padding: 26rpx 0;
+  font-size: 27rpx;
+  color: #2b2530;
+  border-bottom: 2rpx solid #f5f0eb;
+  line-height: 1.5;
+}
+
+.ceg-benefit .benefit-row:last-child {
+  border-bottom: none;
+}
+
+.ceg-benefit .benefit-row::before {
+  content: '✓';
+  color: #ff8c69;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* ---------- 系统处理 ---------- */
+.ceg-syscard {
+  background: #ffffff;
+  border-radius: 32rpx;
+  padding: 32rpx;
+  box-shadow: 0 8rpx 24rpx rgba(43, 37, 48, 0.06);
+  margin-top: 28rpx;
+}
+
+.ceg-sys-hd {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #2b2530;
+}
+
+.ceg-login-tag {
+  margin-left: auto;
+  font-size: 22rpx;
+  background: #faf7f3;
+  border-radius: 14rpx;
+  padding: 6rpx 16rpx;
+  color: #5e5760;
+  font-family: monospace;
+}
+
+.ceg-sys-bd {
+  font-size: 25rpx;
+  color: #5e5760;
+  margin-top: 18rpx;
+  line-height: 1.7;
+}
+
+.ceg-arrowdown {
+  text-align: center;
+  color: #a59b9a;
+  font-size: 36rpx;
+  margin: 24rpx 0;
+}
+
+.ceg-branches {
+  display: flex;
+  gap: 20rpx;
+}
+
+.ceg-br {
+  flex: 1;
+  background: #ffffff;
+  border-radius: 28rpx;
+  padding: 26rpx;
+  box-shadow: 0 8rpx 24rpx rgba(43, 37, 48, 0.06);
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #5e5760;
+}
+
+
+
+
+
+.ceg-warn {
+  display: flex;
+  gap: 16rpx;
+  background: #fff8e6;
+  border: 2rpx solid #f5e0a3;
+  border-radius: 26rpx;
+  padding: 24rpx 28rpx;
+  font-size: 24rpx;
+  color: #92722c;
+  line-height: 1.6;
+  margin-top: 24rpx;
+}
+
+/* ---------- 成功页 ---------- */
+.ceg-succ-ic {
+  width: 192rpx;
+  height: 192rpx;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #ff9a78, #f56a44);
+  color: #fff;
+  font-size: 92rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 120rpx auto 44rpx;
+  box-shadow: 0 40rpx 68rpx -24rpx rgba(245, 106, 68, 0.6);
+}
+
+.ceg-succ-h {
+  text-align: center;
+  font-size: 44rpx;
+  font-weight: 800;
+  color: #2b2530;
+}
+
+.ceg-succ-d {
+  text-align: center;
+  font-size: 28rpx;
+  color: #5e5760;
+  margin-top: 20rpx;
+  line-height: 1.7;
+}
+
+.ceg-succ-pill {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  background: #ffffff;
+  border-radius: 44rpx;
+  padding: 18rpx 36rpx;
+  font-size: 26rpx;
+  color: #2b2530;
+  margin: 36rpx auto 0;
+  box-shadow: 0 8rpx 24rpx rgba(43, 37, 48, 0.06);
+}
+
+.ceg-succ-pill .pava {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 14rpx;
+  background: #ff8c69;
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ceg-succ-note {
+  font-size: 24rpx;
+  color: #a59b9a;
+  text-align: center;
+  margin-top: 36rpx;
+  line-height: 1.7;
+}
+
+/* 按钮点击反馈 */
+.ceg-btn-hover {
+  opacity: 0.82;
+}
+
+.ceg-demo-hover {
+  opacity: 0.7;
+}
