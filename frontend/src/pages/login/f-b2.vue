@@ -72,12 +72,14 @@ function send() {
 }
 
 .contact-b {
+  display: block;
   font-size: 30rpx;
   color: #2b2530;
   font-weight: bold;
 }
 
 .contact-span {
+  display: block;
   font-size: 25rpx;
   color: #5e5760;
   margin-top: 4rpx;

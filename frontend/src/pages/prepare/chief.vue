@@ -1,57 +1,51 @@
 <template>
   <view class="fl-screen">
-    <view class="fl-nav">
-      <view class="fl-back" hover-class="back-hover" @click="goHome">
-        <SvgIcon :name="2" color="#5c5c6d" />
-      </view>
-      <text class="fl-brand">玉兔伴诊</text>
-      <view class="fl-online">
-        <text class="online-dot"></text><text class="online-txt">守护中</text>
-      </view>
+    <view class="cf-nav">
+      <view class="cf-back" hover-class="tap-dim" @click="goHome">‹</view>
+      <text class="cf-brand">和玉兔AI聊聊</text>
+      <view class="cf-online"><view class="cf-dot"></view><text>在线</text></view>
     </view>
 
-    <scroll-view class="fl-scroll" scroll-y>
-      <view class="fl-card">
-        <view class="fl-hline">
-          <view class="fl-hic"><SvgIcon :name="18" color="#FF8C69" /></view>
-          <view class="fl-hbody">
-            <text class="fl-htitle">先说给我听，我帮你理成就诊卡</text>
-            <text class="fl-hsub">不用组织语言，想到什么说什么</text>
-          </view>
-        </view>
-
-        <view class="fl-chat">
-          <view class="fl-bub ai">你好，我是玉兔。这次是哪里不舒服？从多久前开始的呀？</view>
-          <view v-for="(m, i) in msgs" :key="i" class="fl-bub me">{{ m }}</view>
-        </view>
-
-        <view class="fl-askbun">
-          <view class="fl-ask ai" hover-class="ask-hover" @click="addPhrase('大概有两个星期了')">大概两个星期了</view>
-          <view class="fl-ask ai" hover-class="ask-hover" @click="addPhrase('主要是晚上睡不好，心慌')">晚上睡不好，心慌</view>
-          <view class="fl-ask ai" hover-class="ask-hover" @click="addPhrase('走路快了胸口有点闷')">走路快了胸闷</view>
-        </view>
-
-        <view class="fl-warn">
-          <SvgIcon :name="6" color="#E8755A" />
-          <text class="warn-txt">我不会替代医生诊断，只帮你把话理清楚，让医生听得更明白。</text>
-        </view>
-
-        <view class="fl-segs">
-          <view class="fl-seg done"><text class="seg-no">✓</text><text class="seg-txt">主诉</text></view>
-          <view class="fl-seg"><text class="seg-no">2</text><text class="seg-txt">就诊卡</text></view>
-          <view class="fl-seg"><text class="seg-no">3</text><text class="seg-txt">就诊</text></view>
-          <view class="fl-seg"><text class="seg-no">4</text><text class="seg-txt">摘要</text></view>
-        </view>
+    <scroll-view class="cf-chat" scroll-y :scroll-top="scrollTop" :scroll-with-animation="true">
+      <view class="cf-bub ai">
+        <view class="cf-lab">玉兔AI</view>
+        王阿姨您好，我是玉兔AI。咱们慢慢来，我把您的情况整理成几句话，等会儿直接给医生看，您就不用紧张记不住啦。
       </view>
+
+      <view class="cf-bub fam">
+        <view class="cf-lab">女儿小敏（在看）</view>
+        妈最近早上忘吃药有 3 次了，晚上也睡不太好，麻烦帮我也记一下。
+      </view>
+
+      <view class="cf-bub ai">最近身体哪里不舒服？最想跟医生说什么呀？</view>
+
+      <view v-for="(m, i) in msgs" :key="i" class="cf-bub me">{{ m }}</view>
+
+      <view class="cf-disclaim">玉兔AI只帮您整理，不做诊断 · 说的话加密保存，随时可删</view>
     </scroll-view>
 
-    <view class="fl-composer">
-      <view class="fl-typerow">
-        <input v-model="text" class="fl-type" placeholder="说说哪里不舒服…" confirm-type="send" @confirm="send" />
-        <view class="fl-send" hover-class="send-hover" @click="send">发送</view>
+    <view class="cf-composer">
+      <view v-if="typing" class="cf-typerow">
+        <input
+          v-model="text"
+          placeholder="也可以直接打字告诉玉兔AI…"
+          confirm-type="send"
+          @confirm="send"
+        />
+        <view class="cf-sendbtn" hover-class="tap-dim" @click="send">➤</view>
       </view>
-      <view class="fl-modes">
-        <view class="fl-mode main" :class="{ rec: recording }" @touchstart.stop.prevent="down" @touchend.stop.prevent="up">按住 说话</view>
+      <view class="cf-modes">
+        <view
+          class="cf-mode main"
+          :class="{ rec: recording }"
+          @touchstart.stop.prevent="down"
+          @touchend.stop.prevent="up"
+          @touchcancel.stop.prevent="up"
+        >
+          🎤 按住说话
+        </view>
+        <view class="cf-mode" hover-class="tap-dim" @click="typing = !typing">⌨ 打字</view>
+        <view class="cf-mode" hover-class="tap-dim" @click="handwrite">✍ 手写</view>
       </view>
     </view>
   </view>
@@ -60,11 +54,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import SvgIcon from '@/components/SvgIcon.vue'
+import { toast } from '@/utils/toast'
 
 const text = ref('')
 const msgs = ref<string[]>([])
 const recording = ref(false)
+const typing = ref(false)
+const scrollTop = ref(0)
 
 onLoad((q) => {
   if (q && q.id) {
@@ -77,15 +73,20 @@ function send(): void {
   if (!t) return
   msgs.value.push(t)
   text.value = ''
+  scrollTop.value += 9999
 }
-function addPhrase(p: string): void {
-  msgs.value.push(p)
-}
+
 function down(): void {
   recording.value = true
 }
 function up(): void {
+  if (!recording.value) return
   recording.value = false
+  msgs.value.push('（语音）刚才说的这些先记下来，等会儿帮我整理给医生')
+  scrollTop.value += 9999
+}
+function handwrite(): void {
+  toast('手写输入演示：可在真实版本接入画板')
 }
 function goHome(): void {
   uni.reLaunch({ url: '/pages/home/index' })
@@ -99,226 +100,159 @@ function goHome(): void {
   height: 100vh;
   background: var(--warm);
 }
-.fl-nav {
+.cf-nav {
   flex-shrink: 0;
-  height: 92rpx;
   display: flex;
   align-items: center;
-  padding: 0 24rpx;
-  gap: 18rpx;
+  gap: 16rpx;
+  padding: 24rpx 28rpx 20rpx;
+  background: var(--warm);
 }
-.fl-back {
-  width: 60rpx;
-  height: 60rpx;
+.cf-back {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(60, 40, 20, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
+  color: var(--ink);
+  font-size: 44rpx;
+  font-weight: 300;
+  flex-shrink: 0;
 }
-.fl-back .svg-ic {
-  width: 38rpx;
-  height: 38rpx;
-}
-.back-hover {
-  opacity: 0.6;
-}
-.fl-brand {
-  font-size: 30rpx;
+.cf-brand {
+  font-size: 36rpx;
   font-weight: 800;
   color: var(--ink);
 }
-.fl-online {
-  margin-left: auto;
-  display: flex;
+.cf-online {
+  display: inline-flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
+  font-size: 24rpx;
+  color: var(--ink3);
+  font-weight: 600;
+  margin-left: 4rpx;
 }
-.online-dot {
-  width: 12rpx;
-  height: 12rpx;
+.cf-dot {
+  width: 14rpx;
+  height: 14rpx;
   border-radius: 50%;
-  background: #10b981;
+  background: #22a06b;
 }
-.online-txt {
-  font-size: 22rpx;
-  color: #10b981;
-}
-.fl-scroll {
+.cf-chat {
   flex: 1;
   min-height: 0;
+  padding: 12rpx 28rpx 24rpx;
 }
-.fl-card {
-  margin: 8rpx 28rpx 24rpx;
-  background: #fff;
-  border-radius: 26rpx;
-  padding: 26rpx;
-}
-.fl-hline {
-  display: flex;
-  gap: 16rpx;
-}
-.fl-hic {
-  width: 68rpx;
-  height: 68rpx;
-  border-radius: 20rpx;
-  background: #fff0eb;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.fl-hic .svg-ic {
-  width: 38rpx;
-  height: 38rpx;
-}
-.fl-hbody {
-  display: flex;
-  flex-direction: column;
-  gap: 6rpx;
-}
-.fl-htitle {
-  font-size: 29rpx;
-  font-weight: 800;
-  color: var(--ink);
-}
-.fl-hsub {
-  font-size: 23rpx;
-  color: var(--ink3);
-}
-.fl-chat {
-  margin-top: 22rpx;
-  display: flex;
-  flex-direction: column;
-  gap: 16rpx;
-}
-.fl-bub {
-  max-width: 82%;
-  padding: 20rpx 24rpx;
-  border-radius: 22rpx;
-  font-size: 27rpx;
+.cf-bub {
+  max-width: 84%;
+  padding: 24rpx 28rpx;
+  font-size: 31rpx;
   line-height: 1.55;
+  border-radius: 32rpx;
+  margin-bottom: 26rpx;
 }
-.fl-bub.ai {
-  background: #f6f3ee;
+.cf-bub.ai {
+  background: #fff;
   color: var(--ink);
-  align-self: flex-start;
+  border-bottom-left-radius: 10rpx;
+  box-shadow: 0 4rpx 12rpx rgba(60, 40, 20, 0.06);
+  margin-right: auto;
 }
-.fl-bub.me {
-  background: linear-gradient(135deg, #ff8c69, #f56a44);
+.cf-bub.fam {
+  background: #eaf7ef;
+  color: #1f6b46;
+  border-bottom-left-radius: 10rpx;
+  margin-right: auto;
+  font-size: 28rpx;
+}
+.cf-bub.me {
+  background: var(--coral, #ff8c69);
   color: #fff;
-  align-self: flex-end;
+  border-bottom-right-radius: 10rpx;
+  margin-left: auto;
+  text-align: left;
 }
-.fl-askbun {
-  margin-top: 20rpx;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14rpx;
-}
-.fl-ask {
+.cf-lab {
   font-size: 24rpx;
-  padding: 14rpx 22rpx;
-  border-radius: 30rpx;
-  border: 2rpx solid #ffd6cc;
-  color: #e8755a;
-  background: #fff8f5;
+  font-weight: 800;
+  margin-bottom: 8rpx;
+  opacity: 0.75;
 }
-.ask-hover {
-  background: #ffe7df;
-}
-.fl-warn {
-  margin-top: 20rpx;
-  display: flex;
-  gap: 12rpx;
-  background: #fff8f0;
-  border-radius: 16rpx;
-  padding: 18rpx 20rpx;
-}
-.fl-warn .svg-ic {
-  width: 32rpx;
-  height: 32rpx;
-  flex-shrink: 0;
-}
-.warn-txt {
+.cf-disclaim {
   font-size: 23rpx;
-  color: #5c5c6d;
-  line-height: 1.5;
-}
-.fl-segs {
-  display: flex;
-  margin-top: 24rpx;
-}
-.fl-seg {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8rpx;
-}
-.seg-no {
-  width: 44rpx;
-  height: 44rpx;
-  border-radius: 50%;
-  background: #f0ece6;
-  color: #9a9aab;
-  font-size: 23rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.fl-seg.done .seg-no {
-  background: #ff8c69;
-  color: #fff;
-}
-.seg-txt {
-  font-size: 21rpx;
   color: var(--ink3);
+  text-align: center;
+  line-height: 1.6;
+  margin: 8rpx auto 0;
 }
-.fl-composer {
+.cf-composer {
   flex-shrink: 0;
   background: #fff;
-  border-top: 2rpx solid #f4f1ec;
-  padding: 16rpx 24rpx calc(14rpx + env(safe-area-inset-bottom));
+  border-top: 2rpx solid #f0ece8;
+  padding: 20rpx 24rpx calc(env(safe-area-inset-bottom) + 20rpx);
 }
-.fl-typerow {
+.cf-typerow {
   display: flex;
-  gap: 14rpx;
+  gap: 16rpx;
+  margin-bottom: 18rpx;
 }
-.fl-type {
+.cf-typerow input {
   flex: 1;
-  height: 78rpx;
-  background: #f6f3ee;
-  border-radius: 39rpx;
-  padding: 0 26rpx;
-  font-size: 26rpx;
+  border: 3rpx solid var(--border, #f0e9e2);
+  border-radius: 44rpx;
+  padding: 22rpx 32rpx;
+  font-size: 30rpx;
+  background: var(--warm);
 }
-.fl-send {
-  width: 100rpx;
-  height: 78rpx;
-  border-radius: 39rpx;
-  background: #ff8c69;
+.cf-sendbtn {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background: var(--coral, #ff8c69);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 26rpx;
+  font-size: 34rpx;
+  flex-shrink: 0;
 }
-.send-hover {
-  opacity: 0.8;
+.cf-modes {
+  display: flex;
+  gap: 18rpx;
 }
-.fl-modes {
-  margin-top: 12rpx;
-}
-.fl-mode {
-  height: 80rpx;
-  border-radius: 40rpx;
-  border: 2rpx solid var(--border);
+.cf-mode {
+  flex: 1;
+  border-radius: 24rpx;
+  padding: 22rpx 8rpx;
+  font-size: 27rpx;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 27rpx;
+  gap: 8rpx;
+  background: #f5f0eb;
   color: var(--ink2);
 }
-.fl-mode.main.rec {
-  background: linear-gradient(135deg, #ff8c69, #f56a44);
+.cf-mode.main {
+  background: var(--coral, #ff8c69);
   color: #fff;
+}
+.cf-mode.main.rec {
+  animation: recPulse 1.2s ease-in-out infinite;
+}
+@keyframes recPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 140, 105, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 14rpx rgba(255, 140, 105, 0);
+  }
+}
+.tap-dim {
+  opacity: 0.8;
 }
 </style>

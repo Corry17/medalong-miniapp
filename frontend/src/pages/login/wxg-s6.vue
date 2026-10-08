@@ -1,189 +1,128 @@
 <template>
   <view class="wxg-screen s6">
-    <view class="wxg-nav">
-      <view class="nback" hover-class="back-hover" @click="backS3">
-        <SvgIcon :name="2" color="#5c5c6d" />
-      </view>
-      <text class="nt">加入成功</text>
-      <view class="nav-placeholder"></view>
-    </view>
+    <view class="wxg-nav"><text class="nt">加入成功</text></view>
     <scroll-view class="wxg-body" scroll-y>
-      <view class="wxg-success">
-        <view class="wxg-checkring">
-          <SvgIcon :name="4" color="#fff" />
+      <view class="succ">
+        <view class="succic">✓</view>
+        <view class="succ-h2">您已成功加入</view>
+        <view class="succ-p">已加入 李小明 的家庭<text class="br"></text>「李家健康」</view>
+        <view class="familychip">👥 家庭成员 · 共 3 人</view>
+        <view class="succ-actions">
+          <view class="sbtn fill" hover-class="tap-dim" @click="enterFamily">查看家庭成员</view>
+          <view class="sbtn ghost" hover-class="tap-dim" @click="enterHome">直接进入首页</view>
+          <view class="succ-note">家人可以在就诊时为你代填信息、接收提醒</view>
         </view>
-        <view class="suc-h1">已加入「李家健康」</view>
-        <view class="wxg-sucsub">家人马上就能看到你的健康动态啦</view>
-        <view class="wxg-familychip">
-          <view class="chip-logo">
-            <SvgIcon :name="7" color="#FF8C69" />
-          </view>
-          <text class="chip-name">李小明</text>
-          <text class="chip-role">家庭管理员</text>
-        </view>
-        <view class="wxg-countdown"><text class="cd-num">{{ count }}</text> 秒后自动进入首页</view>
-        <view class="wxg-sucbtn" hover-class="suc-hover" @click="goNow">立即进入</view>
       </view>
     </scroll-view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, onUnmounted } from 'vue'
-import SvgIcon from '@/components/SvgIcon.vue'
-
-const count = ref<number>(3)
-let timer: ReturnType<typeof setInterval> | null = setInterval(() => {
-  count.value -= 1
-  if (count.value <= 0) {
-    if (timer) clearInterval(timer)
-    timer = null
-    goNow()
-  }
-}, 1000)
-
-function backS3(): void {
-  uni.redirectTo({ url: '/pages/login/wxg-s3' })
+function enterFamily(): void {
+  uni.reLaunch({ url: '/pages/family/index' })
 }
 
-function goNow(): void {
-  if (timer) {
-    clearInterval(timer)
-    timer = null
-  }
+function enterHome(): void {
   uni.reLaunch({ url: '/pages/home/index' })
 }
-
-onUnmounted(() => {
-  if (timer) clearInterval(timer)
-})
 </script>
 
 <style lang="scss" scoped>
 .s6 {
-  background: #f6f7f9;
+  background: var(--warm);
+  min-height: 100vh;
 }
 .wxg-nav {
   flex-shrink: 0;
   height: 92rpx;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 24rpx;
-}
-.nback {
-  width: 64rpx;
-  height: 64rpx;
-  display: flex;
-  align-items: center;
   justify-content: center;
 }
-.nback .svg-ic {
-  width: 40rpx;
-  height: 40rpx;
-}
-.back-hover {
-  opacity: 0.6;
-}
 .nt {
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #1a1a2e;
-}
-.nav-placeholder {
-  width: 64rpx;
+  font-size: 34rpx;
+  font-weight: 800;
+  color: var(--ink);
 }
 .wxg-body {
-  flex: 1;
-  min-height: 0;
+  height: calc(100vh - 92rpx);
+  padding: 0 48rpx;
 }
-.wxg-success {
+.succ {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 70rpx 40rpx 60rpx;
+  padding-top: 60rpx;
+  text-align: center;
 }
-.wxg-checkring {
-  width: 130rpx;
-  height: 130rpx;
+.succic {
+  width: 200rpx;
+  height: 200rpx;
   border-radius: 50%;
-  background: linear-gradient(135deg, #10b981, #0e9f6e);
+  background: var(--coral-bg, #ffede8);
+  color: var(--coral, #ff8c69);
+  font-size: 100rpx;
+  font-weight: 300;
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 44rpx;
 }
-.wxg-checkring .svg-ic {
-  width: 70rpx;
-  height: 70rpx;
+.succ-h2 {
+  font-size: 44rpx;
+  font-weight: 900;
+  color: var(--ink);
+  margin-bottom: 20rpx;
 }
-.suc-h1 {
-  margin-top: 28rpx;
-  font-size: 38rpx;
-  font-weight: 800;
-  color: #1a1a2e;
-}
-.wxg-sucsub {
-  margin-top: 12rpx;
-  font-size: 26rpx;
-  color: #9a9aab;
-}
-.wxg-familychip {
-  margin-top: 40rpx;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 18rpx;
-  background: #fff;
-  border-radius: 22rpx;
-  padding: 24rpx 26rpx;
-}
-.chip-logo {
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 20rpx;
-  background: #fff0eb;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.chip-logo .svg-ic {
-  width: 40rpx;
-  height: 40rpx;
-}
-.chip-name {
+.succ-p {
   font-size: 28rpx;
-  font-weight: 800;
-  color: #1a1a2e;
+  color: var(--ink2);
+  line-height: 1.7;
 }
-.chip-role {
-  margin-left: auto;
-  font-size: 23rpx;
-  color: #9a9aab;
+.br {
+  display: block;
 }
-.wxg-countdown {
-  margin-top: 44rpx;
-  font-size: 25rpx;
-  color: #9a9aab;
-}
-.cd-num {
-  color: #ff8c69;
-  font-weight: 800;
-}
-.wxg-sucbtn {
-  margin-top: 26rpx;
-  width: 100%;
-  height: 92rpx;
-  border-radius: 46rpx;
+.familychip {
+  margin-top: 32rpx;
   background: #fff;
-  border: 2rpx solid #ffe0d6;
-  color: #ff8c69;
-  font-size: 29rpx;
-  font-weight: 700;
+  border: 2rpx solid var(--border, #ffe0d6);
+  border-radius: 999rpx;
+  padding: 16rpx 32rpx;
+  font-size: 26rpx;
+  color: var(--ink2);
+}
+.succ-actions {
+  width: 100%;
+  margin-top: 48rpx;
+}
+.sbtn {
+  width: 100%;
+  border-radius: 28rpx;
+  padding: 30rpx;
+  font-size: 33rpx;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 20rpx;
 }
-.suc-hover {
-  opacity: 0.8;
+.sbtn.fill {
+  background: var(--coral, #ff8c69);
+  color: #fff;
+  box-shadow: 0 16rpx 40rpx rgba(255, 140, 105, 0.32);
+}
+.sbtn.ghost {
+  background: #fff;
+  color: var(--coral, #ff8c69);
+  border: 3rpx solid var(--coral, #ff8c69);
+}
+.succ-note {
+  font-size: 23rpx;
+  color: var(--ink3);
+  line-height: 1.7;
+  margin-top: 12rpx;
+}
+.tap-dim {
+  opacity: 0.85;
 }
 </style>

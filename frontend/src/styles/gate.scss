@@ -372,6 +372,12 @@
   color: #2b2530;
   box-sizing: border-box;
 }
+/* H5：uni-input 内部原生 input 需显式高度，否则文字塌陷不可见。
+ * 注意：不能用 input 标签选择器（会被平台编译成 uni-input），须用内部类名。 */
+.ceg-input .uni-input-input {
+  height: 44rpx;
+  line-height: 44rpx;
+}
 
 .ceg-idopt {
   display: flex;

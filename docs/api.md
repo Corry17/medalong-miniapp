@@ -9,27 +9,38 @@
 
 ## 页面 ↔ 接口对照
 
-| 前端页面 | 接口 |
-| --- | --- |
-| `pages/hello/index`（联调自测，已实现） | `GET /hello` → 固定返回 `welcome to MedAlong`；`GET /hello/whoami` 验证云托管免鉴权 |
-| `pages/spike/index`（尖刺验证，用完删） | `WS /spike/ws/echo`、`GET /spike/stats`，见 [spike-websocket.md](spike-websocket.md) |
-| `pages/login/index` | `POST /auth/wechat/login`、`POST /auth/refresh`、`POST /auth/phone` |
-| `pages/login/*`（注册 9 步的协议与授权，已实现） | `GET /agreements`、`GET /agreements/{code}`、`GET /agreements/pending`、`POST /agreements/ack` |
-| `pages/home/index`（首页） | `GET /visits?status=`、`GET /patients`、`GET /medications/today` |
-| `pages/profile/*` | `GET /users/me`（已实现）、`PUT /users/me/preferences`（已实现）、`PUT /users/me` |
-| `pages/patient/*`（老人档案） | `GET/POST /patients`、`GET/PUT/DELETE /patients/{id}` |
-| `pages/family/*`（家庭成员） | `GET /families/mine`、`POST /families`、`POST /families/invite`、`GET /families/invitation`（已实现）、`POST /families/join`（已实现）、`GET/DELETE /families/{id}/members` |
-| `pages/prepare/index` | `POST /visits`、`GET /visits/{id}` |
-| `pages/prepare/symptom` | `POST /prepare/{visit_id}/intake`、`POST /prepare/{visit_id}/followup` |
-| `pages/prepare/checklist` | `GET /prepare/{visit_id}`、`PUT /prepare/{visit_id}/checklist`、`PUT /prepare/{visit_id}/questions` |
-| `pages/prepare/department` | `GET /prepare/{visit_id}/department-advice` |
-| `pages/visit/live`（老人端） | `POST /live/sessions`、`WS /live/ws/{session_id}`、`POST /live/{session_id}/stop` |
-| `pages/visit/family`（家属端） | `GET /live/{session_id}`、`WS /live/ws/{session_id}`、`GET /live/{session_id}/transcripts` |
-| `pages/visit/invite` | `POST /live/{session_id}/invite`、`POST /live/join` |
-| `pages/summary/list` | `GET /summaries?patient_id=` |
-| `pages/summary/detail` | `GET /summaries/{visit_id}`、`POST /summaries/{visit_id}/regenerate`、`PUT /summaries/{visit_id}`、`GET /summaries/{visit_id}/share-card` |
-| `pages/summary/medication` | `GET /medications/plans`、`POST /medications/plans`、`PUT /medications/plans/{id}`、`POST /medications/reminders/{id}/ack` |
-| 上传（通用组件） | `POST /files/upload-token`、`POST /files/{id}/ocr`、`GET /files/{id}` |
+> 2026-09-29 按当前工程更新（玉兔·患者端 + 嫦娥·家属端合并后的单工程 frontend/）。
+> 前端数据流：`pages/*` → `api/patient.ts`（患者）/ `utils/api-family.ts`（家属）→ `utils/request.ts`（统一封装，`direct`/`cloudrun` 双模式，自动拼 `/api/v1` 前缀并解包 `{code,message,data}`）。
+> Mock 开关：`.env.*` 的 `VITE_USE_MOCK`（默认 `true` = 本地演示数据；切真实后端改 `false` 即可，页面代码不需改动）。
+> "后端"列：✓=已实现，~=部分实现，✗=待实现（按本表在 `backend/app/api/v1/` 落地）。
+
+### 患者端（玉兔）pages
+
+| 页面 | 接口（前端已留好调用） | 后端 |
+| --- | --- | --- |
+| `pages/login/wxg-s1~s6`（微信登录 6 步） | `POST /auth/wechat/login`、`POST /auth/phone`、`GET /agreements`、`GET /agreements/{code}`、`POST /agreements/ack` | 协议类 ✓ / 登录 ✗ |
+| `pages/home/index`（首页） | `GET /users/me`、`GET /families/mine`、`GET /medications/reminders` | 用户 ✓ / 其余 ✗ |
+| `pages/visit/list`（伴诊档案） | `GET /families/{id}/visits`、`POST /visits`、`POST /visits/{id}/clone` | ✗ |
+| `pages/family/index`、`pages/family/detail`（家庭） | `GET /families/mine`、`GET /families/invitation`、`POST /families/join`、`POST /visits/{id}/share` | 邀请/加入 ✓ / 其余 ✗ |
+| `pages/prepare/chief`、`pages/prepare/card`（诊前） | `PUT /visits/{id}`（chief 标记等 patch） | ✗ |
+| `pages/visit/presence`、`visit/transcribe`、`visit/unasked`（诊中） | `PUT /visits/{id}`（stage）、`WS /live/ws/{session_id}`（见 WebSocket 一节） | ✗ |
+| `pages/summary/generating`、`summary/index`、`summary/transcript` | `GET /summaries/{visit_id}`、`POST /visits/{id}/finish`、`PUT /visits/{id}` | ✗ |
+| `pages/profile/*`（我的 + member/settings/visits/archive/remind/feedback/history 子页） | `GET /users/me`、`PUT /users/me`、`PUT /users/me/preferences` | 用户 ✓ / 其余 ✗ |
+| `pages/hello`、`pages/spike`（联调自测，保留） | `GET /hello`、`GET /hello/whoami`、`WS /spike/ws/echo`、`GET /spike/stats` | ✓ |
+
+### 家属端（嫦娥）pages
+
+| 页面 | 接口（前端已留好调用） | 后端 |
+| --- | --- | --- |
+| `pages/login/f-a1~b8`（邀请/登录 11 步） | `GET /families/invitation`、`POST /families/join`、`POST /auth/phone` | 邀请/加入 ✓ / 其余 ✗ |
+| `pages/home/family`（首页） | `GET /family/home` | ✗ |
+| `pages/visit/family`（伴诊 5 视图）、`pages/visit/remote`（远程陪诊） | `GET /family/date-options`、`/family/consult-card`、`/family/visit-stages`、`/family/archive-rows`、`/family/chat-messages`、`/family/said-complaint`、`/family/observation-groups`、`/family/summary-medications`、`/family/reminds`、`/family/notifications` | ✗ |
+| `pages/family/f-home`、`pages/family/f-detail`（家庭） | `GET /family/families`、`GET /family/families/detail` | ✗ |
+| `pages/profile/f-me` 及子页（f-edit/f-log/f-fb/f-member/f-phone/f-settings） | `GET /family/profile`、`GET /family/plans`、`GET /family/logs` | ✗ |
+| `pages/prepare/f-pre`（诊前协同） | `GET /family/supplement-friends` | ✗ |
+| `pages/summary/f-summary`（就诊摘要） | `GET /family/summary-medications` | ✗ |
+
+> 家属端 `/family/*` 为 BFF 风格聚合接口（一页一次拉齐），后端落地时保持这些路径与统一响应体即可被前端直接切换调用（改 `VITE_USE_MOCK=false`）。
 
 ## 协议与授权（注册 9 步）
 

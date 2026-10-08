@@ -67,6 +67,8 @@ button::after {
   align-items: center;
   justify-content: center;
   padding: 0;
+  margin: 0;
+  flex-shrink: 0;
 }
 
 // 卡片
@@ -250,3 +252,23 @@ button::after {
 .anim-fade-up { animation: fadeUp 0.3s ease both; }
 .anim-slide-right { animation: slideInRight 0.3s ease both; }
 .draft-reveal { animation: draftReveal 0.3s ease both; }
+
+/* H5 宽屏：页面按手机宽度居中（配合 manifest rpxCalcMaxDeviceWidth=430），避免 rpx 被放大导致版式错乱 */
+@media screen and (min-width: 500px) {
+  uni-page-body .uni-page-body,
+  uni-page-body,
+  .uni-page-body {
+    max-width: 430px !important;
+    margin: 0 auto !important;
+    /* 关键：为 absolute 的 page-root 提供定位上下文，避免其脱出 430 约束铺满宽屏 */
+    position: relative !important;
+    /* 页面唯一子级可能是 absolute，需显式撑高避免塌陷 */
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  uni-tabbar .uni-tabbar,
+  .uni-tabbar {
+    max-width: 430px !important;
+    margin: 0 auto !important;
+  }
+}

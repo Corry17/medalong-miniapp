@@ -13,7 +13,7 @@
         <view class="wxg-ava">
           <view class="av">
             妈
-            <view class="cam"><SvgIcon :name="3" color="#fff" /></view>
+            <view class="cam"><SvgIcon :name="3" color="#FF8C69" /></view>
           </view>
         </view>
         <view class="wxg-field">
@@ -199,11 +199,13 @@ function saveJoin(): void {
   gap: 6rpx;
 }
 .id-b {
+  display: block;
   font-size: 28rpx;
   font-weight: 800;
   color: #1a1a2e;
 }
 .id-span {
+  display: block;
   font-size: 23rpx;
   color: #9a9aab;
   line-height: 1.4;

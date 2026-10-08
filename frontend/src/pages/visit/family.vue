@@ -13,28 +13,32 @@ import { computed, ref } from 'vue'
 import { onShow, onHide } from '@dcloudio/uni-app'
 import SvgIcon from '@/components/SvgIconF.vue'
 import NotifCenter from '@/components/NotifCenter.vue'
+import SupplementSheet from '@/components/SupplementSheet.vue'
 import {
+  fetchArchiveRows,
   fetchChatMsgs,
   fetchConsultFamilyCard,
   fetchDateOptions,
+  fetchNotifications,
+  fetchObservationGroups,
   fetchReminds,
+  fetchSaidComplaint,
   fetchSummaryMedications,
+  fetchSupplementFriends,
+  fetchVisitStages,
 } from '@/utils/api-family'
-import {
-  mockArchiveRows,
-  mockNotifications,
-  mockObservationGroups,
-  mockSaidComplaint,
-  mockSupplementFriends,
-  mockVisitStages,
-} from '@/mock/family'
 import type {
+  AppNotification,
+  ArchiveRow,
   ChatMsg,
   ConsultFamilyCard,
   DateOption,
+  ObservationGroup,
   PersonOption,
   RemindItem,
   SummaryMedication,
+  SupplementFriend,
+  VisitStage,
 } from '@/types/family'
 
 type ConsultView = 'main' | 'remote' | 'pre' | 'summary' | 'reminds'
@@ -45,16 +49,17 @@ const showNotif = ref(false)
 /* ---------- 主视图数据 ---------- */
 const dates = ref<DateOption[]>([])
 const familyCard = ref<ConsultFamilyCard | null>(null)
-const stages = mockVisitStages
-const archives = mockArchiveRows
-const hasUnreadNotif = mockNotifications.some((n) => n.dot)
+const stages = ref<VisitStage[]>([])
+const archives = ref<ArchiveRow[]>([])
+const notifications = ref<AppNotification[]>([])
+const hasUnreadNotif = computed(() => notifications.value.some((n) => n.dot))
 
 /* ---------- 远程陪伴 ---------- */
 const chatMsgs = ref<ChatMsg[]>([])
 
 /* ---------- 诊前协同 ---------- */
-const saidComplaint = mockSaidComplaint
-const obsGroups = mockObservationGroups
+const saidComplaint = ref('')
+const obsGroups = ref<ObservationGroup[]>([])
 const customObs = ref('')
 const showDraft = ref(false)
 const draftAddText = ref('睡眠变差、情绪偏低')
@@ -67,7 +72,7 @@ const reminds = ref<RemindItem[]>([])
 
 /* ---------- 微信好友多选弹层 ---------- */
 const showScs = ref(false)
-const scsFriends = ref(mockSupplementFriends.map((f) => ({ ...f })))
+const scsFriends = ref<SupplementFriend[]>([])
 const scsCount = computed(() => scsFriends.value.filter((f) => f.picked).length)
 
 /* ---------- 选中态（日期/就诊人）---------- */
@@ -80,6 +85,12 @@ onShow(() => {
   fetchChatMsgs().then((d) => (chatMsgs.value = d))
   fetchSummaryMedications().then((d) => (summaryMeds.value = d))
   fetchReminds().then((d) => (reminds.value = d.map((r) => ({ ...r }))))
+  fetchVisitStages().then((d) => (stages.value = d))
+  fetchArchiveRows().then((d) => (archives.value = d))
+  fetchNotifications().then((d) => (notifications.value = d))
+  fetchSaidComplaint().then((d) => (saidComplaint.value = d))
+  fetchObservationGroups().then((d) => (obsGroups.value = d))
+  fetchSupplementFriends().then((d) => (scsFriends.value = d.map((f) => ({ ...f }))))
 
   // 支持从首页大卡/通知/通知中心带参进入指定视图
   const app = getApp<{ globalData?: Record<string, unknown> }>()
@@ -120,14 +131,14 @@ function pickPerson(p: PersonOption) {
 /* ============ 诊前观察 ============ */
 const pickedObs = computed(() => {
   const set = new Set<string>()
-  obsGroups.forEach((g) => g.items.forEach((i) => i.picked && set.add(i.id)))
+  obsGroups.value.forEach((g) => g.items.forEach((i) => i.picked && set.add(i.id)))
   return set
 })
 function isPicked(id: string) {
   return pickedObs.value.has(id)
 }
 function toggleObs(id: string) {
-  for (const g of obsGroups) {
+  for (const g of obsGroups.value) {
     for (const i of g.items) {
       if (i.id === id) i.picked = !i.picked
     }
@@ -135,7 +146,7 @@ function toggleObs(id: string) {
 }
 const collectedObs = computed(() => {
   const parts: string[] = []
-  obsGroups.forEach((g) => g.items.forEach((i) => i.picked && parts.push(i.label)))
+  obsGroups.value.forEach((g) => g.items.forEach((i) => i.picked && parts.push(i.label)))
   if (customObs.value.trim()) parts.push(customObs.value.trim())
   return parts
 })
@@ -143,7 +154,7 @@ const addCountText = computed(() =>
   collectedObs.value.length ? `已选 ${collectedObs.value.length}` : '未选',
 )
 function resetPre() {
-  obsGroups.forEach((g) => g.items.forEach((i) => (i.picked = false)))
+  obsGroups.value.forEach((g) => g.items.forEach((i) => (i.picked = false)))
   customObs.value = ''
   showDraft.value = false
   draftAddText.value = '睡眠变差、情绪偏低'
@@ -162,12 +173,10 @@ function openScs() {
 function toggleScsFriend(i: number) {
   scsFriends.value[i].picked = !scsFriends.value[i].picked
 }
-function scsConfirm() {
-  const n = scsCount.value
-  if (!n) return
+function onScsConfirm(count: number) {
+  if (!count) return
   showScs.value = false
-  uni.showToast({ title: `主诉补充已同步给 ${n} 位家人/好友`, icon: 'none' })
-  scsFriends.value.forEach((f) => (f.picked = false))
+  uni.showToast({ title: `主诉补充已同步给 ${count} 位家人/好友`, icon: 'none' })
 }
 
 /* ============ 提醒 ============ */
@@ -288,7 +297,7 @@ function onNotifGo(target: string) {
         <!-- 模块③ 就诊后 -->
         <view class="stage-label">
           <view class="stage-index is-yellow">3</view>
-          <text class="stage-name">就诊后</text>
+          <text class="stage-name">诊后归档</text>
           <text class="stage-desc-text">摘要 · 提醒 · 归档</text>
         </view>
 
@@ -518,13 +527,7 @@ function onNotifGo(target: string) {
           </view>
         </view>
 
-        <!-- 生成主诉草稿 -->
-        <view
-          style="width: 100%; padding: 28rpx; background: #FF8C69; color: #fff; border-radius: 28rpx; font-size: 28rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 20rpx"
-          @click="generateDraft"
-        >生成主诉草稿</view>
-
-        <!-- 同步给家人/好友 -->
+        <!-- 同步给家人/好友（对齐线上：本视图仅此一个入口按钮） -->
         <view
           style="width: 100%; padding: 28rpx; background: #fff; color: #FF8C69; border: 3rpx solid #FF8C69; border-radius: 28rpx; font-size: 28rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 16rpx; margin-bottom: 20rpx"
           @click="openScs"
@@ -720,5 +723,14 @@ function onNotifGo(target: string) {
 
     <!-- ================= 通知中心 ================= -->
     <NotifCenter v-if="showNotif" @close="showNotif = false" @go="onNotifGo" />
+
+    <!-- 同步给家人/好友：选择微信好友 → 发送（对应线上 #scs-mask） -->
+    <SupplementSheet
+      v-if="showScs"
+      :friends="scsFriends"
+      :observation-count="collectedObs.length"
+      @cancel="showScs = false"
+      @confirm="onScsConfirm"
+    />
   </view>
 </template>

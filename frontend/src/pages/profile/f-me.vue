@@ -151,7 +151,7 @@ function doLogout() {
         </view>
 
         <!-- 用户信息卡 -->
-        <view class="card" style="background: linear-gradient(135deg, #fff0eb, #ffe0d6); padding: 40rpx">
+        <view class="card" style="background: linear-gradient(135deg, #fff0eb, #ffe0d6); padding: 40rpx" @click="goView('edit')">
           <view style="display: flex; align-items: center; gap: 28rpx; margin-bottom: 32rpx">
             <view
               style="width: 112rpx; height: 112rpx; border-radius: 50%; background: #f56a44; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 44rpx; font-weight: 700; flex-shrink: 0"
@@ -173,7 +173,7 @@ function doLogout() {
           </view>
           <button
             style="width: 100%; padding: 24rpx; background: linear-gradient(135deg, #ff8c69, #f5603d); color: #fff; border: none; border-radius: 24rpx; font-size: 28rpx; font-weight: 700; display: flex; align-items: center; justify-content: center"
-            @click="goView('member')"
+            @click.stop="goView('member')"
           >
             升级套餐
             <text style="margin-left: auto; font-size: 24rpx; font-weight: 600">

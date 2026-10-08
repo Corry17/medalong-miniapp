@@ -115,6 +115,8 @@ function goTranscribe(): void {
 }
 .fl-presence {
   padding: 20rpx 28rpx 30rpx;
+  /* 覆盖 global.scss 同名 flex 行布局（合并后的命名冲突），本页为纵向流式 */
+  display: block;
 }
 .presence-hero {
   display: flex;
@@ -227,6 +229,9 @@ function goTranscribe(): void {
   padding: 14rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));
   background: #fff;
   border-top: 2rpx solid #f4f1ec;
+  /* 覆盖 global.scss 同名样式（inline-flex + margin-left:auto），恢复满宽 */
+  display: block;
+  margin-left: 0;
 }
 .fl-btn {
   height: 92rpx;

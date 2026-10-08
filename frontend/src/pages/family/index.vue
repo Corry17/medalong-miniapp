@@ -1,71 +1,152 @@
 <template>
   <view class="family-page">
     <scroll-view class="fm-scroll" scroll-y>
-      <view class="fm-sub">
-        <view class="fm-title">我的家庭</view>
-        <view class="fm-quota">
-          可加入 <text class="quota-num">{{ maxFamilies }}</text> 个家庭，已加入
-          <text class="quota-num">{{ families.length }}</text> 个
+      <view class="fam-title">谁能看我的什么</view>
+
+      <!-- 共享总开关卡 -->
+      <view class="card">
+        <view class="fam-head">
+          <view class="ui-ic ic-box">👥</view>
+          <view class="fh-info">
+            <view class="fh-name">{{ primaryFamily ? primaryFamily.name : '我的家庭' }}（您是家长）</view>
+            <view class="fh-sub">已绑定 <text class="b">{{ families.length }}</text> 位家人 · 1 个邀请待处理</view>
+          </view>
+          <text v-if="shareOn" class="badge badge-green">共享中</text>
         </view>
-        <view class="fm-quota-bar">
-          <view class="fm-qfill" :style="{ width: quotaPercent + '%' }"></view>
+        <view class="share-btn" :class="{ off: !shareOn }" hover-class="tap-dim" @click="toggleShare">
+          <view class="share-dot" :class="{ off: !shareOn }"></view>
+          <text>{{ shareOn ? '正在共享 · 点一下全部暂停' : '已暂停 · 点一下恢复共享' }}</text>
+        </view>
+        <view class="small-note">总开关：暂停后所有家人立刻看不到您的新信息（授权不删除，可随时恢复）</view>
+      </view>
+
+      <!-- 邀请待处理卡 -->
+      <view v-if="invitePending" class="card invite-card">
+        <view class="invite-row">
+          <view class="mem-avatar">勇</view>
+          <view style="flex: 1; min-width: 0">
+            <view class="invite-name">儿子 · 小勇 <text class="badge-orange">邀请中</text></view>
+            <view class="fh-sub" style="margin-top: 6rpx">从微信发来邀请，想一起陪您看病</view>
+          </view>
+        </view>
+        <view class="small-note" style="text-align: left; margin: 20rpx 0 0">
+          接受后默认最小权限：能看就诊卡、诊中文字、就诊摘要，其余您可自己开关
+        </view>
+        <view class="invite-btns">
+          <view class="fbtn fbtn-primary" hover-class="tap-dim" @click="acceptInvite">接受并绑定</view>
+          <view class="fbtn fbtn-ghost" hover-class="tap-dim" @click="invitePending = false">先不了</view>
         </view>
       </view>
 
-      <!-- 进行中就诊提醒（家庭维度） -->
-      <view v-if="ongoingList.length" class="fm-ongoing on">
-        <text class="ongoing-label">家人正在就诊</text>
-        <view v-for="v in ongoingList" :key="v.id" class="fm-card live" hover-class="fm-hover" @click="goVisit(v.id)">
-          <view class="fm-c-top">
-            <view class="fm-c-av">{{ v.patientName.slice(0, 1) }}</view>
-            <view class="fm-c-info">
-              <text class="fm-c-name">{{ v.patientName }}</text>
-              <text class="fm-c-role">{{ v.dept }} · {{ v.date }}</text>
-            </view>
-            <view class="fm-c-live">
-              <text class="live-dot"></text><text class="live-txt">{{ v.stage === 'pre' ? '候诊中' : '就诊中' }}</text>
-            </view>
+      <!-- 成员权限卡 -->
+      <view class="card mem-card">
+        <view class="mem-head">
+          <view class="mem-avatar">敏</view>
+          <view>
+            <view class="mem-name">女儿 · 小敏 <text class="badge badge-green">在线</text></view>
+            <view class="fh-sub" style="margin-top: 4rpx">点每一项，可切换 能看 / 能改 / 不分享</view>
           </view>
-          <view class="fm-c-foot">
-            <text class="fm-c-sub">家人已在同步，点进去看现场</text>
+        </view>
+        <view v-for="(row, i) in permRows" :key="row.t" class="perm-matrix">
+          <view>
+            <view class="pm-title">{{ row.t }}</view>
+            <view class="pm-desc">{{ row.d }}</view>
           </view>
+          <view class="pm-pill" :class="permCls(row.lv)" hover-class="tap-dim" @click="cyclePerm(i)">
+            {{ permLabel(row.lv) }}
+          </view>
+        </view>
+        <view class="perm-matrix">
+          <view>
+            <view class="pm-title">给她发通知</view>
+            <view class="pm-desc">就诊开始 / 动态 / 摘要</view>
+          </view>
+          <view class="toggle" :class="{ on: notifyOn }" @click="notifyOn = !notifyOn"></view>
         </view>
       </view>
 
-      <!-- 家庭卡片列表 -->
-      <view v-for="f in families" :key="f.id" class="fm-card" hover-class="fm-hover" @click="goDetail(f.id)">
+      <!-- 邀请入口 -->
+      <view class="card invite-entry" hover-class="tap-dim" @click="inviteEntry">
+        <view class="ui-ic ic-box ic-gray">👤</view>
+        <view class="ie-info">
+          <view class="ie-title">邀请其他家人</view>
+          <view class="ie-sub">微信发卡片，点开就绑定，不用下载</view>
+        </view>
+        <view class="ie-btn">邀请家人/朋友</view>
+      </view>
+      <view class="small-note">
+        所有共享都以您的授权为准，随时可改、可撤回，撤回立刻生效；新增家人默认最小权限，需您同意。
+      </view>
+
+      <!-- ===== 家庭管理 ===== -->
+      <view class="card fm-quota">
+        <view class="fm-q-l">
+          <view class="fm-q-t">
+            免费版最多加入 <text class="b">5</text> 个家庭 · 已加入 <text class="b">{{ families.length }}</text>
+          </view>
+          <view class="fm-q-bar"><view class="fm-q-fill" :style="{ width: quotaPercent + '%' }"></view></view>
+        </view>
+        <view class="fm-add-mini" hover-class="tap-dim" @click="openAdd">＋ 新建</view>
+      </view>
+
+      <view v-if="ongoingList.length" class="fm-ongoing on" @click="goVisit(ongoingList[0].id)">
+        <view class="fm-og-dot"></view>
+        <view>
+          <text class="b">{{ primaryFamily ? primaryFamily.name : '我的小家' }}</text>
+          正在就诊中 · {{ ongoingList[0].dept }}<br />玉兔AI正在转写，家人同步可见
+        </view>
+        <text class="fm-og-arr">›</text>
+      </view>
+
+      <view
+        v-for="f in families"
+        :key="f.id"
+        class="fm-card"
+        :class="{ live: liveOf(f.id) }"
+        hover-class="fm-hover"
+        @click="goDetail(f.id)"
+      >
         <view class="fm-c-top">
-          <view class="fm-c-av fam">{{ f.avatar }}</view>
+          <view class="fm-c-av">{{ f.avatar }}</view>
           <view class="fm-c-info">
-            <text class="fm-c-name">{{ f.name }}</text>
-            <text class="fm-c-role">{{ f.role }}</text>
+            <view class="fm-c-name">
+              {{ f.name }}
+              <text class="fm-c-role">{{ f.isParent ? '您是家长' : '您是成员' }}</text>
+              <text v-if="liveOf(f.id)" class="fm-live">进行中</text>
+            </view>
+            <view class="fm-c-sub">成员：{{ memberNames(f) }}</view>
           </view>
-          <view v-if="f.unread" class="fm-c-badge">{{ f.unread }}</view>
         </view>
         <view class="fm-c-stats">
-          <view class="fm-stat">
-            <text class="fm-stat-num">{{ f.members.length }}</text>
-            <text class="fm-stat-label">位家人</text>
+          <view class="fm-c-stat">
+            <text class="n">{{ f.members.length }}</text>
+            <text class="l">成员（含您）</text>
           </view>
-          <view class="fm-stat">
-            <text class="fm-stat-num">{{ visitCount(f.id) }}</text>
-            <text class="fm-stat-label">份档案</text>
+          <view class="fm-c-sline"></view>
+          <view class="fm-c-stat">
+            <text class="n">{{ visitCount(f.id) }}</text>
+            <text class="l">就诊次数</text>
           </view>
-          <view class="fm-stat">
-            <text class="fm-stat-num">{{ f.isParent ? '家长' : '成员' }}</text>
-            <text class="fm-stat-label">我的角色</text>
+          <view class="fm-c-sline"></view>
+          <view class="fm-c-status" :class="{ islive: liveOf(f.id) }">
+            <template v-if="liveOf(f.id)">
+              <view class="fm-dot-live"></view><text>就诊中</text>
+            </template>
+            <text v-else class="fm-invite-btn" hover-class="inv-hover" @click.stop="openInvite(f)">+ 邀请家人/朋友</text>
           </view>
         </view>
         <view class="fm-c-foot">
-          <text class="fm-c-sub">最近更新：{{ timeAgo(f.lastAct) }}</text>
-          <text class="fm-invite-btn" hover-class="inv-hover" @click.stop="openInvite(f)">邀请家人</text>
+          <text>{{ liveOf(f.id) ? '进行中 · ' + liveOf(f.id)!.dept : '最近 · ' + timeAgo(f.lastAct) }}</text>
+          <text class="fm-go">›</text>
         </view>
       </view>
 
-      <!-- 新建/加入家庭 -->
-      <view class="fm-add" hover-class="add-hover" @click="openAdd">＋ 创建 / 加入新家庭</view>
-      <view class="fm-note">家庭数受套餐配额限制；退出家庭后档案保留在原家庭中。</view>
-      <view class="fm-empty" v-if="families.length === 0">还没有加入任何家庭</view>
+      <view class="fm-add" hover-class="add-hover" @click="openAdd">
+        <text class="fm-add-ic">＋</text>新建一个家庭
+      </view>
+      <view class="small-note fm-note">
+        家庭是就诊记录的归属单位：在哪个家庭发起的就诊，摘要、转写、提醒就只存在那个家庭里。
+      </view>
     </scroll-view>
 
     <!-- 邀请家人底部弹层 -->
@@ -148,6 +229,61 @@ const maxFamilies = 10
 const quotaPercent = computed<number>(() => Math.min(100, (families.value.length / maxFamilies) * 100))
 
 const ongoingList = computed(() => store.ongoingAll())
+
+const primaryFamily = computed(() => families.value[0] ?? null)
+
+/** 某家庭当前是否有进行中就诊（返回该就诊） */
+function liveOf(fid: string) {
+  return ongoingList.value.find((v) => v.familyId === fid) ?? null
+}
+
+/** 成员名拼接 */
+function memberNames(f: Family): string {
+  const names = f.members.map((m) => m.name)
+  return ['我', ...names].slice(0, 4).join('、')
+}
+
+/* ---------- 权限段状态 ---------- */
+const shareOn = ref(true)
+function toggleShare(): void {
+  shareOn.value = !shareOn.value
+  toast(shareOn.value ? '已恢复共享' : '已暂停全部共享，可随时恢复')
+}
+const notifyOn = ref(true)
+const invitePending = ref(true)
+function acceptInvite(): void {
+  invitePending.value = false
+  toast('已接受并绑定，默认最小权限')
+}
+function inviteEntry(): void {
+  const f = primaryFamily.value
+  if (f) openInvite(f)
+  else toast('先创建一个家庭')
+}
+
+interface PermRow {
+  t: string
+  d: string
+  lv: number
+}
+const permRows = ref<PermRow[]>([
+  { t: '就诊卡 · 主诉', d: '看病原因、症状', lv: 1 },
+  { t: '诊室转写文字', d: '诊中说的话（文字）', lv: 1 },
+  { t: '就诊摘要', d: '看完病的大白话总结', lv: 2 },
+  { t: '健康档案时间线', d: '血压血糖记录', lv: 1 },
+  { t: '提醒和任务', d: '吃药、复诊提醒', lv: 2 },
+])
+function permLabel(lv: number): string {
+  return lv === 2 ? '能改' : lv === 1 ? '能看' : '不分享'
+}
+function permCls(lv: number): string {
+  return lv === 2 ? 'pm-edit' : lv === 1 ? 'pm-view' : 'pm-none'
+}
+function cyclePerm(i: number): void {
+  const row = permRows.value[i]
+  row.lv = (row.lv + 1) % 3
+  toast('已更新：' + row.t + ' → ' + permLabel(row.lv))
+}
 
 function visitCount(fid: string): number {
   return store.visitsOf(fid).length
@@ -581,5 +717,557 @@ function joinByLink(): void {
 }
 .addopt-hover {
   background: #fff0eb;
+}
+
+/* =========================================================
+ * 🔧 对齐线上 p3：权限段 + 家庭管理段（px×2 → rpx）
+ * ========================================================= */
+.fam-title {
+  font-size: 48rpx;
+  font-weight: 800;
+  margin: 4rpx 4rpx 28rpx;
+  color: var(--ink);
+}
+.fam-head {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  margin-bottom: 24rpx;
+}
+.fh-info {
+  flex: 1;
+  min-width: 0;
+}
+.fh-name {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: var(--ink);
+}
+.fh-sub {
+  font-size: 26rpx;
+  color: var(--ink2);
+  margin-top: 4rpx;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8rpx 20rpx;
+  border-radius: 40rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+.badge-green {
+  background: #ecfdf5;
+  color: #22a06b;
+}
+.badge-orange {
+  background: #fff3e0;
+  color: #e65100;
+  font-size: 24rpx;
+  font-weight: 700;
+  padding: 6rpx 18rpx;
+  border-radius: 16rpx;
+}
+.share-btn {
+  width: 100%;
+  border-radius: 24rpx;
+  min-height: 104rpx;
+  font-size: 32rpx;
+  font-weight: 800;
+  background: #e8f5e9;
+  color: #2e7d32;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+}
+.share-btn.off {
+  background: #f2efea;
+  color: #8c857b;
+}
+.share-dot {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  background: #4caf50;
+  box-shadow: 0 0 0 6rpx rgba(76, 175, 80, 0.18);
+}
+.share-dot.off {
+  background: #bdbdbd;
+  box-shadow: 0 0 0 6rpx rgba(189, 189, 189, 0.18);
+}
+.small-note {
+  font-size: 25rpx;
+  color: var(--ink3);
+  line-height: 1.7;
+  margin-top: 16rpx;
+}
+.invite-card {
+  border: 4rpx solid var(--coral, #ff8c69);
+}
+.invite-row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+.mem-avatar {
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 50%;
+  background: var(--coral-bg, #ffede8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  color: var(--coral, #ff8c69);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.invite-name {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex-wrap: wrap;
+}
+.invite-btns {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 24rpx;
+}
+.fbtn {
+  flex: 1;
+  border-radius: 24rpx;
+  min-height: 96rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fbtn-primary {
+  background: var(--coral, #ff8c69);
+  color: #fff;
+}
+.fbtn-ghost {
+  background: #f2efea;
+  color: var(--ink2);
+}
+.mem-card {
+  padding: 0;
+  overflow: hidden;
+}
+.mem-head {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 28rpx 28rpx 12rpx;
+}
+.mem-name {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.perm-matrix {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 22rpx 28rpx;
+  border-bottom: 2rpx solid #f0ece6;
+}
+.perm-matrix:last-child {
+  border-bottom: none;
+}
+.pm-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pm-desc {
+  font-size: 24rpx;
+  color: var(--ink3);
+  margin-top: 4rpx;
+}
+.pm-pill {
+  min-width: 160rpx;
+  padding: 18rpx 24rpx;
+  border-radius: 48rpx;
+  border: 4rpx solid var(--border, #f0e9e2);
+  background: #f2efea;
+  color: var(--ink3);
+  font-size: 30rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+  text-align: center;
+}
+.pm-pill.pm-view {
+  background: #e3f2fd;
+  border-color: #90caf9;
+  color: #1565c0;
+}
+.pm-pill.pm-edit {
+  background: #e8f5e9;
+  border-color: #a5d6a7;
+  color: #2e7d32;
+}
+.pm-pill.pm-none {
+  background: #f2efea;
+  border-color: var(--border, #f0e9e2);
+  color: var(--ink3);
+}
+.toggle {
+  width: 96rpx;
+  height: 56rpx;
+  border-radius: 28rpx;
+  background: #ddd;
+  position: relative;
+  flex-shrink: 0;
+}
+.toggle::after {
+  content: '';
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: #fff;
+  position: absolute;
+  top: 6rpx;
+  left: 6rpx;
+  transition: transform 0.2s;
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.15);
+}
+.toggle.on {
+  background: var(--coral, #ff8c69);
+}
+.toggle.on::after {
+  transform: translateX(40rpx);
+}
+.invite-entry {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 28rpx;
+}
+.ui-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ic-box {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 24rpx;
+  background: var(--coral-bg, #ffede8);
+  color: var(--coral, #ff8c69);
+  font-size: 40rpx;
+}
+.ic-gray {
+  background: #f0ece6;
+  color: var(--ink2);
+}
+.ie-info {
+  flex: 1;
+  min-width: 0;
+}
+.ie-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ie-sub {
+  font-size: 26rpx;
+  color: var(--ink3);
+  margin-top: 4rpx;
+}
+.ie-btn {
+  flex-shrink: 0;
+  background: var(--coral-bg, #ffede8);
+  color: var(--coral, #ff8c69);
+  font-size: 30rpx;
+  font-weight: 700;
+  padding: 18rpx 44rpx;
+  border-radius: 44rpx;
+}
+.fm-quota {
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+  padding: 28rpx 32rpx;
+  margin-bottom: 24rpx;
+}
+.fm-q-l {
+  flex: 1;
+  min-width: 0;
+}
+.fm-q-t {
+  font-size: 28rpx;
+  color: var(--ink2);
+  margin-bottom: 16rpx;
+}
+.fm-q-t .b {
+  color: #e8755a;
+  font-size: 32rpx;
+  font-weight: 800;
+}
+.fm-q-bar {
+  height: 16rpx;
+  border-radius: 12rpx;
+  background: #f0ece6;
+  overflow: hidden;
+}
+.fm-q-fill {
+  display: block;
+  height: 100%;
+  border-radius: 12rpx;
+  background: linear-gradient(90deg, #ff9b7a, #f5603d);
+}
+.fm-add-mini {
+  flex-shrink: 0;
+  border: 3rpx solid var(--coral, #ff8c69);
+  background: var(--coral-bg, #ffede8);
+  color: #e8755a;
+  font-size: 28rpx;
+  font-weight: 800;
+  border-radius: 44rpx;
+  padding: 18rpx 32rpx;
+}
+.fm-ongoing {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  background: linear-gradient(135deg, #fff3ee, #ffe7de);
+  border: 3rpx solid #ffd6cc;
+  border-radius: 28rpx;
+  padding: 24rpx 28rpx;
+  margin-bottom: 24rpx;
+}
+.fm-og-dot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  background: #f5603d;
+  flex-shrink: 0;
+  animation: fmPulse 1.3s infinite;
+}
+.fm-ongoing .b {
+  color: #e8755a;
+  font-weight: 800;
+}
+.fm-ongoing view {
+  flex: 1;
+  font-size: 27rpx;
+  color: var(--ink2);
+  line-height: 1.4;
+}
+.fm-og-arr {
+  color: var(--coral, #ff8c69);
+  font-size: 40rpx;
+  font-weight: 300;
+}
+@keyframes fmPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+.fm-card {
+  width: 100%;
+  background: #fff;
+  border: 3rpx solid #f3eee8;
+  border-radius: 36rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  position: relative;
+  overflow: hidden;
+}
+.fm-card.live {
+  border-color: var(--coral, #ff8c69);
+}
+.fm-card.live::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8rpx;
+  background: linear-gradient(180deg, #ff9b7a, #f5603d);
+}
+.fm-c-top {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  margin-bottom: 28rpx;
+}
+.fm-c-av {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 28rpx;
+  background: var(--coral-bg, #ffede8);
+  color: #e8755a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42rpx;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.fm-c-info {
+  flex: 1;
+  min-width: 0;
+}
+.fm-c-name {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  flex-wrap: wrap;
+}
+.fm-c-role {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--ink3);
+  background: #f2efea;
+  border-radius: 12rpx;
+  padding: 4rpx 14rpx;
+}
+.fm-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #f5603d;
+  background: #ffede7;
+  border-radius: 40rpx;
+  padding: 4rpx 16rpx;
+}
+.fm-live::before {
+  content: '';
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #f5603d;
+  animation: fmPulse 1.3s infinite;
+}
+.fm-c-sub {
+  font-size: 25rpx;
+  color: var(--ink3);
+  margin-top: 6rpx;
+}
+.fm-c-stats {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  background: #fbf8f4;
+  border-radius: 26rpx;
+  padding: 22rpx 24rpx;
+}
+.fm-c-stat {
+  flex: 1;
+  text-align: center;
+}
+.fm-c-stat .n {
+  display: block;
+  font-size: 38rpx;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.fm-c-stat .l {
+  font-size: 23rpx;
+  color: var(--ink3);
+  margin-top: 6rpx;
+  display: block;
+}
+.fm-c-status {
+  flex: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--ink3);
+}
+.fm-c-status.islive {
+  color: #22a06b;
+}
+.fm-dot-live {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: #22a06b;
+  animation: fmPulse 1.3s infinite;
+}
+.fm-c-sline {
+  width: 2rpx;
+  height: 52rpx;
+  background: #eae4dc;
+}
+.fm-invite-btn {
+  border: 3rpx solid var(--coral, #ff8c69);
+  color: var(--coral, #ff8c69);
+  font-size: 24rpx;
+  font-weight: 800;
+  border-radius: 40rpx;
+  padding: 8rpx 24rpx;
+  white-space: nowrap;
+}
+.fm-c-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24rpx;
+  padding-top: 22rpx;
+  border-top: 2rpx dashed #efe9e2;
+  font-size: 25rpx;
+  color: var(--ink2);
+}
+.fm-go {
+  color: var(--ink3);
+  font-size: 36rpx;
+  font-weight: 300;
+}
+.fm-add {
+  width: 100%;
+  border: 4rpx dashed #ffd6cc;
+  background: var(--coral-bg, #ffede8);
+  border-radius: 32rpx;
+  padding: 34rpx;
+  font-size: 31rpx;
+  font-weight: 800;
+  color: #e8755a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18rpx;
+}
+.fm-add-ic {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: var(--coral, #ff8c69);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  font-weight: 400;
+}
+.fm-note {
+  margin-bottom: 20rpx;
+}
+.tap-dim {
+  opacity: 0.85;
 }
 </style>

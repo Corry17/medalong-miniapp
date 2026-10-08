@@ -1,216 +1,116 @@
 <template>
-  <view class="fl-screen">
-    <view class="fl-nav">
-      <view class="fl-back" hover-class="back-hover" @click="back">
-        <SvgIcon :name="2" color="#5c5c6d" />
-      </view>
-      <text class="fl-brand">正在整理</text>
-      <view class="fl-online">
-        <text class="online-dot"></text><text class="online-txt">加密处理</text>
-      </view>
+  <view class="fl-screen gn-screen">
+    <view class="gn-gen">
+      <view class="gn-genbun"><text class="gn-bun">🐰</text></view>
+      <view class="gn-h2">玉兔AI在整理…</view>
+      <view class="gn-p">帮您把今天医生说的话，变成看得懂的大白话</view>
+      <view class="gn-pbar"><view class="gn-pfill" :style="{ width: progress + '%' }"></view></view>
+      <view class="gn-note">女儿小敏也会同步收到这份摘要</view>
     </view>
-
-    <scroll-view class="fl-scroll" scroll-y>
-      <view class="fl-card gen-card">
-        <view class="fl-gen">
-          <view class="gen-av">🐰</view>
-          <text class="gen-b">玉兔正在把诊室里的话，翻成大白话</text>
-          <text class="gen-sub">分清「药怎么吃、检查做什么、什么时候复诊」</text>
-        </view>
-
-        <view class="fl-pbar">
-          <view class="fl-pfill" :style="{ width: progress + '%' }"></view>
-        </view>
-        <view class="gen-steps">
-          <view v-for="(s, i) in steps" :key="i" class="gen-step" :class="{ done: progress > s.at }">
-            <text class="gen-step-no">{{ progress > s.at ? '✓' : i + 1 }}</text>
-            <text class="gen-step-txt">{{ s.label }}</text>
-          </view>
-        </view>
-
-        <view class="fl-src">
-          <text class="src-label">信息来源</text>
-          <text class="src-txt">本次就诊实时转写 · 你的健康档案</text>
-        </view>
-        <view class="fl-fact">凡是听不准的地方，都会如实标出，不会替医生编话。</view>
-      </view>
-    </scroll-view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, onUnmounted } from 'vue'
-import SvgIcon from '@/components/SvgIcon.vue'
+import { onLoad, onUnload } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+import { store } from '@/store/patient'
 
-const progress = ref(8)
-const steps = [
-  { label: '梳理用药与剂量', at: 30 },
-  { label: '整理检查与安排', at: 60 },
-  { label: '生成大白话摘要', at: 90 }
-]
+const progress = ref(0)
+let timer: ReturnType<typeof setInterval> | null = null
 
-const timer = setInterval(() => {
-  progress.value += 4
-  if (progress.value >= 100) {
+onLoad(() => {
+  timer = setInterval(() => {
+    progress.value = Math.min(100, progress.value + 6)
+    if (progress.value >= 100 && timer) {
+      clearInterval(timer)
+      timer = null
+      // 生成完成：就诊收尾并进入摘要
+      const id = store.state.currentId
+      if (id) store.finishVisit(id)
+      setTimeout(() => {
+        uni.redirectTo({ url: '/pages/summary/index' })
+      }, 400)
+    }
+  }, 120)
+})
+
+onUnload(() => {
+  if (timer) {
     clearInterval(timer)
-    finish()
+    timer = null
   }
-}, 90)
-
-function finish(): void {
-  const id = ''
-  void id
-  uni.redirectTo({ url: '/pages/summary/index' })
-}
-
-function back(): void {
-  uni.redirectTo({ url: '/pages/visit/unasked' })
-}
-
-onUnmounted(() => clearInterval(timer))
+})
 </script>
 
 <style lang="scss" scoped>
-.fl-screen {
+.gn-screen {
   display: flex;
   flex-direction: column;
   height: 100vh;
   background: var(--warm);
 }
-.fl-nav {
-  flex-shrink: 0;
-  height: 92rpx;
-  display: flex;
-  align-items: center;
-  padding: 0 24rpx;
-  gap: 18rpx;
-}
-.fl-back {
-  width: 60rpx;
-  height: 60rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.fl-back .svg-ic {
-  width: 38rpx;
-  height: 38rpx;
-}
-.back-hover {
-  opacity: 0.6;
-}
-.fl-brand {
-  font-size: 30rpx;
-  font-weight: 800;
-  color: var(--ink);
-}
-.fl-online {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-}
-.online-dot {
-  width: 12rpx;
-  height: 12rpx;
-  border-radius: 50%;
-  background: #10b981;
-}
-.online-txt {
-  font-size: 22rpx;
-  color: #10b981;
-}
-.fl-scroll {
+.gn-gen {
   flex: 1;
-  min-height: 0;
-}
-.fl-card {
-  margin: 8rpx 28rpx 24rpx;
-  background: #fff;
-  border-radius: 26rpx;
-  padding: 30rpx 28rpx;
-}
-.fl-gen {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
+  padding: 52rpx;
 }
-.gen-av {
-  font-size: 70rpx;
+.gn-genbun {
+  width: 192rpx;
+  height: 192rpx;
+  border-radius: 50%;
+  background: var(--coral-bg, #ffede8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 48rpx;
+  animation: gnBreath 2s ease-in-out infinite;
 }
-.gen-b {
-  margin-top: 16rpx;
-  font-size: 31rpx;
-  font-weight: 800;
+.gn-bun {
+  font-size: 96rpx;
+}
+@keyframes gnBreath {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.85;
+  }
+}
+.gn-h2 {
+  font-size: 42rpx;
+  font-weight: 900;
   color: var(--ink);
+  margin-bottom: 16rpx;
 }
-.gen-sub {
-  margin-top: 10rpx;
-  font-size: 24rpx;
-  color: var(--ink3);
+.gn-p {
+  font-size: 29rpx;
+  color: var(--ink2);
+  line-height: 1.6;
+  margin-bottom: 40rpx;
 }
-.fl-pbar {
-  margin: 30rpx 0 24rpx;
-  height: 14rpx;
-  border-radius: 7rpx;
-  background: #ffe8e0;
+.gn-pbar {
+  width: 100%;
+  max-width: 560rpx;
+  height: 18rpx;
+  border-radius: 12rpx;
+  background: #f2eae4;
   overflow: hidden;
 }
-.fl-pfill {
+.gn-pfill {
   height: 100%;
-  background: linear-gradient(90deg, #ff8c69, #f56a44);
-  border-radius: 7rpx;
-  transition: width 0.12s linear;
+  background: linear-gradient(90deg, #ff8c69, #ffa98f);
+  border-radius: 12rpx;
+  transition: width 0.4s ease;
 }
-.gen-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 16rpx;
-}
-.gen-step {
-  display: flex;
-  align-items: center;
-  gap: 14rpx;
-}
-.gen-step-no {
-  width: 44rpx;
-  height: 44rpx;
-  border-radius: 50%;
-  background: #f0ece6;
-  color: #9a9aab;
-  font-size: 23rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.gen-step.done .gen-step-no {
-  background: #ff8c69;
-  color: #fff;
-}
-.gen-step-txt {
-  font-size: 26rpx;
-  color: var(--ink2);
-}
-.fl-src {
-  margin-top: 26rpx;
-  padding-top: 20rpx;
-  border-top: 2rpx solid #f6f3ee;
-}
-.src-label {
-  font-size: 23rpx;
+.gn-note {
+  font-size: 24rpx;
   color: var(--ink3);
-}
-.src-txt {
-  display: block;
-  margin-top: 6rpx;
-  font-size: 25rpx;
-  color: var(--ink2);
-}
-.fl-fact {
-  margin-top: 14rpx;
-  font-size: 23rpx;
-  color: var(--ink3);
-  line-height: 1.5;
+  margin-top: 24rpx;
 }
 </style>

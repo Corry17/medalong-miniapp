@@ -139,11 +139,13 @@ function goInvite(): void {
   gap: 6rpx;
 }
 .frow-b {
+  display: block;
   font-size: 29rpx;
   font-weight: 800;
   color: #1a1a2e;
 }
 .frow-span {
+  display: block;
   font-size: 24rpx;
   color: #9a9aab;
 }

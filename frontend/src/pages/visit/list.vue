@@ -1,75 +1,83 @@
 <template>
   <view class="banzhen-page">
     <scroll-view class="bz-scroll" scroll-y>
+      <!-- 头部：陪您看病的玉兔AI -->
       <view class="bz-hero">
-        <view class="bz-hleft">
-          <text class="bz-h1">就诊档案</text>
-          <text class="bz-hsub">{{ familyName }}</text>
+        <view class="bz-h-l">
+          <view class="bz-hello">陪您看病的玉兔AI</view>
+          <view class="bz-hello-sub">一次就诊就是一份档案：诊前整理、诊中转写、诊后摘要都在一起；不急着分享也可以，先把病看了。</view>
         </view>
         <view class="bz-newbtn" hover-class="new-hover" @click="openNew">
-          <SvgIcon :name="8" color="#fff" />
-          <text>新就诊</text>
+          <text class="newbtn-plus">＋</text>
+          <text>发起新就诊</text>
         </view>
       </view>
 
-      <!-- 1. 进行中卡片 -->
-      <view v-if="ongoing" class="bz-vcard live">
-        <view class="bz-vc-top">
-          <text class="bz-vc-dept">{{ ongoing.dept }}</text>
-          <text class="bz-vc-stage" :class="ongoing.stage">
-            {{ ongoing.stage === 'pre' ? '候诊中' : ongoing.stage === 'intra' ? '就诊中' : '已结束' }}
-          </text>
-        </view>
-        <view class="bz-sh-row">{{ ongoing.date }} · {{ ongoing.doctor }}</view>
-        <view class="bz-steps">
-          <view class="step" :class="{ done: ongoing.chief, cur: !ongoing.chief }">
-            <text class="step-no">1</text><text class="step-txt">主诉</text>
+      <!-- 1. 进行中的就诊 -->
+      <template v-if="ongoingList.length">
+        <view class="bz-seclabel">进行中的就诊 <text class="bz-cnt">{{ ongoingList.length }} 份</text></view>
+        <view v-for="v in ongoingList" :key="v.id" class="bz-vcard live">
+          <view class="bz-vc-top">
+            <text class="bz-vc-dept">{{ v.dept }}</text>
+            <text class="bz-stage" :class="v.stage">● {{ v.stage === 'pre' ? '候诊中' : v.stage === 'intra' ? '就诊中' : '已结束' }}</text>
           </view>
-          <view class="step-line"></view>
-          <view class="step" :class="{ done: ongoing.stage === 'done', cur: ongoing.stage === 'intra' }">
-            <text class="step-no">2</text><text class="step-txt">就诊</text>
+          <view class="bz-vc-meta">{{ v.date }} · {{ v.doctor }}{{ v.place ? ' · ' + v.place : '' }}</view>
+          <view class="bz-vc-who">
+            <text class="bz-p-av">{{ v.patientName.slice(0, 1) }}</text>
+            <text>就诊人：{{ v.self ? '我本人' : v.patientName }}</text>
           </view>
-          <view class="step-line"></view>
-          <view class="step" :class="{ done: ongoing.stage === 'done', cur: ongoing.stage === 'done' }">
-            <text class="step-no">3</text><text class="step-txt">摘要</text>
+          <view class="bz-vc-fam">
+            <text>🏠 归属家庭：{{ famName(v.familyId) }}（仅此家庭可见） ·</text>
+            <text class="bz-perm-link" @click.stop="openPerm(v.id)">谁能看/改 ›</text>
+          </view>
+          <view class="bz-steps">
+            <view class="bz-step" :class="v.chief ? 'done' : 'cur'" @click="resumeStep(v, 'card')">
+              <text class="bz-dot">1</text><text class="bz-sl">诊前
+整理</text>
+            </view>
+            <view
+              class="bz-step"
+              :class="!v.chief ? '' : v.stage === 'done' ? 'done' : 'cur'"
+              @click="resumeStep(v, 'visit')"
+            >
+              <text class="bz-dot">2</text><text class="bz-sl">诊中
+转写</text>
+            </view>
+            <view class="bz-step" :class="v.stage === 'done' ? 'cur' : ''" @click="resumeStep(v, 'summary')">
+              <text class="bz-dot">3</text><text class="bz-sl">诊后
+摘要</text>
+            </view>
+          </view>
+          <view class="bz-vc-cta" hover-class="new-hover" @click="continueOngoing(v)">
+            <view class="cta-dot"></view>
+            <text>继续本次就诊{{ v.stage === 'intra' ? ' · 转写中' : '' }}</text>
           </view>
         </view>
-        <view class="bz-vc-meta">
-          <text class="bz-vc-who">就诊人：{{ ongoing.patientName }}</text>
-          <text class="bz-p-av" hover-class="av-hover" @click.stop="openPerm(ongoing.id)">
-            <SvgIcon :name="permIconId" color="#9a9aab" />
-          </text>
-        </view>
-        <view class="bz-vc-cta ghost" hover-class="ghost-hover" @click="continueOngoing">进入就诊 →</view>
-      </view>
+      </template>
 
-      <view v-else class="bz-hrow">
-        <view class="bz-h-empty">暂无进行中的就诊，点右上角「新就诊」开始</view>
-      </view>
-
-      <!-- 2. 历史档案 -->
-      <text class="bz-seclabel">历史就诊</text>
+      <!-- 2. 历次就诊档案 -->
+      <view class="bz-seclabel">历次就诊档案 <text class="bz-cnt">{{ historyList.length }} 份</text></view>
       <view v-if="historyList.length === 0" class="bz-hrow">
-        <view class="bz-h-empty">还没有历史就诊记录</view>
+        <view class="bz-h-empty">还没有历史就诊档案，先发起一次新就诊吧</view>
       </view>
-      <view v-for="v in historyList" :key="v.id" class="bz-vcard-ro" hover-class="ro-hover" @click="openRo(v.id)">
-        <view class="bz-vcard-ro-top">
-          <text class="bz-vcard-ro-dept">{{ v.dept }}</text>
-          <text class="bz-vcard-ro-date">{{ v.date }}</text>
-        </view>
-        <view class="bz-vcard-ro-sub">{{ v.summary[0] ? v.summary[0] : v.doctor + ' · ' + v.place }}</view>
-        <view class="bz-ro-mini">
-          <text class="ro-mini-who">{{ v.patientName }}</text>
-          <view class="ro-mini-actions">
-            <text
-              v-if="perm(v) !== 'readonly'"
-              class="ro-mini-link"
-              hover-class="link-hover"
-              @click.stop="clone(v.id)"
-            >复制复诊</text>
-            <text class="ro-mini-link" hover-class="link-hover" @click.stop="openRo(v.id)">查看</text>
+      <view v-for="v in historyList" :key="v.id" class="bz-hrow" hover-class="ro-hover" @click="openRo(v.id)">
+        <view class="bz-h-ic">📄</view>
+        <view class="bz-h-info">
+          <view class="bz-h-t">{{ v.date }} · {{ v.dept }}{{ !v.self ? ' · ' + v.patientName : '' }}</view>
+          <view class="bz-h-s">
+            <text>{{ v.doctor }} · 有大白话摘要 · </text>
+            <text class="bz-h-fam">{{ famName(v.familyId) }}</text>
+            <text v-if="perm(v) === 'readonly'"> · 我只读</text>
           </view>
         </view>
+        <text
+          v-if="perm(v) !== 'readonly'"
+          class="bz-clone-mini"
+          hover-class="link-hover"
+          @click.stop="clone(v.id)"
+        >↻ 复诊</text>
+        <text v-else class="bz-ro-mini">只读</text>
+        <text class="bz-h-arr">›</text>
       </view>
     </scroll-view>
 
@@ -190,6 +198,11 @@ const familyName = computed<string>(() => store.family(currentFid.value)?.name ?
 
 const list = computed<Visit[]>(() => store.visitsOf(currentFid.value))
 const ongoing = computed<Visit | null>(() => list.value.find((v) => v.stage !== 'done') ?? null)
+const ongoingList = computed<Visit[]>(() => list.value.filter((v) => v.stage !== 'done'))
+/** 家庭名（按 fid） */
+function famName(fid: string): string {
+  return store.family(fid)?.name ?? '我的小家'
+}
 const historyList = computed<Visit[]>(() => list.value.filter((v) => v.stage === 'done'))
 
 function perm(v: Visit): 'creator' | 'patient' | 'readonly' {
@@ -245,8 +258,23 @@ function confirmCreate(): void {
   uni.navigateTo({ url: '/pages/prepare/chief?id=' + v.id })
 }
 
-function continueOngoing(): void {
-  const v = ongoing.value
+function resumeStep(v: Visit, target: 'card' | 'visit' | 'summary'): void {
+  store.setCurrent(v.id)
+  if (!v.chief) {
+    uni.navigateTo({ url: '/pages/prepare/chief' })
+    return
+  }
+  if (target === 'card') {
+    uni.navigateTo({ url: '/pages/prepare/card?id=' + v.id })
+  } else if (target === 'visit') {
+    uni.navigateTo({ url: v.stage === 'intra' ? '/pages/visit/transcribe?id=' + v.id : '/pages/visit/presence?id=' + v.id })
+  } else {
+    uni.navigateTo({ url: '/pages/summary/index?id=' + v.id })
+  }
+}
+
+function continueOngoing(target?: Visit): void {
+  const v = target ?? ongoing.value
   if (!v) return
   store.setCurrent(v.id)
   if (!v.chief) uni.navigateTo({ url: '/pages/prepare/chief?id=' + v.id })
@@ -606,6 +634,7 @@ function clone(id: string): void {
   background: #fff0eb;
 }
 .bz-opt-name {
+  display: block;
   font-size: 28rpx;
   font-weight: 700;
   color: var(--ink);
@@ -617,6 +646,7 @@ function clone(id: string): void {
   gap: 4rpx;
 }
 .bz-opt-sub {
+  display: block;
   font-size: 22rpx;
   color: var(--ink3);
 }
@@ -770,5 +800,346 @@ function clone(id: string): void {
 }
 .bar-hover {
   opacity: 0.8;
+}
+/* =========================================================
+ * 🔧 对齐线上 p2：主区样式（bz-hero / 进行中卡 / 历次档案）
+ * 对照线上 CSS 1:1 换算（px×2 → rpx）
+ * ========================================================= */
+.bz-hero {
+  background: linear-gradient(135deg, #fff4ef, #ffe9e0);
+  border: 3rpx solid #ffd6cc;
+  border-radius: 36rpx;
+  padding: 32rpx 32rpx 30rpx;
+  margin-bottom: 28rpx;
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+.bz-h-l {
+  flex: 1;
+  min-width: 0;
+}
+.bz-hello {
+  font-size: 38rpx;
+  font-weight: 800;
+  color: var(--ink);
+}
+.bz-hello-sub {
+  font-size: 25rpx;
+  color: var(--ink2);
+  line-height: 1.55;
+  margin-top: 8rpx;
+}
+.bz-newbtn {
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #ff9b7a, #f5603d);
+  color: #fff;
+  border-radius: 28rpx;
+  padding: 26rpx 30rpx;
+  font-size: 29rpx;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+  box-shadow: 0 20rpx 44rpx -20rpx rgba(245, 96, 61, 0.6);
+}
+.newbtn-plus {
+  font-size: 42rpx;
+  line-height: 1;
+  margin-bottom: 4rpx;
+}
+.bz-seclabel {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: var(--ink2);
+  margin: 36rpx 4rpx 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+.bz-seclabel::before {
+  content: '';
+  width: 8rpx;
+  height: 28rpx;
+  border-radius: 6rpx;
+  background: var(--coral, #ff8c69);
+}
+.bz-cnt {
+  font-size: 24rpx;
+  color: var(--ink3);
+  font-weight: 600;
+}
+.bz-vcard {
+  width: 100%;
+  background: #fff;
+  border-radius: 36rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  text-align: left;
+  display: block;
+}
+.bz-vcard.live {
+  border: 3rpx solid var(--coral, #ff8c69);
+  position: relative;
+  overflow: hidden;
+}
+.bz-vcard.live::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8rpx;
+  background: linear-gradient(180deg, #ff9b7a, #f5603d);
+}
+.bz-vc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-bottom: 10rpx;
+}
+.bz-vc-dept {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: var(--ink);
+}
+.bz-stage {
+  font-size: 22rpx;
+  font-weight: 800;
+  padding: 6rpx 18rpx;
+  border-radius: 40rpx;
+  flex-shrink: 0;
+}
+.bz-stage.pre {
+  background: #fff3e0;
+  color: #e65100;
+}
+.bz-stage.intra {
+  background: #ffede7;
+  color: #f5603d;
+}
+.bz-stage.done {
+  background: #ecfdf5;
+  color: #22a06b;
+}
+.bz-vc-meta {
+  font-size: 25rpx;
+  color: var(--ink3);
+  line-height: 1.6;
+  display: block;
+}
+.bz-vc-who {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--ink2);
+  margin-top: 16rpx;
+}
+.bz-p-av {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 14rpx;
+  background: var(--coral-bg, #ffede8);
+  color: #e8755a;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+.bz-vc-fam {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #2e7d32;
+  background: #f4faf6;
+  border: 2rpx solid #ddf1e7;
+  border-radius: 18rpx;
+  padding: 8rpx 18rpx;
+  margin-top: 18rpx;
+}
+.bz-perm-link {
+  color: #e8755a;
+}
+.bz-steps {
+  display: flex;
+  align-items: flex-start;
+  margin: 30rpx 0 8rpx;
+}
+.bz-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  position: relative;
+}
+.bz-step .bz-dot {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: #f0ece6;
+  color: var(--ink3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27rpx;
+  font-weight: 800;
+  z-index: 1;
+  border: 4rpx solid #fff;
+  white-space: pre-line;
+  text-align: center;
+}
+.bz-step .bz-sl {
+  font-size: 23rpx;
+  color: var(--ink3);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.25;
+  white-space: pre-line;
+}
+.bz-step::before {
+  content: '';
+  position: absolute;
+  top: 30rpx;
+  left: -50%;
+  width: 100%;
+  height: 5rpx;
+  background: #ece6de;
+  z-index: 0;
+}
+.bz-step:first-child::before {
+  display: none;
+}
+.bz-step.done .bz-dot {
+  background: #22a06b;
+  color: #fff;
+}
+.bz-step.done::before {
+  background: #22a06b;
+}
+.bz-step.done .bz-sl {
+  color: #22a06b;
+}
+.bz-step.cur .bz-dot {
+  background: var(--coral, #ff8c69);
+  color: #fff;
+  box-shadow: 0 0 0 8rpx rgba(255, 140, 105, 0.18);
+}
+.bz-step.cur::before {
+  background: var(--coral, #ff8c69);
+}
+.bz-step.cur .bz-sl {
+  color: #e8755a;
+}
+.bz-vc-cta {
+  width: 100%;
+  margin-top: 28rpx;
+  border-radius: 26rpx;
+  min-height: 96rpx;
+  font-size: 31rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  background: var(--coral, #ff8c69);
+  color: #fff;
+}
+.cta-dot {
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  background: #fff;
+  animation: ctaPulse 1.3s infinite;
+}
+@keyframes ctaPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.bz-hrow {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  background: #fff;
+  border-radius: 30rpx;
+  padding: 26rpx 30rpx;
+  margin-bottom: 18rpx;
+  width: 100%;
+  text-align: left;
+}
+.bz-h-ic {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 24rpx;
+  background: var(--coral-bg, #ffede8);
+  color: var(--coral, #ff8c69);
+  font-size: 38rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bz-h-info {
+  flex: 1;
+  min-width: 0;
+}
+.bz-h-t {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+.bz-h-s {
+  font-size: 24rpx;
+  color: var(--ink3);
+  margin-top: 4rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+.bz-h-fam {
+  color: #2e7d32;
+}
+.bz-clone-mini {
+  font-size: 21rpx;
+  font-weight: 800;
+  color: #e8755a;
+  background: var(--coral-bg, #ffede8);
+  border: 2rpx solid #ffd6cc;
+  border-radius: 12rpx;
+  padding: 4rpx 14rpx;
+  flex-shrink: 0;
+}
+.bz-ro-mini {
+  font-size: 21rpx;
+  font-weight: 800;
+  color: #8c857b;
+  background: #efebe5;
+  border-radius: 12rpx;
+  padding: 4rpx 14rpx;
+  flex-shrink: 0;
+}
+.bz-h-arr {
+  color: var(--ink3);
+  font-size: 36rpx;
+  font-weight: 300;
+  flex-shrink: 0;
+}
+.link-hover {
+  opacity: 0.7;
+}
+.row-hover {
+  opacity: 0.85;
 }
 </style>

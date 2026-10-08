@@ -22,6 +22,13 @@ export const WX_CLOUD_SERVICE = (import.meta.env.VITE_WX_CLOUD_SERVICE as string
 
 export const isCloudRun = API_MODE === 'cloudrun'
 
+/**
+ * Mock 开关（统一入口）：默认 true，页面/Store 走各 api 模块返回的本地演示数据。
+ * 切换到真实后端：在 .env.* 里设 VITE_USE_MOCK=false，
+ * 并确认 VITE_API_MODE 与 VITE_API_BASE_URL / VITE_WX_CLOUD_ENV 已指向后端。
+ */
+export const USE_MOCK = (import.meta.env.VITE_USE_MOCK as string) !== 'false'
+
 /** direct 模式下把 http(s) 换成 ws(s)，拼出 WebSocket 地址 */
 export function toWsUrl(path: string): string {
   return `${API_BASE_URL.replace(/^http/, 'ws')}${API_PREFIX}${path}`

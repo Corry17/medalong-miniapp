@@ -38,103 +38,109 @@
 }
 
 /* ================= 首页 ================= */
+.home-hello {
+  padding: 4rpx 0 16rpx;
+  font-size: 56rpx;
+  font-weight: 700;
+  color: $ink;
+}
 .home-hero {
-  position: relative;
-  border-radius: 32rpx;
-  padding: 36rpx 32rpx;
+  border-radius: 40rpx;
+  padding: 40rpx;
   color: #fff;
-  background: linear-gradient(135deg, #ff9a6b 0%, #ff6a3d 60%, #f4572b 100%);
-  box-shadow: 0 16rpx 36rpx rgba(245, 106, 68, 0.28);
-  overflow: hidden;
-  margin-bottom: 28rpx;
+  background: linear-gradient(135deg, #FF8C69, #F5603D);
+  margin-bottom: 32rpx;
 }
-.home-hero::after {
-  content: '';
-  position: absolute;
-  right: -60rpx;
-  top: -80rpx;
-  width: 280rpx;
-  height: 280rpx;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
+.hh-head {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 32rpx;
 }
-.hero-greet {
-  font-size: 26rpx;
-  opacity: 0.92;
+.hh-titles {
+  flex: 1;
+  min-width: 0;
 }
 .hero-title {
   font-size: 40rpx;
-  font-weight: 800;
-  margin-top: 8rpx;
+  font-weight: 700;
 }
 .hero-sub {
   font-size: 24rpx;
   opacity: 0.9;
-  margin-top: 8rpx;
-}
-.hero-divider {
-  height: 1rpx;
-  background: rgba(255, 255, 255, 0.22);
-  margin: 24rpx 0 20rpx;
+  margin-top: 4rpx;
 }
 
 .visit-row {
   display: flex;
   align-items: center;
   gap: 20rpx;
-  padding: 16rpx 0;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 28rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
 }
-.visit-time {
-  width: 72rpx;
-  font-size: 26rpx;
-  font-weight: 700;
-  color: #fff;
-  opacity: 0.95;
-  flex-shrink: 0;
-}
-.visit-ava {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: 20rpx;
-  background: rgba(255, 255, 255, 0.22);
-  color: #fff;
-  font-size: 28rpx;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+.visit-row:last-child {
+  margin-bottom: 0;
 }
 .visit-main {
   flex: 1;
   min-width: 0;
 }
-.visit-name {
-  font-size: 28rpx;
+.vr-line1 {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 4rpx;
+  flex-wrap: nowrap;
+}
+.visit-time {
+  font-size: 44rpx;
   font-weight: 700;
   color: #fff;
+  flex-shrink: 0;
+}
+.visit-ava {
+  background: rgba(255, 255, 255, 0.3);
+  padding: 4rpx 16rpx;
+  border-radius: 16rpx;
+  font-size: 22rpx;
+  color: #fff;
+  flex-shrink: 0;
+  line-height: 1.5;
+}
+.visit-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+.visit-rel {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.8);
 }
 .visit-detail {
-  font-size: 22rpx;
+  font-size: 24rpx;
   color: rgba(255, 255, 255, 0.85);
-  margin-top: 4rpx;
 }
 .visit-cta {
   flex-shrink: 0;
-  height: 56rpx;
-  padding: 0 22rpx;
-  border-radius: 28rpx;
+  padding: 20rpx 32rpx;
+  border-radius: 48rpx;
   background: #fff;
-  color: #f4572b;
+  color: $coral;
   font-size: 24rpx;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
 }
 .visit-cta.is-muted {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.25);
   color: #fff;
+  font-weight: 600;
+  padding: 16rpx 28rpx;
 }
 
 .todo-card {
@@ -143,11 +149,11 @@
   gap: 20rpx;
 }
 .todo-ic {
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 22rpx;
-  background: #fff3d6;
-  color: #d9940a;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 24rpx;
+  background: $coral-bg;
+  color: $coral;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -158,52 +164,59 @@
   min-width: 0;
 }
 .todo-title {
-  font-size: 28rpx;
+  font-size: 30rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: $ink;
 }
 .todo-sub {
-  font-size: 22rpx;
-  color: #a79e97;
+  font-size: 24rpx;
+  color: $ink-2;
   margin-top: 4rpx;
 }
 
-/* ================= 伴诊：日期条 ================= */
+/* ================= 伴诊：日期条 =================
+ * 注意：scroll-view 的内容层不吃 display:flex（uni-app 特性），
+ * 必须用 white-space:nowrap（父）+ inline-block（子）实现横排。 */
 .date-bar {
-  display: flex;
-  gap: 16rpx;
   margin: 0 -32rpx 20rpx;
   padding: 4rpx 32rpx 12rpx;
   overflow-x: auto;
   white-space: nowrap;
 }
 .date-pill {
-  flex-shrink: 0;
-  min-width: 96rpx;
-  padding: 14rpx 20rpx;
-  border-radius: 24rpx;
-  background: #fff;
+  display: inline-block;
+  vertical-align: top;
+  min-width: 128rpx;
+  padding: 20rpx 28rpx;
+  border-radius: 28rpx;
+  background: $surface;
+  border: 3rpx solid $border;
   text-align: center;
+  margin-right: 16rpx;
+}
+.date-pill:last-child {
+  margin-right: 0;
 }
 .date-pill.is-on {
-  background: #1a1410;
+  background: $coral;
+  border-color: $coral;
 }
 .dp-label {
-  font-size: 26rpx;
+  font-size: 34rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: $ink;
   line-height: 1.2;
 }
 .date-pill.is-on .dp-label {
   color: #fff;
 }
 .dp-sub {
-  font-size: 20rpx;
-  color: #a79e97;
+  font-size: 22rpx;
+  color: $ink-3;
   margin-top: 4rpx;
 }
 .date-pill.is-on .dp-sub {
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .family-pick-card {
@@ -248,29 +261,32 @@
   min-width: 0;
   padding: 18rpx 20rpx;
   border-radius: 24rpx;
-  background: #fff;
+  background: $surface;
+  border: 3rpx solid $border;
+  text-align: center;
 }
 .person-pill.is-on {
-  background: #1a1410;
+  background: $coral-bg;
+  border: 4rpx solid $coral;
 }
 .pp-label {
   font-size: 24rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: $ink-2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .person-pill.is-on .pp-label {
-  color: #fff;
+  color: $coral;
 }
 .pp-sub {
   font-size: 20rpx;
-  color: #a79e97;
+  color: $ink-3;
   margin-top: 4rpx;
 }
 .person-pill.is-on .pp-sub {
-  color: rgba(255, 255, 255, 0.7);
+  color: $ink-2;
 }
 
 /* ---------- 就诊时间线 ---------- */
@@ -1438,65 +1454,70 @@
   align-items: center;
 }
 
-/* 通知中心 */
-.center-mask {
+/* 通知中心（底部弹出面板，对齐线上 openNotifCenter） */
+.notif-mask {
   position: fixed;
   left: 0;
   right: 0;
   top: 0;
   bottom: 0;
-  z-index: 600;
+  /* 需高于原生 tabBar（H5 z-index 998）才能盖住 */
+  z-index: 2000;
   background: rgba(26, 20, 16, 0.45);
-}
-.notif-center {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  background: #faf7f3;
   display: flex;
-  flex-direction: column;
+  align-items: flex-end;
 }
-.notif-nav {
+.notif-sheet {
+  width: 100%;
+  background: #fff;
+  border-radius: 44rpx 44rpx 0 0;
+  padding: 36rpx 36rpx calc(32rpx + env(safe-area-inset-bottom));
+}
+.notif-handle {
+  width: 76rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+  background: #e3dbd3;
+  margin: 0 auto 28rpx;
+}
+.notif-head {
   display: flex;
   align-items: center;
-  gap: 16rpx;
-  padding: 0 32rpx;
-  padding-top: constant(safe-area-inset-top);
-  padding-top: env(safe-area-inset-top);
-  height: calc(88rpx + constant(safe-area-inset-top));
-  height: calc(88rpx + env(safe-area-inset-top));
+  margin-bottom: 4rpx;
 }
-.notif-nav-title {
-  flex: 1;
-  font-size: 34rpx;
+.notif-head-title {
+  font-size: 32rpx;
   font-weight: 800;
   color: #1a1410;
 }
 .notif-readall {
+  margin-left: auto;
   font-size: 24rpx;
-  color: #f56a44;
+  color: #ff8c69;
   font-weight: 700;
 }
+.notif-tip {
+  font-size: 23rpx;
+  color: #a79e97;
+  padding: 8rpx 0 16rpx;
+  line-height: 1.5;
+}
 .notif-scroll {
-  flex: 1;
+  max-height: 600rpx;
 }
-.notif-list {
-  padding: 12rpx 32rpx 48rpx;
-}
-.notif-card {
+.notif-row {
   display: flex;
-  align-items: flex-start;
-  gap: 20rpx;
-  background: #fff;
-  border-radius: 28rpx;
-  padding: 24rpx;
-  margin-bottom: 16rpx;
+  align-items: center;
+  gap: 24rpx;
+  padding: 26rpx 8rpx;
+  border-bottom: 2rpx solid #f0e9e2;
+}
+.notif-row:last-child {
+  border-bottom: none;
 }
 .notif-ic {
-  width: 72rpx;
-  height: 72rpx;
+  width: 80rpx;
+  height: 80rpx;
   border-radius: 22rpx;
   display: flex;
   align-items: center;
@@ -1509,25 +1530,446 @@
 }
 .notif-title {
   font-size: 28rpx;
-  font-weight: 700;
+  font-weight: 800;
   color: #1a1410;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.notif-newdot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #ff8c69;
+  flex-shrink: 0;
 }
 .notif-sub {
-  font-size: 22rpx;
-  color: #a79e97;
+  font-size: 23rpx;
+  color: #6b625b;
   margin-top: 6rpx;
   line-height: 1.5;
 }
 .notif-time {
-  margin-top: 10rpx;
   font-size: 20rpx;
-  color: #c7bfb8;
+  color: #a79e97;
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 4rpx;
 }
-.notif-unread {
-  flex-shrink:0;
+.notif-close {
+  width: 100%;
+  margin-top: 28rpx;
+  padding: 26rpx;
+  border-radius: 26rpx;
+  background: #faf7f3;
+  color: #6b625b;
+  font-size: 30rpx;
+  font-weight: 700;
+  text-align: center;
+}
+
+
+/* =========================================================
+ * 🔧 补块：家庭页（f-home.vue）缺失类
+ * 对照线上 #page-family 内联样式 1:1 换算（px×2 → rpx）
+ * ========================================================= */
+
+/* ---------- 列表视图 ---------- */
+.nav-side {
+  width: 80rpx;
+  flex-shrink: 0;
+}
+.nav-title {
+  flex: 1;
+  text-align: center;
+}
+.family-section-h {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: $ink;
+  margin-bottom: 28rpx;
+}
+.family-section-sub {
+  font-size: 24rpx;
+  color: $ink-3;
+  font-weight: 400;
+}
+.family-card.is-current {
+  border: 4rpx solid $coral;
+}
+.fc-head {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  margin-bottom: 20rpx;
+}
+.fc-info {
+  flex: 1;
+}
+.fc-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: $ink;
+}
+.fc-name.is-coral {
+  color: $coral;
+}
+.fc-sub {
+  font-size: 24rpx;
+  color: $ink-2;
+  margin-top: 4rpx;
+}
+.fc-avatars {
+  display: flex;
+  gap: 8rpx;
+}
+.fc-ava {
+  flex-shrink: 0;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fc-current-row {
+  font-size: 22rpx;
+  color: $coral;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.create-family {
+  width: 100%;
+  padding: 40rpx;
+  border: 4rpx dashed $border;
+  border-radius: 28rpx;
+  background: $surface;
+  color: $ink-3;
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+.family-limit-tip {
+  text-align: center;
+  padding: 32rpx;
+  color: $ink-3;
+  font-size: 22rpx;
+}
+
+/* ---------- 详情视图 ---------- */
+.family-hero {
+  background: linear-gradient(135deg, #FF8C69, #F5603D);
+  border-radius: 32rpx;
+  padding: 36rpx;
+  color: #fff;
+  margin-bottom: 32rpx;
+}
+.fh-name {
+  font-size: 34rpx;
+  font-weight: 700;
+  margin-bottom: 8rpx;
+}
+.fh-count {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+.fh-tags {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 24rpx;
+  flex-wrap: wrap;
+}
+.fh-tag {
+  background: rgba(255, 255, 255, 0.25);
+  padding: 6rpx 20rpx;
+  border-radius: 24rpx;
+  font-size: 22rpx;
+}
+.invite-btn {
+  width: 100%;
+  padding: 28rpx;
+  background: $coral;
+  color: #fff;
+  border-radius: 28rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  margin-bottom: 32rpx;
+}
+.detail-section-h {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: $ink;
+  margin-bottom: 24rpx;
+}
+.detail-section-h.has-top-gap {
+  margin: 40rpx 0 24rpx;
+}
+.visit-detail-card {
+  padding: 28rpx 32rpx;
+}
+.vd-head {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+.vd-date {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: $ink-3;
+  width: 90rpx;
+  flex-shrink: 0;
+}
+.vd-date.is-coral {
+  color: $coral;
+}
+.vd-info {
+  flex: 1;
+}
+.vd-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: $ink;
+}
+.vd-doctor {
+  font-size: 24rpx;
+  color: $ink-2;
+}
+.vd-status {
+  flex-shrink: 0;
+  background: #f0f0f0;
+  color: $ink-3;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+}
+.vd-status.is-coral {
+  background: $coral-bg;
+  color: $coral;
+}
+.vd-desc {
+  font-size: 24rpx;
+  color: $ink-2;
+  padding-left: 110rpx;
+}
+.data-entry-card {
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+  padding: 28rpx 32rpx;
+}
+.de-ic {
+  flex-shrink: 0;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.de-body {
+  flex: 1;
+}
+.de-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: $ink;
+}
+.de-sub {
+  font-size: 24rpx;
+  color: $ink-2;
+  margin-top: 4rpx;
+}
+.family-foot-note {
+  text-align: center;
+  font-size: 22rpx;
+  color: $ink-3;
+  padding: 20rpx 0 8rpx;
+}
+
+
+/* =========================================================
+ * 🔧 补块：就诊页（visit/family.vue）缺失类
+ * 对照线上 #page-consult 内联样式 1:1 换算（px×2 → rpx）
+ * ========================================================= */
+
+/* ---------- 顶栏 ---------- */
+.nav-center {
+  flex: 1;
+  text-align: center;
+}
+.bell-plain {
+  position: relative;
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.plain-bell-dot {
+  position: absolute;
+  top: 6rpx;
+  right: 6rpx;
   width: 16rpx;
   height: 16rpx;
   border-radius: 50%;
-  background: #f56a44;
-  margin-top: 12rpx;
+  background: #ef4444;
+}
+
+/* ---------- 家庭 · 就诊人卡 ---------- */
+.family-pick {
+  padding: 28rpx;
+  margin-bottom: 28rpx;
+}
+.fp-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 24rpx;
+}
+.fp-info {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- 三模块（阶段标签 + 就诊卡） ---------- */
+.stage-label {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin: 8rpx 4rpx 18rpx;
+}
+.stage-name {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: $ink;
+}
+.stage-desc-text {
+  font-size: 22rpx;
+  color: $ink-3;
+}
+.stage-card {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 26rpx 30rpx;
+  margin-bottom: 36rpx;
+}
+.sc-time {
+  width: 92rpx;
+  text-align: center;
+  flex-shrink: 0;
+}
+.sc-t {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: $ink;
+  line-height: 1.2;
+}
+.sc-tag {
+  font-size: 18rpx;
+  font-weight: 700;
+  margin-top: 4rpx;
+}
+.sc-tag.is-green {
+  color: $green;
+}
+.sc-tag.is-ink {
+  color: $ink-3;
+}
+.sc-sep {
+  width: 2rpx;
+  height: 68rpx;
+  background: $border;
+  flex-shrink: 0;
+}
+.sc-body {
+  flex: 1;
+  min-width: 0;
+}
+.sc-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: $ink;
+}
+.sc-sub {
+  font-size: 22rpx;
+  color: $ink-2;
+  margin-top: 4rpx;
+}
+.sc-status {
+  flex-shrink: 0;
+  color: $ink-3;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+.sc-enter {
+  flex-shrink: 0;
+  background: $coral;
+  color: #fff;
+  padding: 16rpx 26rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  box-shadow: 0 6rpx 18rpx rgba(245, 96, 61, 0.25);
+}
+.sc-enter-dot {
+  display: none;
+}
+
+/* ---------- 归档卡 ---------- */
+.archive-card {
+  padding: 0;
+  margin-bottom: 18rpx;
+}
+.archive-line {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 26rpx 30rpx;
+}
+.archive-line.has-border {
+  border-bottom: 2rpx solid $border;
+}
+
+/* ---------- 底部免责 ---------- */
+.disclaimer {
+  text-align: center;
+  padding: 40rpx;
+  color: $ink-3;
+  font-size: 24rpx;
+}
+
+
+/* ---------- 补块：诊前协同（f-pre）缺失类 ---------- */
+.chip {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 16rpx;
+  padding: 6rpx 16rpx;
+  font-size: 22rpx;
+  margin-right: 12rpx;
+  margin-bottom: 8rpx;
+}
+.more {
+  font-size: 22rpx;
+  opacity: 0.7;
+  display: inline-block;
+}
+.bottom-cta {
+  margin-top: 20rpx;
 }

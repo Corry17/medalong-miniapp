@@ -1,71 +1,85 @@
 <template>
   <view class="fl-screen">
-    <view class="fl-nav">
-      <view class="fl-back" hover-class="back-hover" @click="back">
-        <SvgIcon :name="2" color="#5c5c6d" />
-      </view>
-      <text class="fl-brand">查漏补缺</text>
-      <view class="fl-nav-act" hover-class="act-hover" @click="skip">都问到了 →</view>
+    <view class="un-nav">
+      <view class="un-back" hover-class="tap-dim" @click="back">‹</view>
+      <text class="un-brand">结束前确认</text>
     </view>
 
-    <scroll-view class="fl-scroll" scroll-y>
-      <view class="fl-card">
-        <view class="fl-hline">
-          <view class="fl-hic"><SvgIcon :name="20" color="#FF8C69" /></view>
-          <view class="fl-hbody">
-            <text class="fl-htitle">这些事刚才都问到了吗？</text>
-            <text class="fl-hsub">漏了也没关系，现在补还来得及</text>
-          </view>
+    <scroll-view class="un-scroll" scroll-y>
+      <!-- 就诊信息确认 -->
+      <view class="un-endinfo">
+        <view class="un-endinfo-t">📋 先确认下本次就诊信息，方便归档</view>
+        <view class="un-ei-row">
+          <text class="un-ei-k">日期</text>
+          <text class="un-ei-v muted">今天</text>
         </view>
-
-        <view class="fl-endlist">
-          <view v-for="(item, i) in list" :key="i" class="fl-confrow">
-            <view class="confirm" :class="item.ans === 'yes' ? 'yes' : item.ans === 'no' ? 'no' : ''">
-              <text class="confirm-txt">{{ item.ans === 'yes' ? '✓ 问到了' : item.ans === 'no' ? '漏了' : '待确认' }}</text>
-            </view>
-            <text class="confrow-name">{{ item.name }}</text>
-            <view class="conf-actions">
-              <view class="conf-act" :class="{ on: item.ans === 'yes' }" hover-class="act-hover" @click="setAns(i, 'yes')">问到了</view>
-              <view class="conf-act" :class="{ on: item.ans === 'no' }" hover-class="act-hover" @click="setAns(i, 'no')">漏了</view>
-            </view>
-          </view>
+        <view class="un-ei-row has-chips">
+          <text class="un-ei-k">科室</text>
+          <text class="un-ei-v">{{ dept || '未选择' }}</text>
         </view>
-
-        <view class="fl-note">漏掉的问题可以现在回去问，也可以让我在摘要里标出来，复诊时再确认。</view>
+        <view class="un-ei-chips">
+          <view
+            v-for="d in deptOptions"
+            :key="d"
+            class="un-ei-chip"
+            :class="{ on: dept === d }"
+            @click="dept = d"
+          >{{ d }}</view>
+        </view>
+        <view class="un-ei-manual">
+          <input v-model="manualDept" placeholder="列表里没有？在这里自己输入科室" @confirm="fillDept" />
+          <view class="un-ei-btn" @click="fillDept">填入</view>
+        </view>
       </view>
+
+      <!-- 未问到的问题提示 -->
+      <view class="un-warn">
+        <text class="un-warn-ic">⚠️</text>
+        <view class="un-warn-tx">
+          以下问题这次还没问到医生，结束前可以再进去问一下；不进去也没关系，玉兔AI会放进摘要，
+          <text class="b">女儿小敏也会同步收到</text>。
+        </view>
+      </view>
+
+      <!-- 问题卡 -->
+      <view class="un-card">
+        <text class="un-tag coral">家属补充</text>
+        <view class="un-x">二甲双胍吃了胃不舒服，有没有可以替代的药？</view>
+      </view>
+      <view class="un-card">
+        <text class="un-tag gray">开药节点</text>
+        <view class="un-x">新药和降压药会不会冲突？剂量怎么吃？</view>
+      </view>
+      <view class="un-card">
+        <text class="un-tag gray">复诊节点</text>
+        <view class="un-x">下次什么时候来？来之前要做什么检查？</view>
+      </view>
+
+      <view class="un-btn p" hover-class="tap-dim" @click="goGen">确认结束，生成就诊摘要</view>
+      <view class="un-btn g" hover-class="tap-dim" @click="back">回去继续问诊</view>
     </scroll-view>
-
-    <view class="fl-recbar">
-      <view class="fl-btn p" hover-class="btn-hover" @click="goGen">生成大白话摘要 →</view>
-    </view>
   </view>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import SvgIcon from '@/components/SvgIcon.vue'
 
-interface Item {
-  name: string
-  ans: 'yes' | 'no' | ''
+const deptOptions = ['老年医学科', '心内科', '内分泌科', '神经内科']
+const dept = ref('')
+const manualDept = ref('')
+
+function fillDept(): void {
+  const v = manualDept.value.trim()
+  if (!v) return
+  dept.value = v
+  manualDept.value = ''
 }
 
-const list = ref<Item[]>([
-  { name: '药怎么吃、什么时候吃，说清了吗', ans: '' },
-  { name: '哪些检查要做、什么时候拿结果，说了吗', ans: '' },
-  { name: '下次什么时候复诊，定了吗', ans: '' },
-  { name: '什么情况要马上回来 / 去急诊，交代了吗', ans: '' }
-])
-
-function setAns(i: number, ans: 'yes' | 'no'): void {
-  list.value[i].ans = ans
-}
 function back(): void {
-  uni.redirectTo({ url: '/pages/visit/transcribe' })
+  uni.navigateBack({ delta: 1 })
 }
-function skip(): void {
-  goGen()
-}
+
+/** 确认结束 → 生成中 */
 function goGen(): void {
   uni.redirectTo({ url: '/pages/summary/generating' })
 }
@@ -78,162 +92,193 @@ function goGen(): void {
   height: 100vh;
   background: var(--warm);
 }
-.fl-nav {
+.un-nav {
   flex-shrink: 0;
-  height: 92rpx;
   display: flex;
   align-items: center;
-  padding: 0 24rpx;
-  gap: 18rpx;
+  gap: 16rpx;
+  padding: 24rpx 28rpx 20rpx;
 }
-.fl-back {
-  width: 60rpx;
-  height: 60rpx;
+.un-back {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(60, 40, 20, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
+  color: var(--ink);
+  font-size: 44rpx;
+  font-weight: 300;
+  flex-shrink: 0;
 }
-.fl-back .svg-ic {
-  width: 38rpx;
-  height: 38rpx;
-}
-.back-hover {
-  opacity: 0.6;
-}
-.fl-brand {
-  font-size: 30rpx;
+.un-brand {
+  font-size: 36rpx;
   font-weight: 800;
   color: var(--ink);
 }
-.fl-nav-act {
-  margin-left: auto;
-  font-size: 26rpx;
-  color: #ff8c69;
-}
-.act-hover {
-  opacity: 0.6;
-}
-.fl-scroll {
+.un-scroll {
   flex: 1;
   min-height: 0;
+  padding: 8rpx 32rpx 48rpx;
 }
-.fl-card {
-  margin: 8rpx 28rpx 24rpx;
+.un-endinfo {
   background: #fff;
-  border-radius: 26rpx;
-  padding: 26rpx;
+  border-radius: 32rpx;
+  padding: 30rpx 32rpx;
+  box-shadow: 0 4rpx 14rpx rgba(60, 40, 20, 0.05);
+  margin-bottom: 28rpx;
 }
-.fl-hline {
-  display: flex;
-  gap: 16rpx;
-}
-.fl-hic {
-  width: 68rpx;
-  height: 68rpx;
-  border-radius: 20rpx;
-  background: #fff0eb;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.fl-hic .svg-ic {
-  width: 38rpx;
-  height: 38rpx;
-}
-.fl-hbody {
-  display: flex;
-  flex-direction: column;
-  gap: 6rpx;
-}
-.fl-htitle {
-  font-size: 29rpx;
+.un-endinfo-t {
+  font-size: 28rpx;
   font-weight: 800;
   color: var(--ink);
-}
-.fl-hsub {
-  font-size: 23rpx;
-  color: var(--ink3);
-}
-.fl-endlist {
-  margin-top: 22rpx;
-}
-.fl-confrow {
-  padding: 20rpx 0;
-  border-bottom: 2rpx solid #f6f3ee;
-}
-.confirm {
-  display: inline-flex;
-  border-radius: 20rpx;
-  padding: 6rpx 18rpx;
-  background: #f4f1ec;
-  margin-bottom: 10rpx;
-}
-.confirm.yes {
-  background: #e7f8f1;
-}
-.confirm.yes .confirm-txt {
-  color: #0e9f6e;
-}
-.confirm.no {
-  background: #fff0eb;
-}
-.confirm.no .confirm-txt {
-  color: #e8755a;
-}
-.confirm-txt {
-  font-size: 22rpx;
-  color: var(--ink3);
-}
-.confrow-name {
-  display: block;
-  font-size: 27rpx;
-  color: var(--ink);
-  line-height: 1.5;
-  margin-bottom: 12rpx;
-}
-.conf-actions {
+  margin-bottom: 22rpx;
   display: flex;
-  gap: 14rpx;
+  align-items: center;
+  gap: 12rpx;
 }
-.conf-act {
-  font-size: 24rpx;
-  padding: 10rpx 24rpx;
-  border-radius: 26rpx;
-  border: 2rpx solid #e3e0d9;
+.un-ei-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  font-size: 28rpx;
+  margin-bottom: 22rpx;
+}
+.un-ei-k {
+  width: 88rpx;
+  flex-shrink: 0;
+  color: var(--ink3);
+  font-size: 26rpx;
+}
+.un-ei-v {
+  flex: 1;
+  color: var(--ink);
+  font-weight: 600;
+}
+.un-ei-v.muted {
+  color: var(--ink3);
+  font-weight: 500;
+}
+.un-ei-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-bottom: 8rpx;
+}
+.un-ei-chip {
+  font-size: 26rpx;
+  padding: 12rpx 26rpx;
+  border-radius: 30rpx;
+  border: 3rpx solid var(--border, #f0e9e2);
+  background: var(--warm);
   color: var(--ink2);
 }
-.conf-act.on {
-  border-color: #ff8c69;
-  color: #ff8c69;
-  background: #fff8f5;
+.un-ei-chip.on {
+  border-color: var(--coral, #ff8c69);
+  background: var(--coral-bg, #ffede8);
+  color: #e8755a;
+  font-weight: 700;
 }
-.fl-note {
+.un-ei-manual {
+  display: flex;
+  gap: 14rpx;
   margin-top: 18rpx;
-  font-size: 23rpx;
-  color: var(--ink3);
-  line-height: 1.5;
 }
-.fl-recbar {
+.un-ei-manual input {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  padding: 16rpx 24rpx;
+  border-radius: 22rpx;
+  border: 3rpx solid var(--border, #f0e9e2);
+  background: var(--warm);
+  color: var(--ink);
+}
+.un-ei-btn {
+  font-size: 26rpx;
+  font-weight: 700;
+  padding: 0 32rpx;
+  border-radius: 22rpx;
+  background: var(--coral, #ff8c69);
+  color: #fff;
+  display: flex;
+  align-items: center;
   flex-shrink: 0;
-  padding: 14rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));
-  background: #fff;
-  border-top: 2rpx solid #f4f1ec;
 }
-.fl-btn {
-  height: 92rpx;
-  border-radius: 46rpx;
+.un-warn {
+  background: #fff4e6;
+  border: 3rpx solid #ffd9a8;
+  border-radius: 28rpx;
+  padding: 26rpx 30rpx;
+  font-size: 28rpx;
+  color: #8a5a1a;
+  line-height: 1.6;
+  margin-bottom: 28rpx;
+  display: flex;
+  gap: 20rpx;
+}
+.un-warn-ic {
+  font-size: 36rpx;
+  flex-shrink: 0;
+}
+.un-warn-tx {
+  flex: 1;
+}
+.un-warn-tx .b {
+  color: #8a5a1a;
+  font-weight: 800;
+}
+.un-card {
+  background: #fff;
+  border-radius: 28rpx;
+  padding: 26rpx 30rpx;
+  margin-bottom: 22rpx;
+  box-shadow: 0 4rpx 14rpx rgba(60, 40, 20, 0.05);
+}
+.un-tag {
+  display: inline-block;
+  font-size: 22rpx;
+  font-weight: 800;
+  padding: 6rpx 18rpx;
+  border-radius: 12rpx;
+}
+.un-tag.coral {
+  background: var(--coral-bg, #ffede8);
+  color: #e8755a;
+}
+.un-tag.gray {
+  background: #f0ece6;
+  color: var(--ink3);
+}
+.un-x {
+  font-size: 30rpx;
+  line-height: 1.6;
+  margin-top: 18rpx;
+  color: var(--ink);
+}
+.un-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 29rpx;
-  font-weight: 700;
+  border-radius: 28rpx;
+  padding: 30rpx;
+  font-size: 33rpx;
+  font-weight: 800;
+  margin-top: 12rpx;
 }
-.fl-btn.p {
-  background: linear-gradient(135deg, #ff8c69, #f56a44);
+.un-btn.p {
+  background: var(--coral, #ff8c69);
   color: #fff;
+  box-shadow: 0 16rpx 40rpx rgba(255, 140, 105, 0.32);
 }
-.btn-hover {
+.un-btn.g {
+  background: #f2efea;
+  color: var(--ink2);
+  margin-top: 20rpx;
+}
+.tap-dim {
   opacity: 0.85;
 }
 </style>

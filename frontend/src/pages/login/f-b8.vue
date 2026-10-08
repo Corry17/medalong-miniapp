@@ -64,6 +64,7 @@ function inviteMore() {
 }
 
 .fam-span {
+  display: block;
   font-size: 24rpx;
   opacity: 0.92;
 }

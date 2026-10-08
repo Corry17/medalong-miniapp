@@ -98,8 +98,10 @@ function openVisit(v: Visit): void {
 .fm-belong { font-size: 23rpx; color: var(--ink3); }
 .fm-vrow { display: flex; align-items: center; gap: 16rpx; background: #fff; margin: 8rpx 32rpx; border-radius: 20rpx; padding: 20rpx 24rpx; }
 .fm-vrow-body { flex: 1; display: flex; flex-direction: column; gap: 6rpx; }
-.fm-vrow-name { font-size: 27rpx; font-weight: 700; color: var(--ink); }
-.fm-vrow-sub { font-size: 23rpx; color: var(--ink3); }
+.fm-vrow-name {
+  display: block; font-size: 27rpx; font-weight: 700; color: var(--ink); }
+.fm-vrow-sub {
+  display: block; font-size: 23rpx; color: var(--ink3); }
 .vrow-hover { opacity: 0.8; }
 .fm-v-empty { text-align: center; color: var(--ink3); padding: 30rpx; }
 </style>

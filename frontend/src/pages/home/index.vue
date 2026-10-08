@@ -1,52 +1,103 @@
 <template>
   <view class="yutu-page">
-    <scroll-view class="yutu-scroll" scroll-y>
-      <view class="yt-bg"></view>
-      <view class="yt-wrap">
-        <view class="yt-hello">
-          <text class="hello-b">{{ greeting }}，{{ user.nick }}</text>
-          <text class="hello-span">{{ todayText }} · 我是玉兔，今天陪你</text>
-        </view>
-        <image class="yt-rabbit" src="/static/rabbit.jpg" mode="aspectFill" />
+    <view class="yt-bg"></view>
 
-        <!-- 未开始：点此开始新就诊 -->
-        <view v-if="!hasOngoing" class="yt-state yt-cold">
-          <text class="yt-cold-span">还没有进行中的就诊</text>
-          <view class="mic" @click="startVisit"></view>
-          <text class="yt-cold-b">按住说话，开始一次就诊</text>
-          <text class="yt-cold-tip">先聊聊「哪里不舒服」，我会帮你整理</text>
-        </view>
-
-        <!-- 进行中：继续本次就诊 -->
-        <view v-else class="yt-main is-cont">
-          <view class="cont-top">
-            <view class="cont-dot"></view>
-            <text class="cont-stage">{{ ongoingText }}</text>
+    <view class="yt-wrap">
+      <!-- ================= 冷态：无家庭无就诊 ================= -->
+      <template v-if="isCold">
+        <view class="yc-coldarea">
+          <image class="yc-rabbit" src="/static/rabbit.jpg" mode="aspectFit" />
+          <view class="yc-txt">
+            <view class="yc-h1">{{ greeting }}，{{ user.nick }}</view>
+            <view class="yc-p">
+              我是你的玉兔AI，看病、吃药、哪儿不舒服，跟我说，我帮你
+              <text class="yc-b">记好、整理给医生</text>。
+            </view>
           </view>
-          <text class="cont-h1">{{ contVisit ? contVisit.dept : '' }} · 就诊进行中</text>
-          <text class="cont-sub">{{ contVisit ? contVisit.date + ' · ' + contVisit.doctor : '' }}</text>
-          <view class="yt-cta" hover-class="cta-hover" @click="continueFlow">继续本次就诊 →</view>
-          <text class="cont-foot">已整理主诉{{ contVisit && contVisit.chief ? ' ✓' : '' }}，进去可继续与家人同步</text>
+        </view>
+
+        <view class="yc-cta" hover-class="tap-dim" @click="mainAction">
+          <text class="plus">＋</text>
+          <text>发起新就诊</text>
+        </view>
+
+        <view class="yc-quick" hover-class="tap-dim" @click="quickRecord">
+          <text class="qc-ic">✓</text>
+          <text>就诊开始，玉兔AI帮我记</text>
         </view>
 
         <view class="yt-actions">
-          <text class="yt-act" :class="{ disabled: !hasOngoing }" hover-class="act-hover" @click="endVisit">结束本次就诊</text>
-          <text class="yt-act" hover-class="act-hover" @click="loadDemo">看看示例</text>
+          <view class="yt-act" hover-class="tap-dim" @click="openCreateFamily">
+            <view class="yt-act-ic">🏠</view>
+            <text class="yt-act-t">新建我的家庭</text>
+          </view>
+          <view class="yt-act is-disabled" hover-class="tap-dim" @click="doInvite">
+            <view class="yt-act-ic is-gray">👤</view>
+            <text class="yt-act-t is-gray">邀请家人</text>
+          </view>
         </view>
-      </view>
-    </scroll-view>
 
-    <!-- 底部输入栏：未开始时语音开始，进行中可继续输入 -->
-    <view class="hm-input">
-      <view v-if="!hasOngoing" class="hm-voice" :class="{ rec: recording }" @touchstart.stop.prevent="voiceDown" @touchend.stop.prevent="voiceUp">
-        按住 说话
-      </view>
-      <view v-else class="hm-typer">
-        <input v-model="inputText" class="hm-bar" placeholder="和玉兔说说现在的情况…" confirm-type="send" @confirm="sendText" />
-        <view class="hm-send" hover-class="send-hover" @click="sendText">发送</view>
-      </view>
+        <view class="yc-demo" @click="loadDemo">载入演示数据</view>
+      </template>
+
+      <!-- ================= 热态：有家庭/就诊 ================= -->
+      <template v-else>
+        <!-- 欢迎区（横排：兔子 + 问候） -->
+        <view class="yt-hello">
+          <image class="yt-rabbit" src="/static/rabbit.jpg" mode="aspectFit" />
+          <view class="yt-hello-txt">
+            <view class="yt-h1">{{ greeting }}，{{ user.nick }}</view>
+            <view class="yt-hellop">
+              我是你的玉兔AI，看病、吃药、哪儿不舒服，跟我说，我帮你
+              <text class="yt-b">记好、整理给医生</text>。
+            </view>
+          </view>
+        </view>
+
+        <!-- 主 CTA 卡 -->
+        <view class="yt-main" :class="{ 'is-cont': hasOngoing }">
+          <view class="yt-main-txt">
+            <view class="yt-main-h2">{{ hasOngoing ? '您有一份就诊正在进行' : '陪您看病的玉兔AI' }}</view>
+            <view class="yt-main-p">
+              {{
+                hasOngoing
+                  ? '接着上次往下走就行，我会把新内容继续记到这份档案里。'
+                  : '一次就诊一份档案，诊前整理、诊中转写、诊后摘要都在一起，只属于你选的家庭。'
+              }}
+            </view>
+            <view v-if="hasOngoing && contVisit" class="yt-meta">
+              就诊人：{{ user.nick }} · {{ contVisit.dept }} · 归属家庭：{{ curFamilyName }}
+            </view>
+          </view>
+          <view class="yt-cta" hover-class="tap-dim" @click="mainAction">
+            <text class="plus">＋</text>
+            <text>{{ hasOngoing ? '继续本次就诊' : '发起新就诊' }}</text>
+          </view>
+        </view>
+
+        <!-- 第二入口：已在诊室 · 直接记录 -->
+        <view class="yt-quick" hover-class="tap-dim" @click="quickRecord">
+          <view class="yt-quick-ic">✓</view>
+          <view class="yt-quick-tx">
+            <view class="yq-b">就诊开始，玉兔AI帮我记</view>
+            <view class="yq-s">不等整理，玉兔马上帮我记诊室里说的话，主诉随时可补</view>
+          </view>
+          <text class="yt-quick-go">›</text>
+        </view>
+
+        <!-- 底部两个入口 -->
+        <view class="yt-actions">
+          <view class="yt-act" hover-class="tap-dim" @click="openCreateFamily">
+            <view class="yt-act-ic">🏠</view>
+            <text class="yt-act-t">新建我的家庭</text>
+          </view>
+          <view class="yt-act is-disabled" hover-class="tap-dim" @click="doInvite">
+            <view class="yt-act-ic is-gray">👤</view>
+            <text class="yt-act-t is-gray">邀请家人</text>
+          </view>
+        </view>
+      </template>
     </view>
-    <view class="hm-hint">内容仅用于为你整理就诊信息</view>
 
     <AppTabBar :active="0" />
     <GlobalToast />
@@ -54,24 +105,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import AppTabBar from '@/components/AppTabBar.vue'
 import GlobalToast from '@/components/GlobalToast.vue'
 import { store } from '@/store/patient'
 import { toast } from '@/utils/toast'
 
-const inputText = ref('')
-const recording = ref(false)
-
 const user = computed(() => store.state.user)
 const hasOngoing = computed<boolean>(() => store.ongoingAll().length > 0)
 const contVisit = computed(() => store.ongoingAll()[0] ?? null)
-const ongoingText = computed<string>(() => {
+const isCold = computed<boolean>(() => store.state.families.length === 0 && !hasOngoing.value)
+
+const curFamilyName = computed<string>(() => {
   const v = contVisit.value
   if (!v) return ''
-  if (v.stage === 'pre') return '候诊中'
-  if (v.stage === 'intra') return '就诊中'
-  return '已结束'
+  const f = store.family(v.familyId)
+  return f ? f.name : '我的小家'
 })
 
 const greeting = computed<string>(() => {
@@ -83,14 +132,14 @@ const greeting = computed<string>(() => {
   return '晚上好'
 })
 
-const todayText = computed<string>(() => {
-  const d = new Date()
-  const week = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()]
-  return `${d.getMonth() + 1}月${d.getDate()}日 星期${week}`
-})
-
-function startVisit(): void {
-  uni.navigateTo({ url: '/pages/prepare/chief' })
+/** 主按钮：无就诊 → 新建（对应线上 bzOpenNew）；有就诊 → 继续（bzResume） */
+function mainAction(): void {
+  const v = contVisit.value
+  if (!v) {
+    uni.navigateTo({ url: '/pages/visit/list' })
+    return
+  }
+  continueFlow()
 }
 
 function continueFlow(): void {
@@ -108,38 +157,28 @@ function continueFlow(): void {
   }
 }
 
-function voiceDown(): void {
-  recording.value = true
-}
-function voiceUp(): void {
-  if (!recording.value) return
-  recording.value = false
-  startVisit()
-}
-
-function sendText(): void {
-  const text = inputText.value.trim()
-  if (!text) return
-  inputText.value = ''
-  startVisit()
-  void text
-}
-
-function endVisit(): void {
-  if (!hasOngoing.value) {
-    toast('当前没有进行中的就诊')
+/** 第二入口：已在诊室直接记录（对应线上 aiQuickRecord） */
+function quickRecord(): void {
+  const v = contVisit.value
+  if (v && v.stage === 'intra') {
+    store.setCurrent(v.id)
+    uni.navigateTo({ url: '/pages/visit/transcribe?id=' + v.id })
     return
   }
-  const v = contVisit.value
-  if (v) {
-    store.finishVisit(v.id)
-    toast('本次就诊已结束')
-  }
+  uni.navigateTo({ url: '/pages/visit/list' })
+}
+
+function openCreateFamily(): void {
+  uni.navigateTo({ url: '/pages/family/index' })
+}
+
+function doInvite(): void {
+  uni.navigateTo({ url: '/pages/family/index' })
 }
 
 function loadDemo(): void {
   store.resetToSeed()
-  toast('已载入示例档案，可在「伴诊」查看')
+  toast('已载入演示数据，可查看完整页与各 Tab')
 }
 </script>
 
@@ -149,238 +188,300 @@ function loadDemo(): void {
   flex-direction: column;
   height: 100vh;
   background: var(--warm);
-}
-.yutu-scroll {
-  flex: 1;
-  min-height: 0;
+  position: relative;
+  overflow: hidden;
 }
 .yt-bg {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 620rpx;
-  background: radial-gradient(circle at 20% 0%, #ffe7df 0%, transparent 60%),
-    radial-gradient(circle at 90% 10%, #fff2ec 0%, transparent 55%);
+  inset: 0;
   pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 85% -8%, #ffe3d5 0%, rgba(255, 227, 213, 0) 55%),
+    radial-gradient(110% 60% at -10% 100%, #fff0e8 0%, rgba(255, 240, 232, 0) 60%),
+    var(--warm);
 }
 .yt-wrap {
   position: relative;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 30rpx 36rpx 60rpx;
+  padding: 28rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
 }
+
+/* ============ 热态 ============ */
 .yt-hello {
   display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-}
-.hello-b {
-  font-size: 38rpx;
-  font-weight: 800;
-  color: var(--ink);
-}
-.hello-span {
-  font-size: 25rpx;
-  color: var(--ink3);
+  align-items: center;
+  gap: 26rpx;
+  padding: 8rpx 4rpx 24rpx;
+  flex: 0 0 auto;
 }
 .yt-rabbit {
-  align-self: center;
   width: 192rpx;
   height: 192rpx;
-  border-radius: 50%;
-  margin: 26rpx 0 18rpx;
+  flex-shrink: 0;
+  filter: drop-shadow(0 16rpx 28rpx rgba(214, 120, 80, 0.18));
+  animation: ytWave 3.6s ease-in-out infinite;
+  transform-origin: 60% 90%;
 }
-.yt-state {
+@keyframes ytWave {
+  0%, 100% {
+    transform: rotate(-1.5deg) translateY(0);
+  }
+  50% {
+    transform: rotate(1.5deg) translateY(-6rpx);
+  }
+}
+.yt-hello-txt {
+  min-width: 0;
+}
+.yt-h1 {
+  font-size: 46rpx;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 12rpx;
+  letter-spacing: 0.4rpx;
+}
+.yt-hellop {
+  font-size: 27rpx;
+  color: var(--ink2);
+  line-height: 1.6;
+}
+.yt-b {
+  color: var(--coral-dk, #e8755a);
+  font-weight: 700;
+}
+
+.yt-main {
+  flex: 1;
+  min-height: 0;
+  border-radius: 40rpx;
+  padding: 34rpx 36rpx;
+  margin-bottom: 26rpx;
+  background: linear-gradient(150deg, #fff6f1 0%, #ffe7dc 100%);
+  border: 2rpx solid #ffd6cc;
+  box-shadow: 0 20rpx 48rpx -24rpx rgba(233, 108, 72, 0.35);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  justify-content: center;
 }
-.yt-cold-span {
+.yt-main.is-cont {
+  background: linear-gradient(150deg, #fff1ea 0%, #ffdccb 100%);
+}
+.yt-main-txt {
+  margin-bottom: 28rpx;
+}
+.yt-main-h2 {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 16rpx;
+}
+.yt-main-p {
   font-size: 26rpx;
-  color: var(--ink3);
-  margin-bottom: 20rpx;
+  color: var(--ink2);
+  line-height: 1.65;
 }
-.mic {
-  width: 130rpx;
-  height: 130rpx;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ff8c69, #f56a44);
-  position: relative;
+.yt-meta {
+  margin-top: 20rpx;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--coral-dk, #e8755a);
+  line-height: 1.5;
+}
+.yt-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  background: linear-gradient(140deg, #ff8a63 0%, #ef5e38 100%);
+  color: #fff;
+  font-size: 33rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  padding: 28rpx;
+  border-radius: 30rpx;
+  box-shadow: 0 20rpx 40rpx -16rpx rgba(245, 106, 68, 0.55);
+}
+.plus {
+  font-size: 40rpx;
+  font-weight: 400;
+  line-height: 1;
+  margin-top: -4rpx;
+}
+
+.yt-quick {
+  flex: 0 0 auto;
+  border-radius: 36rpx;
+  padding: 26rpx 30rpx;
+  margin-bottom: 26rpx;
+  border: 3rpx solid var(--coral, #ff8c69);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  box-shadow: 0 16rpx 36rpx -24rpx rgba(233, 108, 72, 0.4);
+}
+.yt-quick-ic {
+  flex: 0 0 auto;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 24rpx;
+  background: var(--coral-bg, #ffede8);
+  color: var(--coral, #ff8c69);
+  font-size: 40rpx;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.mic::before {
-  content: '';
-  width: 36rpx;
-  height: 52rpx;
-  border-radius: 18rpx;
-  background: #fff;
+.yt-quick-tx {
+  flex: 1;
+  min-width: 0;
 }
-.mic::after {
-  content: '';
-  position: absolute;
-  inset: -16rpx;
-  border-radius: 50%;
-  border: 3rpx solid rgba(255, 140, 105, 0.4);
-  animation: pulse 1.8s ease-out infinite;
-}
-@keyframes pulse {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(1.25);
-    opacity: 0;
-  }
-}
-.yt-cold-b {
-  margin-top: 28rpx;
-  font-size: 30rpx;
+.yq-b {
+  font-size: 28rpx;
   font-weight: 800;
   color: var(--ink);
 }
-.yt-cold-tip {
-  margin-top: 8rpx;
-  font-size: 24rpx;
-  color: var(--ink3);
-}
-.yt-main {
-  background: linear-gradient(140deg, #ff9a7c, #f56a44);
-  border-radius: 28rpx;
-  padding: 30rpx 30rpx 28rpx;
-  display: flex;
-  flex-direction: column;
-  color: #fff;
-}
-.cont-top {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-.cont-dot {
-  width: 14rpx;
-  height: 14rpx;
-  border-radius: 50%;
-  background: #fff;
-}
-.cont-stage {
+.yq-s {
   font-size: 23rpx;
-  opacity: 0.9;
+  color: var(--ink2);
+  margin-top: 6rpx;
+  line-height: 1.5;
 }
-.cont-h1 {
-  margin-top: 18rpx;
-  font-size: 36rpx;
-  font-weight: 800;
+.yt-quick-go {
+  flex: 0 0 auto;
+  color: var(--coral-dk, #e8755a);
+  font-size: 44rpx;
+  font-weight: 300;
+  line-height: 1;
 }
-.cont-sub {
-  margin-top: 8rpx;
-  font-size: 25rpx;
-  opacity: 0.92;
-}
-.yt-main.is-cont .yt-cta {
-  margin-top: 26rpx;
-  height: 86rpx;
-  border-radius: 43rpx;
-  background: #fff;
-  color: #f56a44;
-  font-size: 29rpx;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.cta-hover {
-  opacity: 0.85;
-}
-.cont-foot {
-  margin-top: 16rpx;
-  font-size: 23rpx;
-  opacity: 0.9;
-  text-align: center;
-}
+
 .yt-actions {
-  margin-top: 30rpx;
   display: flex;
-  justify-content: center;
-  gap: 40rpx;
+  gap: 24rpx;
+  flex: 0 0 auto;
 }
 .yt-act {
-  font-size: 26rpx;
-  color: var(--coral);
-}
-.yt-act.disabled {
-  color: var(--ink3);
-}
-.act-hover {
-  opacity: 0.7;
-}
-.hm-input {
-  flex-shrink: 0;
-  padding: 16rpx 24rpx 8rpx;
-  background: var(--warm);
-}
-.hm-voice {
-  height: 88rpx;
-  border-radius: 44rpx;
-  border: 2rpx solid var(--border);
+  flex: 1;
+  border: 2rpx solid var(--border, #f0e9e2);
   background: #fff;
+  border-radius: 32rpx;
+  padding: 26rpx 16rpx;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink2);
-  font-size: 28rpx;
-}
-.hm-voice.rec {
-  background: linear-gradient(135deg, #ff8c69, #f56a44);
-  color: #fff;
-  animation: hmPulse 1.2s ease-in-out infinite;
-}
-@keyframes hmPulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(255, 140, 105, 0.4);
-  }
-  50% {
-    box-shadow: 0 0 0 14rpx rgba(255, 140, 105, 0);
-  }
-}
-.hm-typer {
-  display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 16rpx;
+  box-shadow: 0 12rpx 32rpx -20rpx rgba(120, 80, 50, 0.25);
 }
-.hm-bar {
-  flex: 1;
-  min-width: 0;
-  height: 80rpx;
-  background: #fff;
-  border-radius: 40rpx;
-  padding: 0 30rpx;
-  font-size: 27rpx;
-}
-.hm-send {
-  flex-shrink: 0;
-  white-space: nowrap;
-  width: 104rpx;
-  height: 80rpx;
-  border-radius: 40rpx;
-  background: var(--coral);
-  color: #fff;
-  font-size: 27rpx;
+.yt-act-ic {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(140deg, #ff9a78 0%, #f4663f 100%);
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 36rpx;
+  box-shadow: 0 12rpx 24rpx -12rpx rgba(244, 102, 63, 0.6);
 }
-.send-hover {
-  opacity: 0.8;
+.yt-act-ic.is-gray {
+  background: #e3ded7;
+  box-shadow: none;
 }
-.hm-hint {
-  flex-shrink: 0;
+.yt-act-t {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+.yt-act-t.is-gray {
+  color: #b2aba0;
+}
+
+/* ============ 冷态 ============ */
+.yc-coldarea {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  font-size: 21rpx;
-  color: var(--ink3);
-  padding-bottom: 10rpx;
+  padding: 3vh 8rpx;
+}
+.yc-rabbit {
+  width: 280rpx;
+  height: 280rpx;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 24rpx 40rpx rgba(214, 120, 80, 0.2));
+  animation: ytWave 3.8s ease-in-out infinite;
+  transform-origin: 60% 92%;
+}
+.yc-txt {
+  margin-top: 8rpx;
+}
+.yc-h1 {
+  font-size: 48rpx;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 16rpx;
+}
+.yc-p {
+  font-size: 29rpx;
+  color: var(--ink2);
+  line-height: 1.7;
+  padding: 0 20rpx;
+}
+.yc-b {
+  color: var(--coral-dk, #e8755a);
+  font-weight: 700;
+}
+.yc-cta {
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18rpx;
+  background: linear-gradient(140deg, #ff9a78 0%, #f56a44 100%);
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 800;
+  padding: 30rpx;
+  border-radius: 32rpx;
+  box-shadow: 0 28rpx 52rpx -20rpx rgba(245, 106, 68, 0.55);
+  margin-bottom: 22rpx;
+}
+.yc-quick {
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  border: 3rpx solid var(--coral, #ff8c69);
+  background: #fff;
+  color: var(--coral-dk, #e8755a);
+  font-size: 31rpx;
+  font-weight: 800;
+  padding: 26rpx;
+  border-radius: 30rpx;
+  margin-bottom: 30rpx;
+}
+.qc-ic {
+  font-size: 32rpx;
+}
+.yc-demo {
+  flex: 0 0 auto;
+  text-align: center;
+  font-size: 25rpx;
+  color: #b7afa6;
+  padding: 12rpx;
+  margin-top: 8rpx;
+}
+.tap-dim {
+  opacity: 0.85;
 }
 </style>

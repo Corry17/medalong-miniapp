@@ -43,6 +43,12 @@
       }
     },
     {
+      "path": "pages/visit/visit",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/visit/list",
       "style": {
         "navigationStyle": "custom"

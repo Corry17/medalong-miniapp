@@ -72,12 +72,14 @@ function save() {
 }
 
 .id-b {
+  display: block;
   font-size: 30rpx;
   color: #2b2530;
   font-weight: bold;
 }
 
 .id-span {
+  display: block;
   font-size: 24rpx;
   color: #5e5760;
   margin-top: 4rpx;

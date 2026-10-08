@@ -38,10 +38,10 @@ function back() {
           <text class="sub-title">远程陪诊</text>
           <view class="sub-side" style="display: flex; justify-content: flex-end">
             <view
-              style="display: flex; align-items: center; gap: 8rpx; background: #E8F8F1; color: #22A06B; padding: 6rpx 18rpx; border-radius: 22rpx"
+              style="display: flex; align-items: center; gap: 8rpx; background: #E8F8F1; color: #22A06B; padding: 6rpx 18rpx; border-radius: 22rpx; flex-shrink: 0; white-space: nowrap"
             >
-              <text style="width: 10rpx; height: 10rpx; border-radius: 50%; background: #22A06B"></text>
-              <text style="font-size: 22rpx; font-weight: 600">进行中</text>
+              <text style="width: 10rpx; height: 10rpx; border-radius: 50%; background: #22A06B; flex-shrink: 0"></text>
+              <text style="font-size: 22rpx; font-weight: 600; white-space: nowrap">进行中</text>
             </view>
           </view>
         </view>

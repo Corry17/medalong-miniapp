@@ -161,6 +161,7 @@ onReady(() => {
   background: #fff0eb;
 }
 .br-b {
+  display: block;
   font-size: 27rpx;
   font-weight: 800;
 }
@@ -171,6 +172,7 @@ onReady(() => {
   color: #e8755a;
 }
 .br-span {
+  display: block;
   font-size: 23rpx;
   color: #5c5c6d;
   line-height: 1.7;

@@ -2,6 +2,19 @@
 import { reactive, computed } from 'vue'
 import type { Family, Visit, UserProfile, Reminder } from '@/types/patient'
 import { mockFamilies, mockVisits, mockUser, mockReminders } from '@/mock/patient'
+import { USE_MOCK } from '@/utils/env'
+import {
+  fetchProfile,
+  fetchFamilies,
+  fetchVisits,
+  fetchReminders,
+  postVisit,
+  putVisit,
+  cloneVisit,
+  finishVisitApi,
+  shareVisitApi,
+  putUser
+} from '@/api/patient'
 
 interface StoreState {
   families: Family[]
@@ -40,6 +53,15 @@ const state = reactive<StoreState>({
 function persist(): void {
   const snap: StoreState = JSON.parse(JSON.stringify(state)) as StoreState
   uni.setStorageSync(STORAGE_KEY, JSON.stringify(snap))
+}
+
+/**
+ * 接口预留（fire-and-forget）：非 mock 时把写操作同步到后端。
+ * 真实联调时改为 await 并以服务端返回为准（如回填服务端生成的 id）。
+ */
+function syncRemote(op: () => Promise<unknown>): void {
+  if (USE_MOCK) return
+  op().catch((e) => console.error('[store] 同步后端失败：', e))
 }
 
 /* ---------- 查询方法（对应源 BZ 方法） ---------- */
@@ -119,6 +141,7 @@ function createVisit(input: CreateVisitInput): Visit {
   state.visits.unshift(v)
   state.currentId = id
   persist()
+  syncRemote(() => postVisit(v))
   return v
 }
 
@@ -136,6 +159,7 @@ function cloneAsFollowup(id: string): Visit | null {
   state.visits.unshift(v)
   state.currentId = v.id
   persist()
+  syncRemote(() => cloneVisit(id))
   return v
 }
 
@@ -145,6 +169,7 @@ function shareVisit(id: string, fid: string): Visit | null {
   if (!v) return null
   v.familyId = fid
   persist()
+  syncRemote(() => shareVisitApi(id, fid))
   return v
 }
 
@@ -154,6 +179,7 @@ function setStage(id: string, stage: Visit['stage']): void {
   if (v) {
     v.stage = stage
     persist()
+    syncRemote(() => putVisit(id, { stage }))
   }
 }
 
@@ -163,18 +189,24 @@ function markChief(id: string): void {
   if (v) {
     v.chief = true
     persist()
+    syncRemote(() => putVisit(id, { chief: true }))
   }
 }
 
 /** 结束就诊（stage=done） */
 function finishVisit(id: string): void {
-  setStage(id, 'done')
+  const v = state.visits.find((x) => x.id === id)
+  if (!v) return
+  v.stage = 'done'
+  persist()
+  syncRemote(() => finishVisitApi(id))
 }
 
 /** 更新用户资料 */
 function updateUser(patch: Partial<UserProfile>): void {
   Object.assign(state.user, patch)
   persist()
+  syncRemote(() => putUser(patch))
 }
 
 function setLoggedIn(value: boolean): void {
@@ -193,6 +225,22 @@ function clearAll(): void {
 function resetToSeed(): void {
   state.families.splice(0, state.families.length, ...(JSON.parse(JSON.stringify(mockFamilies)) as Family[]))
   state.visits.splice(0, state.visits.length, ...(JSON.parse(JSON.stringify(mockVisits)) as Visit[]))
+  persist()
+}
+
+/**
+ * 从接口层刷新全部数据（页面 onShow 可调用）。
+ * mock 模式下为 no-op（数据即演示数据，避免覆盖本地演示态）；
+ * 接入真实后端后，这里是读接口的统一入口。
+ */
+async function hydrate(): Promise<void> {
+  if (USE_MOCK) return
+  const [u, fams, rems] = await Promise.all([fetchProfile(), fetchFamilies(), fetchReminders()])
+  state.user = u
+  state.families = fams
+  state.reminders = rems
+  const groups = await Promise.all(fams.map((f) => fetchVisits(f.id)))
+  state.visits = groups.flat()
   persist()
 }
 
@@ -221,6 +269,7 @@ export const store = {
   clearAll,
   resetToSeed,
   reminders,
+  hydrate,
   persist
 }
 

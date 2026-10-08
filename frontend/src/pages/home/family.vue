@@ -50,19 +50,27 @@ function onNotifGo(target: string) {
           </view>
         </view>
 
+        <!-- 问候大标题（卡外，对齐线上） -->
+        <view v-if="home" class="home-hello">{{ home.greeting }}</view>
+
         <!-- 明天就诊渐变大卡 -->
         <view v-if="home" class="home-hero">
-          <view class="hero-greet">{{ home.greeting }}</view>
-          <view class="hero-title">{{ home.heroTitle }}</view>
-          <view class="hero-sub">{{ home.heroSub }}</view>
-
-          <view class="hero-divider"></view>
+          <view class="hh-head">
+            <SvgIcon name="icons/calendar-white.svg" :size="28" />
+            <view class="hh-titles">
+              <view class="hero-title">{{ home.heroTitle }}</view>
+              <view class="hero-sub">{{ home.heroSub }}</view>
+            </view>
+          </view>
 
           <view v-for="(v, i) in home.visits" :key="i" class="visit-row">
-            <text class="visit-time">{{ v.time }}</text>
-            <view class="visit-ava">{{ v.avatarText }}</view>
             <view class="visit-main">
-              <view class="visit-name">{{ v.name }} · {{ v.relation }}</view>
+              <view class="vr-line1">
+                <text class="visit-time">{{ v.time }}</text>
+                <text class="visit-ava">{{ v.avatarText }}</text>
+                <text class="visit-name">{{ v.name }}</text>
+                <text class="visit-rel">{{ v.relation }}</text>
+              </view>
               <view class="visit-detail">{{ v.detail }}</view>
             </view>
             <view

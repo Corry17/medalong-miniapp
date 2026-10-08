@@ -2,75 +2,68 @@
   <view class="me-page">
     <scroll-view class="me2-scroll" scroll-y>
       <view class="me2-bg"></view>
-      <view class="user-card hero">
+      <view class="user-card" hover-class="ucard-hover" @click="editProfile">
         <view class="avatar" :class="'avc' + user.avatarColor">{{ user.avatarChar }}</view>
         <view class="user-info">
-          <text class="me2-nick">{{ user.nick }}</text>
-          <view class="me2-idline">
-            <text class="me2-idtag">{{ user.identity === 'patient' ? '患者' : '家属' }}</text>
-            <text class="me2-phone">{{ user.boundPhone }}</text>
-          </view>
-        </view>
-        <view class="me2-vip" hover-class="vip-hover" @click="goMember">
-          <text class="vip-txt">会员中心</text>
-          <SvgIcon :name="9" color="#fff" />
+          <view class="u-name">{{ user.nick }}</view>
+          <view class="u-sub">点头像或名字，可修改照片和称呼</view>
         </view>
       </view>
 
-      <view class="me2-ucarr">
-        <view class="me2-ucard" hover-class="uc-hover" @click="goVisits">
-          <text class="uc-num">{{ visitTotal }}</text>
-          <text class="uc-label">份就诊档案</text>
-        </view>
-        <view class="me2-ucard" hover-class="uc-hover" @click="goRemind">
-          <text class="uc-num">{{ remindTotal }}</text>
-          <text class="uc-label">条进行提醒</text>
-        </view>
-        <view class="me2-ucard" hover-class="uc-hover" @click="goFamily">
-          <text class="uc-num">{{ familyTotal }}</text>
-          <text class="uc-label">个家庭</text>
-        </view>
-      </view>
-
-      <text class="me2-gtitle">健康服务</text>
       <view class="me-section">
-        <view class="me2-card">
-          <view class="me2-row" hover-class="row-hover" @click="goArchive">
-            <view class="me-icon"><SvgIcon :name="10" color="#FF8C69" /></view>
-            <text class="me2-row-name">我的就诊档案</text>
-            <SvgIcon class="me2-arrow" :name="11" color="#c9c9d4" />
+        <view class="me-item" hover-class="mrow-hover" @click="goFamily">
+          <view class="me-icon">👥</view>
+          <view class="me-content">
+            <view class="title">我的家庭</view>
+            <view class="desc">查看家庭成员 · 邀请家人朋友</view>
           </view>
-          <view class="me2-row" hover-class="row-hover" @click="goRemind">
-            <view class="me-icon"><SvgIcon :name="12" color="#FF8C69" /></view>
-            <text class="me2-row-name">用药与复诊提醒</text>
-            <SvgIcon class="me2-arrow" :name="11" color="#c9c9d4" />
+          <text class="me-arrow">›</text>
+        </view>
+        <view class="me-item" hover-class="mrow-hover" @click="goMember">
+          <view class="me-icon">💳</view>
+          <view class="me-content">
+            <view class="title">会员中心</view>
+            <view class="desc">查看套餐 · 升级权益</view>
           </view>
-          <view class="me2-row" hover-class="row-hover" @click="goVisits">
-            <view class="me-icon"><SvgIcon :name="13" color="#FF8C69" /></view>
-            <text class="me2-row-name">就诊历史</text>
-            <SvgIcon class="me2-arrow" :name="11" color="#c9c9d4" />
+          <text class="me-arrow">›</text>
+        </view>
+        <view class="me-item" hover-class="mrow-hover" @click="goSettings">
+          <view class="me-icon">⚙️</view>
+          <view class="me-content">
+            <view class="title">设置</view>
+            <view class="desc">隐私 · 通知 · 账户 · 关于</view>
           </view>
+          <text class="me-arrow">›</text>
         </view>
       </view>
 
-      <text class="me2-gtitle">账号与设置</text>
       <view class="me-section">
-        <view class="me2-card">
-          <view class="me2-row" hover-class="row-hover" @click="goMember">
-            <view class="me-icon"><SvgIcon :name="15" color="#FF8C69" /></view>
-            <text class="me2-row-name">会员与套餐</text>
-            <SvgIcon class="me2-arrow" :name="11" color="#c9c9d4" />
+        <view class="me-item" hover-class="mrow-hover" @click="goVisits">
+          <view class="me-icon">📋</view>
+          <view class="me-content">
+            <view class="title">就诊记录</view>
+            <view class="desc">{{ visitTotal }} 条记录</view>
           </view>
-          <view class="me2-row" hover-class="row-hover" @click="goSettings">
-            <view class="me-icon"><SvgIcon :name="16" color="#FF8C69" /></view>
-            <text class="me2-row-name">设置</text>
-            <SvgIcon class="me2-arrow" :name="11" color="#c9c9d4" />
+          <text class="me-arrow">›</text>
+        </view>
+        <view class="me-item" hover-class="mrow-hover" @click="goRemind">
+          <view class="me-icon">🔔</view>
+          <view class="me-content">
+            <view class="title">我的提醒</view>
+            <view class="desc">吃药 · 检查 · 复诊 · 就医前准备</view>
           </view>
-          <view class="me2-row" hover-class="row-hover" @click="goFeedback">
-            <view class="me-icon"><SvgIcon :name="17" color="#FF8C69" /></view>
-            <text class="me2-row-name">意见反馈</text>
-            <SvgIcon class="me2-arrow" :name="11" color="#c9c9d4" />
+          <text class="me-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="me-section">
+        <view class="me-item" hover-class="mrow-hover" @click="goFeedback">
+          <view class="me-icon">✏️</view>
+          <view class="me-content">
+            <view class="title">玉兔AI说得不对？</view>
+            <view class="desc">点这里告诉它，一键纠正 · 说一句也行</view>
           </view>
+          <text class="me-arrow">›</text>
         </view>
       </view>
 
@@ -94,6 +87,9 @@ const visitTotal = computed(() => store.state.visits.length)
 const remindTotal = computed(() => store.state.reminders.length)
 const familyTotal = computed(() => store.state.families.length)
 
+function editProfile(): void {
+  uni.navigateTo({ url: '/pages/profile/settings' })
+}
 function goMember(): void {
   uni.navigateTo({ url: '/pages/profile/member' })
 }
@@ -142,6 +138,7 @@ function goFamily(): void {
     radial-gradient(circle at 90% 10%, #ffefe8 0%, transparent 55%);
 }
 .user-card {
+  margin: 32rpx 0 0;
   position: relative;
   display: flex;
   align-items: center;
@@ -295,5 +292,130 @@ function goFamily(): void {
   padding: 36rpx 0 50rpx;
   font-size: 22rpx;
   color: var(--ink3);
+}
+
+/* =========================================================
+ * 🔧 对齐线上 p4：user-card + 菜单（px×2 → rpx）
+ * ========================================================= */
+.user-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 30rpx;
+  background: linear-gradient(135deg, #ffffff 0%, #fff8f4 100%);
+  border: 2rpx solid #fbe3d8;
+  border-radius: 44rpx;
+  padding: 36rpx 32rpx;
+  margin: 32rpx 0 36rpx;
+  box-shadow: 0 20rpx 52rpx rgba(214, 110, 70, 0.1);
+}
+.user-card::after {
+  content: '';
+  position: absolute;
+  right: -52rpx;
+  top: -60rpx;
+  width: 236rpx;
+  height: 236rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 140, 105, 0.16), rgba(255, 140, 105, 0) 70%);
+}
+.ucard-hover {
+  opacity: 0.92;
+}
+.user-card .avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff9b7a, #f5603d);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 50rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 12rpx 28rpx rgba(245, 96, 61, 0.32);
+}
+.user-info {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+.u-name {
+  font-size: 42rpx;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 12rpx;
+  letter-spacing: 0.6rpx;
+}
+.u-sub {
+  font-size: 24rpx;
+  color: var(--ink3);
+  margin-top: 12rpx;
+  line-height: 1.4;
+}
+.me-section {
+  background: #fff;
+  border-radius: 40rpx;
+  margin: 0 0 32rpx;
+  border: 2rpx solid #f5efe9;
+  box-shadow: 0 12rpx 40rpx rgba(120, 80, 50, 0.05);
+  overflow: hidden;
+}
+.me-item {
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+  padding: 30rpx 32rpx;
+  min-height: 148rpx;
+  border-bottom: 2rpx solid #f8f3ee;
+}
+.me-item:last-child {
+  border-bottom: none;
+}
+.mrow-hover {
+  background: #fff8f4;
+}
+.me-icon {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 28rpx;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #fff1eb, #ffe7dd);
+  box-shadow: inset 0 0 0 2rpx #fce0d3;
+  font-size: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.me-content {
+  flex: 1;
+  min-width: 0;
+}
+.me-content .title {
+  font-size: 33rpx;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8rpx;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.me-content .desc {
+  font-size: 25rpx;
+  color: var(--ink3);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.me-arrow {
+  color: #d2c8be;
+  font-size: 40rpx;
+  font-weight: 300;
+  flex-shrink: 0;
 }
 </style>

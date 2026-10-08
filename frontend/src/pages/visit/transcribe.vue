@@ -1,101 +1,77 @@
 <template>
   <view class="fl-screen">
-    <view class="fl-nav">
-      <view class="fl-back" hover-class="back-hover" @click="back">
-        <SvgIcon :name="2" color="#5c5c6d" />
-      </view>
-      <text class="fl-brand">实时转写</text>
-      <view class="fl-online">
-        <text class="online-dot"></text><text class="online-txt">同步中</text>
-      </view>
+    <view class="tx-nav">
+      <view class="tx-back" hover-class="tap-dim" @click="back">‹</view>
+      <text class="tx-brand">陪诊中</text>
+      <view class="tx-recbadge"><view class="tx-recdot"></view><text>转写中</text></view>
     </view>
 
-    <scroll-view class="fl-scroll" scroll-y scroll-with-animation :scroll-into-view="scrollAnchor">
-      <view class="fl-card">
-        <view class="fl-metrics">
-          <view class="fl-med"><text class="med-label">科室</text><text class="med-val">{{ dept }}</text></view>
-          <view class="fl-q">
-            <text class="med-label">家人</text>
-            <view class="fam-chip">
-              <SvgIcon :name="7" color="#FF8C69" />
-              <text>在场</text>
-            </view>
+    <scroll-view class="tx-scroll" scroll-y>
+      <!-- 家人在场感 -->
+      <view class="tx-presence">
+        <view class="tx-pr-l">
+          <view class="tx-pr-av">敏</view>
+          <view class="tx-pr-info">
+            <view class="tx-pr-name"><view class="tx-pr-dot"></view>女儿小敏在线陪着</view>
+            <view class="tx-pr-sub">已陪伴 0 分钟 · 她看到的是转写文字，听不到诊室声音</view>
           </view>
         </view>
+        <view class="tx-pr-btn" hover-class="tap-dim" @click="showWhisper = true">悄悄递话</view>
+      </view>
 
-        <view class="fl-msg" v-for="(m, i) in msgs" :key="i" :id="'m' + i">
-          <text class="fl-who" :class="m.who">{{ m.who === 'doc' ? '医生' : m.who === 'me' ? '我' : '家人' }}</text>
-          <view class="fl-tbub" :class="m.who">{{ m.text }}</view>
+      <!-- 我的主诉 -->
+      <view class="tx-chiefcard">
+        <view class="tx-cc-title">📋 我的主诉</view>
+        <view class="tx-ccrow"><text class="b">血压</text>近期 150 左右，早上偏高，有点头晕</view>
+        <view class="tx-ccrow"><text class="b">血糖</text>饭后偏高，波动比较大</view>
+        <view v-if="expandChief">
+          <view class="tx-ccrow"><text class="b">用药</text>在吃氨氯地平和二甲双胍，有时候忘吃</view>
+          <view class="tx-ccrow"><text class="b">想解决</text>想请医生看看要不要调药、药怎么吃</view>
         </view>
-
-        <view v-if="pending" class="fl-pending">正在听…</view>
+        <view class="tx-cctoggle" hover-class="tap-dim" @click="expandChief = !expandChief">
+          <text>{{ expandChief ? '收起' : '展开全部' }}</text>
+          <text class="chev" :class="{ up: expandChief }">⌄</text>
+        </view>
       </view>
+
+      <!-- 女儿悄悄话（点击"悄悄递话"显示） -->
+      <view v-if="showWhisper" class="tx-whisper">
+        <view class="tx-wsp-top">📌 女儿小敏悄悄递来一句话（只有您看得见，不会出声）</view>
+        <view class="tx-wsp-txt">记得问医生：胃不舒服，二甲双胍能不能换成饭后吃的肠溶片。</view>
+      </view>
+
+      <!-- 家人 & 玉兔AI 提醒 -->
+      <view class="tx-live-label">家人 & 玉兔AI 提醒 · 按时序</view>
+
+      <view class="tx-ask fam">
+        <view class="tx-asktop"><text class="tx-fam-ic">💚</text><text>女儿小敏特别提醒您问</text></view>
+        <view class="tx-askp">记得跟张医生说：最近早上血压偏高，还有<text class="b">二甲双胍吃了胃不舒服</text>，能不能换一种。</view>
+      </view>
+
+      <view class="tx-ask ai">
+        <view class="tx-asktop"><view class="tx-askbun">🐰</view><text>玉兔AI提醒您问 · 问诊</text></view>
+        <view class="tx-askp">这次头晕有多久了？除了头晕，有没有<text class="b">胸闷、心慌</text>？最近在家量的血压大概多少？</view>
+      </view>
+
+      <view class="tx-disclaim">不录音 · 不保存声音 · 转写文字加密保存 90 天，随时可删</view>
+
+      <view class="tx-endbtn" hover-class="tap-dim" @click="goUnasked">⏹ 结束陪诊 · 玉兔AI帮您整理</view>
     </scroll-view>
-
-    <view class="fl-recbar">
-      <view class="fl-optgrid">
-        <view class="fl-opt" :class="{ picked: picked === 'ask' }" hover-class="opt-hover" @click="pick('ask')">没听清，问大白话</view>
-        <view class="fl-opt" :class="{ picked: picked === 'end' }" hover-class="opt-hover" @click="pick('end')">结束就诊</view>
-      </view>
-      <view class="fl-btn p" hover-class="btn-hover" @click="goUnasked">看完后帮我查漏 →</view>
-    </view>
-
-    <!-- 紧急情况 -->
-    <view v-if="emergency" class="fl-em">
-      <view class="fl-em-card">
-        <text class="em-b">需要紧急帮助吗？</text>
-        <text class="em-span">如出现危急情况，请立即拨打急救电话</text>
-        <view class="fl-btn red" @click="call120">拨打 120</view>
-        <view class="fl-skip" @click="emergency = false">我没事</view>
-      </view>
-    </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
-import SvgIcon from '@/components/SvgIcon.vue'
+import { ref } from 'vue'
 
-interface Msg {
-  who: 'doc' | 'me' | 'fam'
-  text: string
-}
+const showWhisper = ref(false)
+const expandChief = ref(false)
 
-const dept = ref('老年医学科')
-const msgs = ref<Msg[]>([
-  { who: 'doc', text: '您这次主要是哪里不舒服？' },
-  { who: 'me', text: '晚上心慌、睡不着，有两个星期了；走路快了胸口有点闷。' },
-  { who: 'doc', text: '血压平时控制得怎么样？药都按时吃吗？' },
-  { who: 'me', text: '药一直在吃，就是最近睡得差，有时候忘。' },
-  { who: 'fam', text: '（家人）妈，你上周有两天漏了，我看到提醒了。' },
-  { who: 'doc', text: '我先把降压药调整一下，今天开个化验单，结果出来再看。' }
-])
-const pending = ref(false)
-const picked = ref<string>('')
-const scrollAnchor = ref('')
-const emergency = ref(false)
-
-onLoad(() => {
-  nextTick(() => {
-    scrollAnchor.value = 'm' + (msgs.value.length - 1)
-  })
-})
-
-function pick(v: string): void {
-  picked.value = v
-  if (v === 'end') {
-    goUnasked()
-  }
-}
 function back(): void {
-  uni.redirectTo({ url: '/pages/visit/presence' })
+  uni.navigateBack({ delta: 1 })
 }
+
 function goUnasked(): void {
   uni.redirectTo({ url: '/pages/visit/unasked' })
-}
-function call120(): void {
-  uni.makePhoneCall({ phoneNumber: '120' })
 }
 </script>
 
@@ -106,223 +82,271 @@ function call120(): void {
   height: 100vh;
   background: var(--warm);
 }
-.fl-nav {
+.tx-nav {
   flex-shrink: 0;
-  height: 92rpx;
   display: flex;
   align-items: center;
-  padding: 0 24rpx;
-  gap: 18rpx;
+  gap: 16rpx;
+  padding: 24rpx 28rpx 20rpx;
 }
-.fl-back {
-  width: 60rpx;
-  height: 60rpx;
+.tx-back {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(60, 40, 20, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
+  color: var(--ink);
+  font-size: 44rpx;
+  font-weight: 300;
+  flex-shrink: 0;
 }
-.fl-back .svg-ic {
-  width: 38rpx;
-  height: 38rpx;
-}
-.back-hover {
-  opacity: 0.6;
-}
-.fl-brand {
-  font-size: 30rpx;
+.tx-brand {
+  font-size: 36rpx;
   font-weight: 800;
   color: var(--ink);
 }
-.fl-online {
+.tx-recbadge {
   margin-left: auto;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
+  background: #fdecea;
+  color: #e53e3e;
+  font-size: 25rpx;
+  font-weight: 800;
+  padding: 12rpx 26rpx;
+  border-radius: 34rpx;
 }
-.online-dot {
+.tx-recdot {
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
-  background: #ff4d4f;
+  background: #e53e3e;
+  animation: txPulse 1.3s infinite;
 }
-.online-txt {
-  font-size: 22rpx;
-  color: #ff4d4f;
+@keyframes txPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
 }
-.fl-scroll {
+.tx-scroll {
   flex: 1;
   min-height: 0;
+  padding: 8rpx 32rpx 48rpx;
 }
-.fl-card {
-  margin: 8rpx 28rpx 24rpx;
-}
-.fl-metrics {
-  display: flex;
-  background: #fff;
-  border-radius: 22rpx;
-  padding: 20rpx 24rpx;
-  margin-bottom: 16rpx;
-}
-.fl-med {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-}
-.fl-q {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-}
-.med-label {
-  font-size: 22rpx;
-  color: var(--ink3);
-}
-.med-val {
-  font-size: 27rpx;
-  font-weight: 700;
-  color: var(--ink);
-}
-.fam-chip {
+.tx-presence {
   display: flex;
   align-items: center;
-  gap: 8rpx;
-  font-size: 25rpx;
-  color: var(--ink2);
+  justify-content: space-between;
+  gap: 20rpx;
+  background: linear-gradient(135deg, #fff4ef, #ffede6);
+  border: 3rpx solid #ffd6cc;
+  border-radius: 30rpx;
+  padding: 22rpx 26rpx;
+  margin-bottom: 20rpx;
 }
-.fam-chip .svg-ic {
-  width: 30rpx;
-  height: 30rpx;
-}
-.fl-msg {
+.tx-pr-l {
   display: flex;
-  align-items: flex-start;
-  gap: 14rpx;
-  margin-bottom: 18rpx;
+  align-items: center;
+  gap: 20rpx;
+  min-width: 0;
 }
-.fl-who {
-  margin-top: 16rpx;
-  font-size: 21rpx;
-  width: 64rpx;
-  text-align: center;
-  flex-shrink: 0;
-}
-.fl-who.doc {
-  color: #5c5c6d;
-}
-.fl-who.me {
-  color: #ff8c69;
-}
-.fl-who.fam {
-  color: #10b981;
-}
-.fl-tbub {
-  max-width: 76%;
-  padding: 20rpx 24rpx;
-  border-radius: 22rpx;
-  font-size: 27rpx;
-  line-height: 1.55;
-}
-.fl-tbub.doc {
-  background: #fff;
-  color: var(--ink);
-}
-.fl-tbub.me {
-  background: linear-gradient(135deg, #ff8c69, #f56a44);
-  color: #fff;
-}
-.fl-tbub.fam {
-  background: #e7f8f1;
-  color: #0e7c5b;
-}
-.fl-pending {
-  font-size: 24rpx;
-  color: var(--ink3);
-  padding: 10rpx 6rpx;
-}
-.fl-recbar {
-  flex-shrink: 0;
-  background: #fff;
-  border-top: 2rpx solid #f4f1ec;
-  padding: 16rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));
-}
-.fl-optgrid {
-  display: flex;
-  gap: 16rpx;
-  margin-bottom: 14rpx;
-}
-.fl-opt {
-  flex: 1;
+.tx-pr-av {
+  width: 76rpx;
   height: 76rpx;
-  border-radius: 38rpx;
-  border: 2rpx solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 25rpx;
-  color: var(--ink2);
-}
-.fl-opt.picked {
-  background: #fff0eb;
-  border-color: #ff8c69;
-  color: #e8755a;
-}
-.opt-hover {
-  opacity: 0.8;
-}
-.fl-btn {
-  height: 92rpx;
-  border-radius: 46rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 29rpx;
-  font-weight: 700;
-}
-.fl-btn.p {
-  background: linear-gradient(135deg, #ff8c69, #f56a44);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff9b7a, #f5603d);
   color: #fff;
-}
-.btn-hover {
-  opacity: 0.85;
-}
-.fl-em {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 400;
+  font-size: 30rpx;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48rpx;
+  flex-shrink: 0;
 }
-.fl-em-card {
-  background: #fff;
-  border-radius: 28rpx;
-  padding: 34rpx 32rpx 28rpx;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-}
-.em-b {
-  font-size: 34rpx;
+.tx-pr-name {
+  font-size: 27rpx;
   font-weight: 800;
   color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
 }
-.em-span {
-  margin: 12rpx 0 22rpx;
+.tx-pr-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 6rpx rgba(22, 163, 74, 0.15);
+}
+.tx-pr-sub {
+  font-size: 23rpx;
+  color: var(--ink3);
+  margin-top: 4rpx;
+  line-height: 1.4;
+}
+.tx-pr-btn {
+  position: relative;
+  background: #fff;
+  color: #e8755a;
+  border: 3rpx solid #ffd6cc;
+  border-radius: 40rpx;
+  padding: 16rpx 26rpx;
   font-size: 25rpx;
-  color: var(--ink3);
+  font-weight: 800;
+  flex-shrink: 0;
 }
-.fl-btn.red {
-  background: #ff4d4f;
-  color: #fff;
+.tx-chiefcard {
+  background: #fff;
+  border-radius: 28rpx;
+  padding: 26rpx 30rpx;
+  box-shadow: 0 4rpx 14rpx rgba(60, 40, 20, 0.05);
+  margin-bottom: 24rpx;
 }
-.fl-skip {
-  margin-top: 16rpx;
-  text-align: center;
+.tx-cc-title {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 14rpx;
+}
+.tx-ccrow {
+  display: flex;
+  gap: 18rpx;
+  font-size: 28rpx;
+  color: var(--ink);
+  line-height: 1.55;
+  margin-top: 14rpx;
+}
+.tx-ccrow .b {
+  color: #e8755a;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.tx-cctoggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
   font-size: 26rpx;
+  font-weight: 800;
+  color: var(--coral, #ff8c69);
+}
+.chev {
+  transition: transform 0.2s;
+}
+.chev.up {
+  transform: rotate(180deg);
+}
+.tx-whisper {
+  background: #fff9f4;
+  border: 3rpx dashed var(--coral, #ff8c69);
+  border-radius: 30rpx;
+  padding: 26rpx 28rpx;
+  margin-bottom: 24rpx;
+}
+.tx-wsp-top {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #e8755a;
+  line-height: 1.5;
+}
+.tx-wsp-txt {
+  font-size: 28rpx;
+  line-height: 1.65;
+  margin-top: 16rpx;
+  color: var(--ink);
+}
+.tx-live-label {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #e8755a;
+  margin: 32rpx 4rpx 20rpx;
+}
+.tx-ask {
+  border-radius: 28rpx;
+  padding: 28rpx 30rpx;
+  margin-bottom: 24rpx;
+}
+.tx-ask.fam {
+  background: #f1faf4;
+  border: 3rpx solid #bfe8d2;
+}
+.tx-ask.ai {
+  background: linear-gradient(135deg, #fff5f0, #ffede6);
+  border: 3rpx solid #ffcdb8;
+  box-shadow: 0 8rpx 28rpx rgba(245, 96, 61, 0.08);
+}
+.tx-asktop {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  font-size: 26rpx;
+  font-weight: 800;
+  margin-bottom: 16rpx;
+}
+.tx-ask.fam .tx-asktop {
+  color: #1f8a5b;
+}
+.tx-ask.ai .tx-asktop {
+  color: #e8633f;
+}
+.tx-fam-ic {
+  font-size: 32rpx;
+}
+.tx-askbun {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff9b7a, #f5603d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 26rpx;
+  box-shadow: 0 4rpx 12rpx rgba(245, 96, 61, 0.35);
+}
+.tx-askp {
+  font-size: 30rpx;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.tx-askp .b {
+  color: #e8755a;
+  font-weight: 800;
+}
+.tx-disclaim {
+  font-size: 23rpx;
   color: var(--ink3);
+  text-align: center;
+  line-height: 1.6;
+  margin: 8rpx auto 24rpx;
+}
+.tx-endbtn {
+  width: 100%;
+  background: #fff;
+  color: #e53e3e;
+  border: 3rpx solid #ffd0cc;
+  border-radius: 28rpx;
+  padding: 30rpx;
+  font-size: 33rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tap-dim {
+  opacity: 0.85;
 }
 </style>
