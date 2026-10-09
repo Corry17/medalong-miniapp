@@ -344,9 +344,9 @@ function onNotifGo(target: string) {
           <text class="sub-title">远程陪诊</text>
           <view class="sub-side">
             <view
-              style="display: flex; align-items: center; gap: 8rpx; background: #E8F8F1; color: #22A06B; padding: 6rpx 18rpx; border-radius: 22rpx"
+              style="display: flex; align-items: center; gap: 8rpx; background: #E8F8F1; color: #10B981; padding: 6rpx 18rpx; border-radius: 22rpx"
             >
-              <text style="width: 10rpx; height: 10rpx; border-radius: 50%; background: #22A06B"></text>
+              <text style="width: 10rpx; height: 10rpx; border-radius: 50%; background: #10B981"></text>
               <text style="font-size: 22rpx; font-weight: 600">剩余 20:00</text>
             </view>
           </view>
@@ -357,26 +357,26 @@ function onNotifGo(target: string) {
           style="background: #fff; border-radius: 24rpx; padding: 20rpx 26rpx; margin-bottom: 16rpx; border: 4rpx solid #FF8C69; display: flex; align-items: center; gap: 22rpx"
         >
           <view
-            style="width: 76rpx; height: 76rpx; border-radius: 22rpx; background: #FFEDE8; display: flex; align-items: center; justify-content: center; flex-shrink: 0"
+            style="width: 76rpx; height: 76rpx; border-radius: 22rpx; background: #FFF0EB; display: flex; align-items: center; justify-content: center; flex-shrink: 0"
           >
             <SvgIcon name="icons/heart-coral.svg" :size="19" />
           </view>
           <view style="flex: 1; min-width: 0">
             <view style="display: flex; align-items: center; gap: 12rpx; margin-bottom: 4rpx">
-              <text style="font-size: 28rpx; font-weight: 800; color: #1A1410">老年医学科</text>
+              <text style="font-size: 28rpx; font-weight: 800; color: #1A1A2E">老年医学科</text>
               <view style="display: flex; align-items: center; gap: 6rpx">
-                <text style="width: 10rpx; height: 10rpx; border-radius: 50%; background: #22A06B"></text>
-                <text style="font-size: 20rpx; color: #22A06B; font-weight: 700">陪诊中</text>
+                <text style="width: 10rpx; height: 10rpx; border-radius: 50%; background: #10B981"></text>
+                <text style="font-size: 20rpx; color: #10B981; font-weight: 700">陪诊中</text>
               </view>
             </view>
-            <view style="font-size: 22rpx; color: #6B625B">妈 王秀兰 · 张明主任 · 09:30</view>
+            <view style="font-size: 22rpx; color: #5C5C6D">妈 王秀兰 · 张明主任 · 09:30</view>
           </view>
         </view>
 
         <!-- 实时转写头部 -->
         <view style="display: flex; align-items: center; gap: 14rpx; margin-bottom: 12rpx">
-          <text style="font-size: 28rpx; font-weight: 700; color: #1A1410">实时转写</text>
-          <text style="background: #E8F8F1; color: #22A06B; padding: 4rpx 16rpx; border-radius: 20rpx; font-size: 20rpx; font-weight: 600">转写正常</text>
+          <text style="font-size: 28rpx; font-weight: 700; color: #1A1A2E">实时转写</text>
+          <text style="background: #E8F8F1; color: #10B981; padding: 4rpx 16rpx; border-radius: 20rpx; font-size: 20rpx; font-weight: 600">转写正常</text>
           <text
             style="margin-left: auto; background: #FF8C69; color: #fff; padding: 10rpx 20rpx; border-radius: 20rpx; font-size: 22rpx; font-weight: 600"
           >帮AI确认谁是谁</text>
@@ -384,17 +384,17 @@ function onNotifGo(target: string) {
 
         <!-- 会话流卡片：消息滚动 + 底部悄悄话输入 -->
         <view
-          style="background: #FAF7F3; border-radius: 28rpx; border: 3rpx solid #F0E9E2; height: 860rpx; display: flex; flex-direction: column; overflow: hidden"
+          style="background: #FAF7F3; border-radius: 28rpx; border: 3rpx solid #FFE0D6; height: 860rpx; display: flex; flex-direction: column; overflow: hidden"
         >
           <scroll-view scroll-y style="flex: 1; padding: 20rpx 24rpx">
             <template v-for="m in chatMsgs" :key="m.id">
               <!-- 左：诊室内说话人 -->
               <view v-if="m.side === 'left'" style="margin-bottom: 20rpx">
                 <view style="display: flex; align-items: center; gap: 10rpx; margin-bottom: 6rpx">
-                  <text style="background: #FFEDE8; color: #FF8C69; padding: 2rpx 12rpx; border-radius: 12rpx; font-size: 18rpx; font-weight: 600">{{ m.speaker }}</text>
-                  <text style="font-size: 20rpx; color: #A79E97">{{ m.voice }}</text>
+                  <text style="background: #FFF0EB; color: #FF8C69; padding: 2rpx 12rpx; border-radius: 12rpx; font-size: 18rpx; font-weight: 600">{{ m.speaker }}</text>
+                  <text style="font-size: 20rpx; color: #9A9AAB">{{ m.voice }}</text>
                 </view>
-                <view style="background: #fff; border-radius: 8rpx 24rpx 24rpx 24rpx; padding: 18rpx 24rpx; font-size: 26rpx; color: #1A1410; line-height: 1.55">
+                <view style="background: #fff; border-radius: 8rpx 24rpx 24rpx 24rpx; padding: 18rpx 24rpx; font-size: 26rpx; color: #1A1A2E; line-height: 1.55">
                   {{ m.text }}
                 </view>
               </view>
@@ -402,16 +402,16 @@ function onNotifGo(target: string) {
               <!-- 右：家属悄悄话 / AI 提醒 -->
               <view v-else style="display: flex; justify-content: flex-end; margin-bottom: 20rpx">
                 <view style="max-width: 78%">
-                  <view style="font-size: 20rpx; color: #A79E97; margin-bottom: 6rpx; text-align: right">{{ m.head }}</view>
+                  <view style="font-size: 20rpx; color: #9A9AAB; margin-bottom: 6rpx; text-align: right">{{ m.head }}</view>
                   <view
                     v-if="m.bubble === 'ai'"
-                    style="background: #FFF5EB; border: 3rpx solid #ffd9c8; border-radius: 24rpx 8rpx 24rpx 24rpx; padding: 18rpx 24rpx; font-size: 26rpx; color: #1A1410; line-height: 1.55"
+                    style="background: #FFF5EB; border: 3rpx solid #ffd9c8; border-radius: 24rpx 8rpx 24rpx 24rpx; padding: 18rpx 24rpx; font-size: 26rpx; color: #1A1A2E; line-height: 1.55"
                   >
                     {{ m.text }}
                   </view>
                   <view
                     v-else
-                    style="background: #FFEDE8; border-radius: 24rpx 8rpx 24rpx 24rpx; padding: 18rpx 24rpx; font-size: 26rpx; color: #1A1410; line-height: 1.55"
+                    style="background: #FFF0EB; border-radius: 24rpx 8rpx 24rpx 24rpx; padding: 18rpx 24rpx; font-size: 26rpx; color: #1A1A2E; line-height: 1.55"
                   >
                     {{ m.text }}
                   </view>
@@ -422,7 +422,7 @@ function onNotifGo(target: string) {
 
           <!-- 底部悄悄话输入区 -->
           <view
-            style="border-top: 2rpx dashed #F0E9E2; padding: 16rpx 24rpx 20rpx; background: #FAF7F3; flex-shrink: 0"
+            style="border-top: 2rpx dashed #FFE0D6; padding: 16rpx 24rpx 20rpx; background: #FAF7F3; flex-shrink: 0"
           >
             <view style="font-size: 20rpx; color: #FF8C69; font-weight: 700; margin-bottom: 12rpx; display: flex; align-items: center; gap: 8rpx">
               <SvgIcon name="icons/chat-coral.svg" :size="12" />
@@ -438,7 +438,7 @@ function onNotifGo(target: string) {
                 v-model="whisperInput"
                 placeholder="自己写一句…"
                 placeholder-class="rc-input-ph"
-                style="flex: 1; padding: 18rpx 24rpx; border: 3rpx solid #F0E9E2; border-radius: 20rpx; font-size: 24rpx; background: #fff"
+                style="flex: 1; padding: 18rpx 24rpx; border: 3rpx solid #FFE0D6; border-radius: 20rpx; font-size: 24rpx; background: #fff"
               />
               <button
                 style="padding: 18rpx 36rpx; background: #FF8C69; color: #fff; border: none; border-radius: 20rpx; font-size: 26rpx; font-weight: 700"
@@ -449,7 +449,7 @@ function onNotifGo(target: string) {
         </view>
 
         <!-- 合规说明：不录音、不保存音频，仅文字可删除 -->
-        <view style="margin-top: 14rpx; font-size: 21rpx; color: #A79E97; line-height: 1.6">
+        <view style="margin-top: 14rpx; font-size: 21rpx; color: #9A9AAB; line-height: 1.6">
           陪伴过程不录音、不保存音频，仅以文字转写协助沟通，文字记录可随时删除。
         </view>
 
@@ -477,8 +477,8 @@ function onNotifGo(target: string) {
         >
           <SvgIcon name="icons/clock-coral.svg" :size="17" />
           <view style="font-size: 24rpx; line-height: 1.45">
-            <text style="font-weight: 700; color: #1A1410">明早 09:30 老年医学科复诊</text>
-            <text style="color: #6B625B"> · 张明主任。玉兔AI正和妈妈语音整理主诉，您可补充观察。</text>
+            <text style="font-weight: 700; color: #1A1A2E">明早 09:30 老年医学科复诊</text>
+            <text style="color: #5C5C6D"> · 张明主任。玉兔AI正和妈妈语音整理主诉，您可补充观察。</text>
           </view>
         </view>
 
@@ -486,7 +486,7 @@ function onNotifGo(target: string) {
         <view class="card" style="padding: 22rpx 26rpx; margin-bottom: 18rpx">
           <view style="display: flex; align-items: center; gap: 14rpx; margin-bottom: 16rpx">
             <SvgIcon name="icons/chat-coral.svg" :size="17" />
-            <text style="font-size: 28rpx; font-weight: 700; color: #1A1410">妈妈已说出的主诉</text>
+            <text style="font-size: 28rpx; font-weight: 700; color: #1A1A2E">妈妈已说出的主诉</text>
           </view>
           <view style="background: #FAF7F3; border-radius: 20rpx; padding: 20rpx 24rpx; font-size: 24rpx; line-height: 1.7; color: #FF8C69; font-weight: 600">
             {{ saidComplaint }}
@@ -497,8 +497,8 @@ function onNotifGo(target: string) {
         <view class="card" style="padding: 8rpx 8rpx 12rpx; margin-bottom: 20rpx">
           <view style="display: flex; align-items: center; gap: 14rpx; padding: 22rpx 20rpx 14rpx">
             <SvgIcon name="icons/users-coral.svg" :size="17" />
-            <text style="font-size: 28rpx; font-weight: 700; color: #1A1410">勾选您观察到的情况</text>
-            <text style="margin-left: auto; font-size: 22rpx; font-weight: 700; color: #A79E97">{{ addCountText }}</text>
+            <text style="font-size: 28rpx; font-weight: 700; color: #1A1A2E">勾选您观察到的情况</text>
+            <text style="margin-left: auto; font-size: 22rpx; font-weight: 700; color: #9A9AAB">{{ addCountText }}</text>
           </view>
 
           <template v-for="g in obsGroups" :key="g.title">
@@ -574,28 +574,28 @@ function onNotifGo(target: string) {
 
         <!-- 就诊头卡 -->
         <view class="card" style="padding: 30rpx 32rpx; margin-bottom: 20rpx">
-          <view style="font-size: 34rpx; font-weight: 800; color: #1A1410">老年医学科</view>
-          <view style="font-size: 24rpx; color: #6B625B; margin-top: 8rpx">妈 王秀兰 · 张明主任 · 8月15日 09:30</view>
+          <view style="font-size: 34rpx; font-weight: 800; color: #1A1A2E">老年医学科</view>
+          <view style="font-size: 24rpx; color: #5C5C6D; margin-top: 8rpx">妈 王秀兰 · 张明主任 · 8月15日 09:30</view>
           <view style="display: flex; gap: 12rpx; margin-top: 20rpx">
-            <text style="background: #FFEDE8; color: #FF8C69; padding: 6rpx 18rpx; border-radius: 18rpx; font-size: 20rpx; font-weight: 700">高血压2级</text>
+            <text style="background: #FFF0EB; color: #FF8C69; padding: 6rpx 18rpx; border-radius: 18rpx; font-size: 20rpx; font-weight: 700">高血压2级</text>
             <text style="background: #EBF5FF; color: #3B82F6; padding: 6rpx 18rpx; border-radius: 18rpx; font-size: 20rpx; font-weight: 700">已调整用药</text>
           </view>
         </view>
 
         <!-- 医嘱大白话 -->
         <view class="card" style="padding: 30rpx 32rpx; margin-bottom: 20rpx">
-          <view style="font-size: 26rpx; font-weight: 800; color: #1A1410; display: flex; align-items: center; gap: 14rpx; margin-bottom: 18rpx">
+          <view style="font-size: 26rpx; font-weight: 800; color: #1A1A2E; display: flex; align-items: center; gap: 14rpx; margin-bottom: 18rpx">
             <SvgIcon name="icons/info-coral.svg" :size="17" />
             医嘱大白话
           </view>
-          <view style="font-size: 26rpx; color: #1A1410; line-height: 1.7">
+          <view style="font-size: 26rpx; color: #1A1A2E; line-height: 1.7">
             降压药从原来的换成<text style="font-weight: 800">氨氯地平</text>，每天早上吃一次。血压最近控制得还行，先吃一个月看看。如果出现<text style="font-weight: 800">头晕、胸闷、说话不清楚</text>，别等，马上来医院或打 <text style="font-weight: 800">120</text>。
           </view>
         </view>
 
         <!-- 用药安排 -->
         <view class="card" style="padding: 30rpx 32rpx; margin-bottom: 20rpx">
-          <view style="font-size: 26rpx; font-weight: 800; color: #1A1410; display: flex; align-items: center; gap: 14rpx; margin-bottom: 20rpx">
+          <view style="font-size: 26rpx; font-weight: 800; color: #1A1A2E; display: flex; align-items: center; gap: 14rpx; margin-bottom: 20rpx">
             <SvgIcon name="icons/edit-coral.svg" :size="17" />
             用药安排
           </view>
@@ -616,13 +616,13 @@ function onNotifGo(target: string) {
               />
             </view>
             <view style="flex: 1">
-              <view style="font-size: 26rpx; font-weight: 700; color: #1A1410">{{ med.name }}</view>
-              <view style="font-size: 22rpx; color: #6B625B; margin-top: 4rpx">{{ med.usage }}</view>
+              <view style="font-size: 26rpx; font-weight: 700; color: #1A1A2E">{{ med.name }}</view>
+              <view style="font-size: 22rpx; color: #5C5C6D; margin-top: 4rpx">{{ med.usage }}</view>
             </view>
             <text
               :style="
                 med.status === 'ok'
-                  ? 'background:#E8F8F1;color:#22A06B'
+                  ? 'background:#E8F8F1;color:#10B981'
                   : 'background:#FEE2E2;color:#EF4444'
               "
               style="padding: 6rpx 16rpx; border-radius: 16rpx; font-size: 20rpx; font-weight: 700"
@@ -632,25 +632,25 @@ function onNotifGo(target: string) {
 
         <!-- 下次复诊 -->
         <view class="card" style="padding: 30rpx 32rpx; margin-bottom: 20rpx">
-          <view style="font-size: 26rpx; font-weight: 800; color: #1A1410; display: flex; align-items: center; gap: 14rpx; margin-bottom: 16rpx">
+          <view style="font-size: 26rpx; font-weight: 800; color: #1A1A2E; display: flex; align-items: center; gap: 14rpx; margin-bottom: 16rpx">
             <SvgIcon name="icons/calendar-amber.svg" :size="17" />
             下次复诊
           </view>
-          <view style="font-size: 28rpx; font-weight: 700; color: #1A1410">9月15日 09:30 · 老年医学科</view>
-          <view style="font-size: 22rpx; color: #6B625B; margin-top: 6rpx">已同步到家庭日历 · 提前 1 天提醒</view>
+          <view style="font-size: 28rpx; font-weight: 700; color: #1A1A2E">9月15日 09:30 · 老年医学科</view>
+          <view style="font-size: 22rpx; color: #5C5C6D; margin-top: 6rpx">已同步到家庭日历 · 提前 1 天提醒</view>
         </view>
 
         <!-- 底部操作 -->
         <view style="display: flex; gap: 18rpx; margin-bottom: 28rpx">
           <view
-            style="flex: 1; background: #fff; border: 3rpx solid #F0E9E2; border-radius: 26rpx; padding: 24rpx; font-size: 26rpx; font-weight: 700; color: #6B625B; text-align: center"
+            style="flex: 1; background: #fff; border: 3rpx solid #FFE0D6; border-radius: 26rpx; padding: 24rpx; font-size: 26rpx; font-weight: 700; color: #5C5C6D; text-align: center"
           >转发给家人</view>
           <view
             style="flex: 1; background: #FF8C69; border-radius: 26rpx; padding: 24rpx; font-size: 26rpx; font-weight: 700; color: #fff; text-align: center"
             @click="goView('reminds')"
           >查看全部提醒</view>
         </view>
-        <view style="text-align: center; padding: 12rpx 40rpx 32rpx; color: #A79E97; font-size: 22rpx">
+        <view style="text-align: center; padding: 12rpx 40rpx 32rpx; color: #9A9AAB; font-size: 22rpx">
           摘要由 AI 根据诊中记录整理，仅供参考，不做诊断
         </view>
       </view>
@@ -667,7 +667,7 @@ function onNotifGo(target: string) {
           <view class="sub-side" style="width: 60rpx"></view>
         </view>
 
-        <view style="font-size: 22rpx; font-weight: 700; color: #A79E97; padding: 4rpx 4rpx 14rpx">
+        <view style="font-size: 22rpx; font-weight: 700; color: #9A9AAB; padding: 4rpx 4rpx 14rpx">
           今日 · {{ reminds.length }} 项待确认
         </view>
 
@@ -684,7 +684,7 @@ function onNotifGo(target: string) {
         >
           <view style="display: flex; align-items: center; gap: 18rpx">
             <view
-              :style="{ background: r.kind === 'yellow' ? '#FFF8E1' : '#FFEDE8' }"
+              :style="{ background: r.kind === 'yellow' ? '#FFF8E1' : '#FFF0EB' }"
               style="width: 72rpx; height: 72rpx; border-radius: 20rpx; display: flex; align-items: center; justify-content: center; flex-shrink: 0"
             >
               <SvgIcon
@@ -693,18 +693,18 @@ function onNotifGo(target: string) {
               />
             </view>
             <view style="flex: 1">
-              <view style="font-size: 26rpx; font-weight: 700; color: #1A1410">{{ r.title }}</view>
-              <view style="font-size: 22rpx; color: #6B625B; margin-top: 4rpx">{{ r.sub }}</view>
+              <view style="font-size: 26rpx; font-weight: 700; color: #1A1A2E">{{ r.title }}</view>
+              <view style="font-size: 22rpx; color: #5C5C6D; margin-top: 4rpx">{{ r.sub }}</view>
             </view>
           </view>
           <view v-if="r.actionable" style="display: flex; gap: 14rpx; margin-top: 20rpx">
             <view
-              :style="{ background: r.confirmed ? '#22A06B' : '#FF8C69' }"
+              :style="{ background: r.confirmed ? '#10B981' : '#FF8C69' }"
               style="flex: 1; color: #fff; border-radius: 20rpx; padding: 18rpx; font-size: 24rpx; font-weight: 700; text-align: center"
               @click="confirmRemind(i)"
             >{{ r.confirmed ? '✓ 已确认' : '确认已吃' }}</view>
             <view
-              style="flex: 1; background: #fff; border: 3rpx solid #F0E9E2; border-radius: 20rpx; padding: 18rpx; font-size: 24rpx; font-weight: 700; color: #6B625B; text-align: center"
+              style="flex: 1; background: #fff; border: 3rpx solid #FFE0D6; border-radius: 20rpx; padding: 18rpx; font-size: 24rpx; font-weight: 700; color: #5C5C6D; text-align: center"
             >稍后提醒</view>
           </view>
         </view>
@@ -714,7 +714,7 @@ function onNotifGo(target: string) {
           style="background: #fff; border-radius: 24rpx; padding: 24rpx 28rpx; margin-top: 24rpx; display: flex; gap: 18rpx; align-items: flex-start"
         >
           <SvgIcon name="icons/info-coral.svg" :size="17" />
-          <view style="font-size: 22rpx; color: #6B625B; line-height: 1.6">
+          <view style="font-size: 22rpx; color: #5C5C6D; line-height: 1.6">
             如果家人到点没确认，玉兔AI 会先再提醒一次；连续漏确认会自动通知你和其他家属。
           </view>
         </view>

@@ -17,22 +17,22 @@
         </view>
 
         <view class="yc-cta" hover-class="tap-dim" @click="mainAction">
-          <text class="plus">＋</text>
+          <SvgIcon class="plus" :name="12" color="#fff" />
           <text>发起新就诊</text>
         </view>
 
         <view class="yc-quick" hover-class="tap-dim" @click="quickRecord">
-          <text class="qc-ic">✓</text>
+          <SvgIcon class="qc-ic" :name="75" color="#FF8C69" />
           <text>就诊开始，玉兔AI帮我记</text>
         </view>
 
         <view class="yt-actions">
           <view class="yt-act" hover-class="tap-dim" @click="openCreateFamily">
-            <view class="yt-act-ic">🏠</view>
+            <view class="yt-act-ic"><SvgIcon :name="9" color="#fff" /></view>
             <text class="yt-act-t">新建我的家庭</text>
           </view>
           <view class="yt-act is-disabled" hover-class="tap-dim" @click="doInvite">
-            <view class="yt-act-ic is-gray">👤</view>
+            <view class="yt-act-ic is-gray"><SvgIcon :name="10" color="#B2ABA0" /></view>
             <text class="yt-act-t is-gray">邀请家人</text>
           </view>
         </view>
@@ -70,29 +70,29 @@
             </view>
           </view>
           <view class="yt-cta" hover-class="tap-dim" @click="mainAction">
-            <text class="plus">＋</text>
+            <SvgIcon class="plus" :name="12" color="#fff" />
             <text>{{ hasOngoing ? '继续本次就诊' : '发起新就诊' }}</text>
           </view>
         </view>
 
         <!-- 第二入口：已在诊室 · 直接记录 -->
         <view class="yt-quick" hover-class="tap-dim" @click="quickRecord">
-          <view class="yt-quick-ic">✓</view>
+          <view class="yt-quick-ic"><SvgIcon :name="75" color="#FF8C69" /></view>
           <view class="yt-quick-tx">
             <view class="yq-b">就诊开始，玉兔AI帮我记</view>
             <view class="yq-s">不等整理，玉兔马上帮我记诊室里说的话，主诉随时可补</view>
           </view>
-          <text class="yt-quick-go">›</text>
+          <SvgIcon class="yt-quick-go" :name="18" color="#FF8C69" />
         </view>
 
         <!-- 底部两个入口 -->
         <view class="yt-actions">
           <view class="yt-act" hover-class="tap-dim" @click="openCreateFamily">
-            <view class="yt-act-ic">🏠</view>
+            <view class="yt-act-ic"><SvgIcon :name="9" color="#fff" /></view>
             <text class="yt-act-t">新建我的家庭</text>
           </view>
           <view class="yt-act is-disabled" hover-class="tap-dim" @click="doInvite">
-            <view class="yt-act-ic is-gray">👤</view>
+            <view class="yt-act-ic is-gray"><SvgIcon :name="10" color="#B2ABA0" /></view>
             <text class="yt-act-t is-gray">邀请家人</text>
           </view>
         </view>
@@ -108,6 +108,7 @@
 import { computed } from 'vue'
 import AppTabBar from '@/components/AppTabBar.vue'
 import GlobalToast from '@/components/GlobalToast.vue'
+import SvgIcon from '@/components/SvgIcon.vue'
 import { store } from '@/store/patient'
 import { toast } from '@/utils/toast'
 
@@ -206,6 +207,8 @@ function loadDemo(): void {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 28rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
 }
 
@@ -254,7 +257,8 @@ function loadDemo(): void {
 }
 
 .yt-main {
-  flex: 1;
+  /* 不收缩：内容超过一屏时交给 .yt-wrap 滚动，避免卡片被压扁后与上方问候区重叠 */
+  flex: 1 0 auto;
   min-height: 0;
   border-radius: 40rpx;
   padding: 34rpx 36rpx;
@@ -305,10 +309,12 @@ function loadDemo(): void {
   box-shadow: 0 20rpx 40rpx -16rpx rgba(245, 106, 68, 0.55);
 }
 .plus {
-  font-size: 40rpx;
-  font-weight: 400;
   line-height: 1;
   margin-top: -4rpx;
+}
+.plus.svg-ic {
+  width: 40rpx;
+  height: 40rpx;
 }
 
 .yt-quick {
@@ -328,13 +334,14 @@ function loadDemo(): void {
   width: 84rpx;
   height: 84rpx;
   border-radius: 24rpx;
-  background: var(--coral-bg, #ffede8);
-  color: var(--coral, #ff8c69);
-  font-size: 40rpx;
-  font-weight: 800;
+  background: var(--coral-bg, #fff0eb);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.yt-quick-ic .svg-ic {
+  width: 44rpx;
+  height: 44rpx;
 }
 .yt-quick-tx {
   flex: 1;
@@ -353,10 +360,10 @@ function loadDemo(): void {
 }
 .yt-quick-go {
   flex: 0 0 auto;
-  color: var(--coral-dk, #e8755a);
-  font-size: 44rpx;
-  font-weight: 300;
-  line-height: 1;
+}
+.yt-quick-go.svg-ic {
+  width: 36rpx;
+  height: 36rpx;
 }
 
 .yt-actions {
@@ -366,7 +373,7 @@ function loadDemo(): void {
 }
 .yt-act {
   flex: 1;
-  border: 2rpx solid var(--border, #f0e9e2);
+  border: 2rpx solid var(--border, #ffe0d6);
   background: #fff;
   border-radius: 32rpx;
   padding: 26rpx 16rpx;
@@ -384,8 +391,11 @@ function loadDemo(): void {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36rpx;
   box-shadow: 0 12rpx 24rpx -12rpx rgba(244, 102, 63, 0.6);
+}
+.yt-act-ic .svg-ic {
+  width: 40rpx;
+  height: 40rpx;
 }
 .yt-act-ic.is-gray {
   background: #e3ded7;
@@ -471,7 +481,11 @@ function loadDemo(): void {
   margin-bottom: 30rpx;
 }
 .qc-ic {
-  font-size: 32rpx;
+  flex: 0 0 auto;
+}
+.qc-ic.svg-ic {
+  width: 44rpx;
+  height: 44rpx;
 }
 .yc-demo {
   flex: 0 0 auto;

@@ -129,7 +129,7 @@ function save() {
   flex: 1;
   font-size: 26rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .edit-input {
@@ -137,7 +137,7 @@ function save() {
   background: transparent;
   text-align: right;
   font-size: 26rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   font-family: inherit;
 }
 
@@ -165,6 +165,6 @@ function save() {
 }
 
 .edit-save-done {
-  background: #22a06b;
+  background: #10b981;
 }
 </style>

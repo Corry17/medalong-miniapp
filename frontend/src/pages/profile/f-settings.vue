@@ -137,7 +137,7 @@ function back() {
 .set-group-title {
   font-size: 24rpx;
   font-weight: 700;
-  color: #a79e97;
+  color: #9a9aab;
   padding: 20rpx 4rpx 14rpx;
 }
 
@@ -152,7 +152,7 @@ function back() {
   display: flex;
   align-items: center;
   padding: 24rpx 0;
-  border-bottom: 2rpx solid #f0e9e2;
+  border-bottom: 2rpx solid #ffe0d6;
 }
 
 .set-row-last {
@@ -167,18 +167,18 @@ function back() {
 .set-name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .set-sub {
   font-size: 24rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 6rpx;
 }
 
 .vis-tag {
   background: #e8f8f1;
-  color: #22a06b;
+  color: #10b981;
   padding: 8rpx 20rpx;
   border-radius: 16rpx;
   font-size: 22rpx;
@@ -199,7 +199,7 @@ function back() {
 }
 
 .switch.on {
-  background: #22a06b;
+  background: #10b981;
 }
 
 .knob {

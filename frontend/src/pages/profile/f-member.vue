@@ -130,7 +130,7 @@ function pay() {
 .mp-current-name {
   font-size: 32rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .mp-current-badge {
@@ -144,7 +144,7 @@ function pay() {
 
 .mp-current-desc {
   font-size: 24rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 14rpx;
   line-height: 1.6;
 }
@@ -159,7 +159,7 @@ function pay() {
 .mp-plans-h {
   font-size: 26rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
   margin-bottom: 22rpx;
 }
 
@@ -175,7 +175,7 @@ function pay() {
 
 .plan-opt.on {
   border: 4rpx solid #ff8c69;
-  background: #ffede8;
+  background: #fff0eb;
 }
 
 .plan-body {
@@ -186,12 +186,12 @@ function pay() {
 .plan-name {
   font-size: 26rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .plan-desc {
   font-size: 22rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 4rpx;
   line-height: 1.55;
 }
@@ -209,7 +209,7 @@ function pay() {
 
 .plan-price-unit {
   font-size: 20rpx;
-  color: #a79e97;
+  color: #9a9aab;
   font-weight: 600;
 }
 
@@ -231,7 +231,7 @@ function pay() {
 .mp-foot {
   text-align: center;
   padding: 20rpx 40rpx 28rpx;
-  color: #a79e97;
+  color: #9a9aab;
   font-size: 20rpx;
 }
 </style>

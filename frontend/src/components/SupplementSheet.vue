@@ -102,18 +102,18 @@ function confirmSend() {
 .hd-title {
   font-size: 32rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .hd-count {
   margin-left: auto;
   font-size: 24rpx;
-  color: #a79e97;
+  color: #9a9aab;
 }
 
 .desc {
   font-size: 24rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   padding: 12rpx 0 20rpx;
   line-height: 1.6;
 }
@@ -127,7 +127,7 @@ function confirmSend() {
   align-items: center;
   gap: 24rpx;
   padding: 24rpx 8rpx;
-  border-bottom: 1rpx solid #f0e9e2;
+  border-bottom: 1rpx solid #ffe0d6;
 }
 
 .scs-row-hover {
@@ -138,7 +138,7 @@ function confirmSend() {
   width: 80rpx;
   height: 80rpx;
   border-radius: 20rpx;
-  background: #ffede8;
+  background: #fff0eb;
   color: #ff8c69;
   display: flex;
   align-items: center;
@@ -155,12 +155,12 @@ function confirmSend() {
 .fname {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .frel {
   font-size: 22rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 2rpx;
 }
 
@@ -211,7 +211,7 @@ function confirmSend() {
 
 .btn-cancel {
   background: #faf7f3;
-  color: #6b625b;
+  color: #5c5c6d;
 }
 
 .btn-send {

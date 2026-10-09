@@ -140,7 +140,7 @@ function goHome(): void {
   width: 14rpx;
   height: 14rpx;
   border-radius: 50%;
-  background: #22a06b;
+  background: #10b981;
 }
 .cf-chat {
   flex: 1;
@@ -202,7 +202,7 @@ function goHome(): void {
 }
 .cf-typerow input {
   flex: 1;
-  border: 3rpx solid var(--border, #f0e9e2);
+  border: 3rpx solid var(--border, #ffe0d6);
   border-radius: 44rpx;
   padding: 22rpx 32rpx;
   font-size: 30rpx;

@@ -10,7 +10,8 @@ page {
   font-size: 28rpx;
 }
 
-view, text, scroll-view, button, input, textarea {
+/* 用 * 而不是 view/text：H5 端 view 会被编译成 uni-view，标签选择器整条规则失效 */
+* {
   box-sizing: border-box;
 }
 
@@ -253,7 +254,7 @@ button::after {
 .anim-slide-right { animation: slideInRight 0.3s ease both; }
 .draft-reveal { animation: draftReveal 0.3s ease both; }
 
-/* H5 宽屏：页面按手机宽度居中（配合 manifest rpxCalcMaxDeviceWidth=430），避免 rpx 被放大导致版式错乱 */
+/* H5 宽屏：页面按手机宽度居中（配合 pages.json globalStyle 的 rpxCalcMaxDeviceWidth=430），避免 rpx 被放大导致版式错乱 */
 @media screen and (min-width: 500px) {
   uni-page-body .uni-page-body,
   uni-page-body,

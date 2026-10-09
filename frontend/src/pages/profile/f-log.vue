@@ -7,7 +7,7 @@
 const rows = [
   {
     icon: '/static/icons/check-coral-small.svg',
-    bg: '#FFEDE8',
+    bg: '#FFF0EB',
     title: '王秀兰 确认了吃药',
     sub: '氨氯地平 · 今早那次',
     time: '08:12',
@@ -133,18 +133,18 @@ function back() {
 .log-title {
   font-size: 24rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .log-sub {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 4rpx;
 }
 
 .log-time {
   font-size: 20rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-left: 12rpx;
   flex-shrink: 0;
 }

@@ -160,13 +160,13 @@ function doLogout() {
             </view>
             <view style="flex: 1; min-width: 0">
               <view style="display: flex; align-items: center; gap: 16rpx; margin-bottom: 8rpx; flex-wrap: wrap">
-                <text style="font-size: 40rpx; font-weight: 700; color: #1a1410">{{ profile ? profile.nickname : '小敏' }}</text>
+                <text style="font-size: 40rpx; font-weight: 700; color: #1a1a2e">{{ profile ? profile.nickname : '小敏' }}</text>
                 <text class="vis-tag" style="background: #f0f0f0">{{ profile ? profile.planLabel : '免费体验版' }}</text>
                 <view @click="goView('edit')">
                   <SvgIcon name="icons/edit-coral.svg" :size="16" />
                 </view>
               </view>
-              <view style="font-size: 24rpx; color: #6b625b">
+              <view style="font-size: 24rpx; color: #5c5c6d">
                 {{ profile ? profile.phoneMasked : '138****3800' }} · {{ profile ? profile.relation : '王秀兰的女儿' }} · 家属端账号
               </view>
             </view>
@@ -186,21 +186,21 @@ function doLogout() {
         <view style="display: flex; gap: 18rpx; margin-bottom: 28rpx">
           <button
             style="flex: 1; padding: 22rpx; font-size: 26rpx; font-weight: 700; border-radius: 24rpx; border: none; background: #f56a44; color: #fff"
-            :style="role === 'family' ? 'background:#f56a44;color:#fff;border:none' : 'background:#fff;color:#1a1410;border:3rpx solid #e8e2db'"
+            :style="role === 'family' ? 'background:#f56a44;color:#fff;border:none' : 'background:#fff;color:#1a1a2e;border:3rpx solid #e8e2db'"
             @click="switchRole('family')"
           >
             我是家属
           </button>
           <button
             style="flex: 1; padding: 22rpx; font-size: 26rpx; font-weight: 700; border-radius: 24rpx"
-            :style="role === 'patient' ? 'background:#f56a44;color:#fff;border:none' : 'background:#fff;color:#1a1410;border:3rpx solid #e8e2db'"
+            :style="role === 'patient' ? 'background:#f56a44;color:#fff;border:none' : 'background:#fff;color:#1a1a2e;border:3rpx solid #e8e2db'"
             @click="switchRole('patient')"
           >
             我要就诊
           </button>
         </view>
 
-        <view style="font-size: 30rpx; font-weight: 700; color: #1a1410; margin-bottom: 24rpx">反馈与账户</view>
+        <view style="font-size: 30rpx; font-weight: 700; color: #1a1a2e; margin-bottom: 24rpx">反馈与账户</view>
 
         <!-- 操作记录 -->
         <view class="card" style="display: flex; align-items: center; gap: 28rpx; padding: 28rpx 32rpx" @click="goView('log')">
@@ -208,20 +208,20 @@ function doLogout() {
             <SvgIcon name="icons/file-coral.svg" :size="18" />
           </view>
           <view style="flex: 1">
-            <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">操作记录</view>
-            <view style="font-size: 24rpx; color: #6b625b; margin-top: 4rpx">查看家人的修改与核对记录</view>
+            <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">操作记录</view>
+            <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 4rpx">查看家人的修改与核对记录</view>
           </view>
           <SvgIcon name="icons/chevron-gray.svg" :size="18" />
         </view>
 
         <!-- 设置 -->
         <view class="card" style="display: flex; align-items: center; gap: 28rpx; padding: 28rpx 32rpx" @click="goView('settings')">
-          <view style="width: 72rpx; height: 72rpx; border-radius: 20rpx; background: #ffede8; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <view style="width: 72rpx; height: 72rpx; border-radius: 20rpx; background: #fff0eb; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
             <SvgIcon name="icons/settings-coral.svg" :size="18" />
           </view>
           <view style="flex: 1">
-            <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">设置</view>
-            <view style="font-size: 24rpx; color: #6b625b; margin-top: 4rpx">隐私 · 通知 · 关于</view>
+            <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">设置</view>
+            <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 4rpx">隐私 · 通知 · 关于</view>
           </view>
           <SvgIcon name="icons/chevron-gray.svg" :size="18" />
         </view>
@@ -232,20 +232,20 @@ function doLogout() {
             <SvgIcon name="icons/phone-blue.svg" :size="18" />
           </view>
           <view style="flex: 1">
-            <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">绑定手机</view>
-            <view style="font-size: 24rpx; color: #6b625b; margin-top: 4rpx">用于登录和家人联系</view>
+            <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">绑定手机</view>
+            <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 4rpx">用于登录和家人联系</view>
           </view>
           <text class="vis-tag" style="letter-spacing: 1rpx">{{ profile ? profile.phoneMasked : '138****3800' }}</text>
         </view>
 
         <!-- 纠正反馈 -->
         <view class="card" style="display: flex; align-items: center; gap: 28rpx; padding: 28rpx 32rpx" @click="goView('fb')">
-          <view style="width: 72rpx; height: 72rpx; border-radius: 20rpx; background: #ffede8; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <view style="width: 72rpx; height: 72rpx; border-radius: 20rpx; background: #fff0eb; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
             <SvgIcon name="icons/chat-coral.svg" :size="18" />
           </view>
           <view style="flex: 1">
-            <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">玉兔AI 说得不对？</view>
-            <view style="font-size: 24rpx; color: #6b625b; margin-top: 4rpx">纠正 AI 摘要 / 反馈问题</view>
+            <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">玉兔AI 说得不对？</view>
+            <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 4rpx">纠正 AI 摘要 / 反馈问题</view>
           </view>
           <SvgIcon name="icons/chevron-gray.svg" :size="18" />
         </view>
@@ -256,8 +256,8 @@ function doLogout() {
             <SvgIcon name="icons/logout-red.svg" :size="18" />
           </view>
           <view style="flex: 1">
-            <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">退出登录</view>
-            <view style="font-size: 24rpx; color: #6b625b; margin-top: 4rpx">退出后需要重新登录</view>
+            <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">退出登录</view>
+            <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 4rpx">退出后需要重新登录</view>
           </view>
           <SvgIcon name="icons/chevron-gray.svg" :size="18" />
         </view>
@@ -280,22 +280,22 @@ function doLogout() {
         <view class="card" style="padding: 8rpx 32rpx">
           <view class="set-row">
             <view style="flex: 1">
-              <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">就诊卡 · 主诉</view>
-              <view style="font-size: 24rpx; color: #6b625b; margin-top: 6rpx">看病原因、症状，进诊室前给医生看</view>
+              <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">就诊卡 · 主诉</view>
+              <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 6rpx">看病原因、症状，进诊室前给医生看</view>
             </view>
             <text class="vis-tag">家人可见</text>
           </view>
           <view class="set-row">
             <view style="flex: 1">
-              <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">诊室转写文字</view>
-              <view style="font-size: 24rpx; color: #6b625b; margin-top: 6rpx">诊中说的话（只有文字，不存录音）</view>
+              <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">诊室转写文字</view>
+              <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 6rpx">诊中说的话（只有文字，不存录音）</view>
             </view>
             <text class="vis-tag">家人可见</text>
           </view>
           <view class="set-row" style="border-bottom: none">
             <view style="flex: 1">
-              <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">就诊摘要</view>
-              <view style="font-size: 24rpx; color: #6b625b; margin-top: 6rpx">看完病的大白话总结</view>
+              <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">就诊摘要</view>
+              <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 6rpx">看完病的大白话总结</view>
             </view>
             <text class="vis-tag">家人可见</text>
           </view>
@@ -306,8 +306,8 @@ function doLogout() {
         <view class="card" style="padding: 8rpx 32rpx">
           <view class="set-row">
             <view style="flex: 1">
-              <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">吃药提醒</view>
-              <view style="font-size: 24rpx; color: #6b625b; margin-top: 6rpx">到点提醒，没确认会通知家人</view>
+              <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">吃药提醒</view>
+              <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 6rpx">到点提醒，没确认会通知家人</view>
             </view>
             <view
               style="position: relative; width: 84rpx; height: 48rpx; border-radius: 48rpx; background: #d4ccc4; transition: 0.25s; flex-shrink: 0"
@@ -322,8 +322,8 @@ function doLogout() {
           </view>
           <view class="set-row">
             <view style="flex: 1">
-              <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">检查 · 复诊提醒</view>
-              <view style="font-size: 24rpx; color: #6b625b; margin-top: 6rpx">提前 3 天 / 1 天 / 当天三次</view>
+              <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">检查 · 复诊提醒</view>
+              <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 6rpx">提前 3 天 / 1 天 / 当天三次</view>
             </view>
             <view
               style="position: relative; width: 84rpx; height: 48rpx; border-radius: 48rpx; background: #d4ccc4; transition: 0.25s; flex-shrink: 0"
@@ -338,8 +338,8 @@ function doLogout() {
           </view>
           <view class="set-row" style="border-bottom: none">
             <view style="flex: 1">
-              <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">紧急情况联系家人</view>
-              <view style="font-size: 24rpx; color: #6b625b; margin-top: 6rpx">提到危险信号时提醒女儿</view>
+              <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">紧急情况联系家人</view>
+              <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 6rpx">提到危险信号时提醒女儿</view>
             </view>
             <view
               style="position: relative; width: 84rpx; height: 48rpx; border-radius: 48rpx; background: #d4ccc4; transition: 0.25s; flex-shrink: 0"
@@ -359,15 +359,15 @@ function doLogout() {
         <view class="card" style="padding: 8rpx 32rpx">
           <view class="set-row">
             <view style="flex: 1">
-              <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">版本信息</view>
-              <view style="font-size: 24rpx; color: #6b625b; margin-top: 6rpx">广州 AI+ 软件应用赛演示原型</view>
+              <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">版本信息</view>
+              <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 6rpx">广州 AI+ 软件应用赛演示原型</view>
             </view>
             <text class="vis-tag">v2.0.0</text>
           </view>
           <view class="set-row" style="border-bottom: none">
             <view style="flex: 1">
-              <view style="font-size: 28rpx; font-weight: 700; color: #1a1410">用户协议 · 隐私政策</view>
-              <view style="font-size: 24rpx; color: #6b625b; margin-top: 6rpx">不录音不保存音频 · 文本可删</view>
+              <view style="font-size: 28rpx; font-weight: 700; color: #1a1a2e">用户协议 · 隐私政策</view>
+              <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 6rpx">不录音不保存音频 · 文本可删</view>
             </view>
             <SvgIcon name="icons/chevron-gray.svg" :size="18" />
           </view>
@@ -389,15 +389,15 @@ function doLogout() {
         <!-- 当前套餐 -->
         <view class="card" style="padding: 30rpx 32rpx; margin-bottom: 20rpx; background: linear-gradient(135deg, #fff3ed, #ffe8de)">
           <view style="display: flex; align-items: center; justify-content: space-between">
-            <text style="font-size: 32rpx; font-weight: 800; color: #1a1410">当前：免费体验版</text>
+            <text style="font-size: 32rpx; font-weight: 800; color: #1a1a2e">当前：免费体验版</text>
             <text style="background: #f56a44; color: #fff; padding: 6rpx 18rpx; border-radius: 18rpx; font-size: 20rpx; font-weight: 700">含 1 次完整就诊协同</text>
           </view>
-          <view style="font-size: 24rpx; color: #6b625b; margin-top: 14rpx; line-height: 1.6">就诊卡 · 30 分钟转写 · 家属协同 · 摘要及待办</view>
+          <view style="font-size: 24rpx; color: #5c5c6d; margin-top: 14rpx; line-height: 1.6">就诊卡 · 30 分钟转写 · 家属协同 · 摘要及待办</view>
         </view>
 
         <!-- 四档 -->
         <view class="card" style="padding: 30rpx 32rpx; margin-bottom: 20rpx">
-          <view style="font-size: 26rpx; font-weight: 800; color: #1a1410; margin-bottom: 22rpx">升级会员，家人就医全程有人帮</view>
+          <view style="font-size: 26rpx; font-weight: 800; color: #1a1a2e; margin-bottom: 22rpx">升级会员，家人就医全程有人帮</view>
           <view
             v-for="(p, i) in plans"
             :key="p.id"
@@ -411,11 +411,11 @@ function doLogout() {
             @click="pickPlan(p)"
           >
             <view style="flex: 1; min-width: 0">
-              <text style="font-size: 26rpx; font-weight: 800; color: #1a1410">{{ p.name }}</text>
-              <view style="font-size: 22rpx; color: #6b625b; margin-top: 4rpx; line-height: 1.55">{{ p.desc }}</view>
+              <text style="font-size: 26rpx; font-weight: 800; color: #1a1a2e">{{ p.name }}</text>
+              <view style="font-size: 22rpx; color: #5c5c6d; margin-top: 4rpx; line-height: 1.55">{{ p.desc }}</view>
             </view>
             <text style="font-size: 32rpx; font-weight: 800; color: #f56a44; flex-shrink: 0">
-              {{ p.price }}<text style="font-size: 20rpx; color: #a79e97; font-weight: 600">{{ p.priceSuffix }}</text>
+              {{ p.price }}<text style="font-size: 20rpx; color: #9a9aab; font-weight: 600">{{ p.priceSuffix }}</text>
             </text>
           </view>
         </view>
@@ -426,7 +426,7 @@ function doLogout() {
         >
           {{ ctaText }}
         </button>
-        <view style="text-align: center; padding: 20rpx 40rpx 28rpx; color: #a79e97; font-size: 20rpx">
+        <view style="text-align: center; padding: 20rpx 40rpx 28rpx; color: #9a9aab; font-size: 20rpx">
           到期前 3 天提醒，不自动扣费 · 可随时取消
         </view>
       </view>
@@ -443,13 +443,13 @@ function doLogout() {
           <view style="width: 72rpx"></view>
         </view>
 
-        <view style="font-size: 24rpx; color: #6b625b; padding: 4rpx 4rpx 18rpx; line-height: 1.6">
+        <view style="font-size: 24rpx; color: #5c5c6d; padding: 4rpx 4rpx 18rpx; line-height: 1.6">
           选一条有问题的记录，告诉我们哪里不对，玉兔会越用越准。
         </view>
 
         <view class="card" style="padding: 26rpx 30rpx; margin-bottom: 18rpx">
-          <view style="font-size: 22rpx; color: #a79e97; margin-bottom: 10rpx">8月15日 · 就诊摘要</view>
-          <view style="font-size: 26rpx; color: #1a1410; line-height: 1.6">
+          <view style="font-size: 22rpx; color: #9a9aab; margin-bottom: 10rpx">8月15日 · 就诊摘要</view>
+          <view style="font-size: 26rpx; color: #1a1a2e; line-height: 1.6">
             记录为「氨氯地平 5mg 每天两次」，实际是每天一次
           </view>
         </view>
@@ -470,14 +470,14 @@ function doLogout() {
           <textarea
             v-model="fbText"
             placeholder="补充说明正确的内容…（选填）"
-            placeholder-style="color: #a79e97"
+            placeholder-style="color: #9a9aab"
             style="width: 100%; margin-top: 22rpx; border: 3rpx solid #e8e2db; border-radius: 22rpx; padding: 20rpx 24rpx; font-size: 24rpx; min-height: 136rpx; background: #faf7f3; box-sizing: border-box"
           />
         </view>
 
         <button
           style="width: 100%; color: #fff; border: none; border-radius: 26rpx; padding: 26rpx; font-size: 28rpx; font-weight: 700"
-          :style="{ background: submitBtn.done ? '#22a06b' : '#f56a44' }"
+          :style="{ background: submitBtn.done ? '#10b981' : '#f56a44' }"
           @click="submitFb"
         >
           {{ submitBtn.done ? '✓ 已收到，我们会尽快核对' : '提交纠正' }}
@@ -518,10 +518,10 @@ function doLogout() {
               />
             </view>
             <view style="flex: 1; min-width: 0">
-              <view style="font-size: 24rpx; font-weight: 700; color: #1a1410">{{ l.action }}</view>
-              <view style="font-size: 22rpx; color: #a79e97; margin-top: 4rpx">{{ l.detail }}</view>
+              <view style="font-size: 24rpx; font-weight: 700; color: #1a1a2e">{{ l.action }}</view>
+              <view style="font-size: 22rpx; color: #9a9aab; margin-top: 4rpx">{{ l.detail }}</view>
             </view>
-            <text style="font-size: 20rpx; color: #a79e97; flex-shrink: 0">{{ l.time }}</text>
+            <text style="font-size: 20rpx; color: #9a9aab; flex-shrink: 0">{{ l.time }}</text>
           </view>
         </view>
       </view>
@@ -549,18 +549,18 @@ function doLogout() {
 
         <view class="card" style="padding: 8rpx 32rpx; margin-bottom: 20rpx">
           <view class="set-row">
-            <text style="flex: 1; font-size: 26rpx; font-weight: 700; color: #1a1410">昵称</text>
-            <input v-model="editName" style="border: none; background: none; text-align: right; font-size: 26rpx; color: #6b625b; width: 240rpx" />
+            <text style="flex: 1; font-size: 26rpx; font-weight: 700; color: #1a1a2e">昵称</text>
+            <input v-model="editName" style="border: none; background: none; text-align: right; font-size: 26rpx; color: #5c5c6d; width: 240rpx" />
           </view>
           <view class="set-row" style="border-bottom: none">
-            <text style="flex: 1; font-size: 26rpx; font-weight: 700; color: #1a1410">与家人的关系</text>
-            <input v-model="editRelation" style="border: none; background: none; text-align: right; font-size: 26rpx; color: #6b625b; width: 280rpx" />
+            <text style="flex: 1; font-size: 26rpx; font-weight: 700; color: #1a1a2e">与家人的关系</text>
+            <input v-model="editRelation" style="border: none; background: none; text-align: right; font-size: 26rpx; color: #5c5c6d; width: 280rpx" />
           </view>
         </view>
 
         <button
           style="width: 100%; color: #fff; border: none; border-radius: 26rpx; padding: 26rpx; font-size: 28rpx; font-weight: 700"
-          :style="{ background: saveBtn.done ? '#22a06b' : '#f56a44' }"
+          :style="{ background: saveBtn.done ? '#10b981' : '#f56a44' }"
           @click="saveProfile"
         >
           {{ saveBtn.done ? '✓ 已保存' : '保存' }}
@@ -580,25 +580,25 @@ function doLogout() {
         </view>
 
         <view class="card" style="padding: 36rpx 32rpx; margin-bottom: 20rpx">
-          <view style="font-size: 24rpx; color: #6b625b; margin-bottom: 24rpx">
+          <view style="font-size: 24rpx; color: #5c5c6d; margin-bottom: 24rpx">
             手机号用于登录、接收家人提醒和紧急联系
           </view>
           <view style="display: flex; gap: 16rpx; align-items: center; border: 3rpx solid #e8e2db; border-radius: 22rpx; padding: 0 24rpx; background: #faf7f3">
-            <text style="font-size: 26rpx; color: #a79e97">+86</text>
+            <text style="font-size: 26rpx; color: #9a9aab">+86</text>
             <input
               :value="profile ? profile.phoneMasked : '138****3800'"
-              style="flex: 1; border: none; background: none; padding: 24rpx 0; font-size: 28rpx; color: #1a1410"
+              style="flex: 1; border: none; background: none; padding: 24rpx 0; font-size: 28rpx; color: #1a1a2e"
             />
           </view>
           <view style="display: flex; gap: 16rpx; margin-top: 22rpx">
             <input
               v-model="fbText"
               placeholder="短信验证码"
-              placeholder-style="color: #a79e97"
+              placeholder-style="color: #9a9aab"
               style="flex: 1; border: 3rpx solid #e8e2db; border-radius: 22rpx; padding: 22rpx 24rpx; font-size: 26rpx; background: #faf7f3"
             />
             <button
-              style="background: #ffede8; color: #f56a44; border: none; border-radius: 22rpx; padding: 0 28rpx; font-size: 24rpx; font-weight: 700; white-space: nowrap"
+              style="background: #fff0eb; color: #f56a44; border: none; border-radius: 22rpx; padding: 0 28rpx; font-size: 24rpx; font-weight: 700; white-space: nowrap"
               @click="sendCode"
             >
               获取验证码

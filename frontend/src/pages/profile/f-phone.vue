@@ -89,7 +89,7 @@ function confirmBind() {
 
 .phone-desc {
   font-size: 24rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-bottom: 24rpx;
   line-height: 1.5;
 }
@@ -105,7 +105,7 @@ function confirmBind() {
 
 .phone-prefix {
   font-size: 26rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-right: 16rpx;
 }
 
@@ -113,7 +113,7 @@ function confirmBind() {
   flex: 1;
   padding: 24rpx 0;
   font-size: 28rpx;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .code-row {
@@ -131,11 +131,11 @@ function confirmBind() {
 }
 
 .code-ph {
-  color: #a79e97;
+  color: #9a9aab;
 }
 
 .code-btn {
-  background: #ffede8;
+  background: #fff0eb;
   color: #ff8c69;
   border: none;
   border-radius: 22rpx;

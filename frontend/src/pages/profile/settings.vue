@@ -204,7 +204,7 @@ function back(): void {
   font-size: 26rpx;
   font-weight: 700;
   color: #e8755a;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   border-radius: 18rpx;
   padding: 10rpx 20rpx;
   flex-shrink: 0;

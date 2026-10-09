@@ -60,12 +60,12 @@ const emit = defineEmits<{
 .title {
   font-size: 32rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .sub {
   font-size: 24rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 12rpx;
   line-height: 1.6;
 }
@@ -92,7 +92,7 @@ const emit = defineEmits<{
 
 .btn-cancel {
   background: #faf7f3;
-  color: #6b625b;
+  color: #5c5c6d;
 }
 
 .btn-logout {

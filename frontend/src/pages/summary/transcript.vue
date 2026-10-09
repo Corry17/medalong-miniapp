@@ -169,7 +169,7 @@ function back(): void {
   box-shadow: 0 4rpx 12rpx rgba(60, 40, 20, 0.06);
 }
 .ts-msg.d .ts-tbub {
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: var(--ink);
   border-bottom-right-radius: 10rpx;
 }

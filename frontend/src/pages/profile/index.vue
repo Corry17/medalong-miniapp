@@ -12,58 +12,58 @@
 
       <view class="me-section">
         <view class="me-item" hover-class="mrow-hover" @click="goFamily">
-          <view class="me-icon">👥</view>
+          <view class="me-icon"><SvgIcon :name="13" color="#FF8C69" /></view>
           <view class="me-content">
             <view class="title">我的家庭</view>
             <view class="desc">查看家庭成员 · 邀请家人朋友</view>
           </view>
-          <text class="me-arrow">›</text>
+          <SvgIcon class="me-arrow" :name="18" color="#D2C8BE" />
         </view>
         <view class="me-item" hover-class="mrow-hover" @click="goMember">
-          <view class="me-icon">💳</view>
+          <view class="me-icon"><SvgIcon :name="19" color="#FF8C69" /></view>
           <view class="me-content">
             <view class="title">会员中心</view>
             <view class="desc">查看套餐 · 升级权益</view>
           </view>
-          <text class="me-arrow">›</text>
+          <SvgIcon class="me-arrow" :name="18" color="#D2C8BE" />
         </view>
         <view class="me-item" hover-class="mrow-hover" @click="goSettings">
-          <view class="me-icon">⚙️</view>
+          <view class="me-icon"><SvgIcon :name="20" color="#FF8C69" /></view>
           <view class="me-content">
             <view class="title">设置</view>
             <view class="desc">隐私 · 通知 · 账户 · 关于</view>
           </view>
-          <text class="me-arrow">›</text>
+          <SvgIcon class="me-arrow" :name="18" color="#D2C8BE" />
         </view>
       </view>
 
       <view class="me-section">
         <view class="me-item" hover-class="mrow-hover" @click="goVisits">
-          <view class="me-icon">📋</view>
+          <view class="me-icon"><SvgIcon :name="21" color="#FF8C69" /></view>
           <view class="me-content">
             <view class="title">就诊记录</view>
             <view class="desc">{{ visitTotal }} 条记录</view>
           </view>
-          <text class="me-arrow">›</text>
+          <SvgIcon class="me-arrow" :name="18" color="#D2C8BE" />
         </view>
         <view class="me-item" hover-class="mrow-hover" @click="goRemind">
-          <view class="me-icon">🔔</view>
+          <view class="me-icon"><SvgIcon :name="22" color="#FF8C69" /></view>
           <view class="me-content">
             <view class="title">我的提醒</view>
             <view class="desc">吃药 · 检查 · 复诊 · 就医前准备</view>
           </view>
-          <text class="me-arrow">›</text>
+          <SvgIcon class="me-arrow" :name="18" color="#D2C8BE" />
         </view>
       </view>
 
       <view class="me-section">
         <view class="me-item" hover-class="mrow-hover" @click="goFeedback">
-          <view class="me-icon">✏️</view>
+          <view class="me-icon"><SvgIcon :name="23" color="#FF8C69" /></view>
           <view class="me-content">
             <view class="title">玉兔AI说得不对？</view>
             <view class="desc">点这里告诉它，一键纠正 · 说一句也行</view>
           </view>
-          <text class="me-arrow">›</text>
+          <SvgIcon class="me-arrow" :name="18" color="#D2C8BE" />
         </view>
       </view>
 
@@ -272,8 +272,8 @@ function goFamily(): void {
   flex-shrink: 0;
 }
 .me-icon .svg-ic {
-  width: 36rpx;
-  height: 36rpx;
+  width: 44rpx;
+  height: 44rpx;
 }
 .me2-row-name {
   flex: 1;
@@ -385,7 +385,6 @@ function goFamily(): void {
   flex-shrink: 0;
   background: linear-gradient(135deg, #fff1eb, #ffe7dd);
   box-shadow: inset 0 0 0 2rpx #fce0d3;
-  font-size: 40rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -412,10 +411,10 @@ function goFamily(): void {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.me-arrow {
-  color: #d2c8be;
-  font-size: 40rpx;
-  font-weight: 300;
+/* 提高一级选择器权重，压过 SvgIcon 组件自带的 .svg-ic 默认 40rpx */
+.me-item .me-arrow {
+  width: 36rpx;
+  height: 36rpx;
   flex-shrink: 0;
 }
 </style>

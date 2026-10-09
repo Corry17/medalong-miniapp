@@ -3,10 +3,10 @@
     <view class="wxg-nav"><text class="nt">加入成功</text></view>
     <scroll-view class="wxg-body" scroll-y>
       <view class="succ">
-        <view class="succic">✓</view>
+        <view class="succic"><SvgIcon :name="4" color="#FF8C69" /></view>
         <view class="succ-h2">您已成功加入</view>
         <view class="succ-p">已加入 李小明 的家庭<text class="br"></text>「李家健康」</view>
-        <view class="familychip">👥 家庭成员 · 共 3 人</view>
+        <view class="familychip"><SvgIcon :name="7" color="#FF8C69" /><text>家庭成员 · 共 3 人</text></view>
         <view class="succ-actions">
           <view class="sbtn fill" hover-class="tap-dim" @click="enterFamily">查看家庭成员</view>
           <view class="sbtn ghost" hover-class="tap-dim" @click="enterHome">直接进入首页</view>
@@ -18,6 +18,8 @@
 </template>
 
 <script setup lang="ts">
+import SvgIcon from '@/components/SvgIcon.vue'
+
 function enterFamily(): void {
   uni.reLaunch({ url: '/pages/family/index' })
 }
@@ -59,14 +61,15 @@ function enterHome(): void {
   width: 200rpx;
   height: 200rpx;
   border-radius: 50%;
-  background: var(--coral-bg, #ffede8);
-  color: var(--coral, #ff8c69);
-  font-size: 100rpx;
-  font-weight: 300;
+  background: var(--coral-bg, #fff0eb);
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 44rpx;
+}
+.succic .svg-ic {
+  width: 96rpx;
+  height: 96rpx;
 }
 .succ-h2 {
   font-size: 44rpx;
@@ -90,6 +93,14 @@ function enterHome(): void {
   padding: 16rpx 32rpx;
   font-size: 26rpx;
   color: var(--ink2);
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.familychip .svg-ic {
+  width: 34rpx;
+  height: 34rpx;
+  flex-shrink: 0;
 }
 .succ-actions {
   width: 100%;

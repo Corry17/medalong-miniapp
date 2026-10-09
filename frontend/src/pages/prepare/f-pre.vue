@@ -104,8 +104,8 @@ function onSupplemented() {
       >
         <text style="font-size: 34rpx; flex-shrink: 0">🕐</text>
         <view style="font-size: 24rpx; line-height: 1.45">
-          <text style="font-weight: 700; color: #1a1410">明早 09:30 老年医学科复诊</text>
-          <text style="color: #6b625b"> · 张明主任。玉兔AI正和妈妈语音整理主诉，您可补充观察。</text>
+          <text style="font-weight: 700; color: #1a1a2e">明早 09:30 老年医学科复诊</text>
+          <text style="color: #5c5c6d"> · 张明主任。玉兔AI正和妈妈语音整理主诉，您可补充观察。</text>
         </view>
       </view>
 
@@ -131,8 +131,8 @@ function onSupplemented() {
       <view class="fp-card" style="padding: 8rpx 8rpx 12rpx">
         <view style="display: flex; align-items: center; gap: 14rpx; padding: 22rpx 20rpx 14rpx">
           <text style="font-size: 30rpx">👥</text>
-          <text style="font-size: 28rpx; font-weight: 800; color: #1a1410">勾选您观察到的情况</text>
-          <text style="margin-left: auto; font-size: 22rpx; font-weight: 700; color: #a79e97">
+          <text style="font-size: 28rpx; font-weight: 800; color: #1a1a2e">勾选您观察到的情况</text>
+          <text style="margin-left: auto; font-size: 22rpx; font-weight: 700; color: #9a9aab">
             {{ countText }}
           </text>
         </view>
@@ -161,7 +161,7 @@ function onSupplemented() {
               border-radius: 20rpx;
               padding: 20rpx 26rpx;
               font-size: 24rpx;
-              color: #1a1410;
+              color: #1a1a2e;
             "
           />
         </view>
@@ -246,7 +246,7 @@ function onSupplemented() {
   align-items: center;
   justify-content: center;
   font-size: 44rpx;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .back-hover {
   opacity: 0.6;
@@ -254,7 +254,7 @@ function onSupplemented() {
 .fp-title {
   font-size: 30rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .fp-scroll {
   flex: 1;
@@ -270,7 +270,7 @@ function onSupplemented() {
 .fp-cardhead {
   font-size: 28rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
   display: flex;
   align-items: center;
   gap: 12rpx;

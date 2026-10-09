@@ -167,7 +167,7 @@ function back(): void {
   width: 44rpx;
   height: 44rpx;
   border-radius: 50%;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: #e8755a;
   font-size: 24rpx;
   display: flex;
@@ -210,7 +210,7 @@ function back(): void {
   width: 72rpx;
   height: 72rpx;
   border-radius: 22rpx;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   font-size: 34rpx;
   display: flex;
   align-items: center;

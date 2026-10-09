@@ -344,7 +344,7 @@ function confirmShare(): void {
   width: 50rpx;
   height: 50rpx;
   border-radius: 50%;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: #e8755a;
   font-size: 26rpx;
   font-weight: 900;
@@ -369,7 +369,7 @@ function confirmShare(): void {
   flex-shrink: 0;
 }
 .sm-tag.coral {
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: #e8755a;
 }
 .sm-tag.green {
@@ -557,13 +557,13 @@ function confirmShare(): void {
   align-items: center;
   gap: 24rpx;
   padding: 22rpx 4rpx;
-  border-bottom: 2rpx solid #f0e9e2;
+  border-bottom: 2rpx solid #ffe0d6;
 }
 .sm-fava {
   width: 80rpx;
   height: 80rpx;
   border-radius: 20rpx;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: var(--coral, #ff8c69);
   font-size: 30rpx;
   font-weight: 800;

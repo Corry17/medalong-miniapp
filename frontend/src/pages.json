@@ -335,10 +335,12 @@
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "安诊同行",
     "navigationBarBackgroundColor": "#FAF7F3",
-    "backgroundColor": "#FAF7F3"
+    "backgroundColor": "#FAF7F3",
+    "rpxCalcMaxDeviceWidth": 430,
+    "rpxCalcBaseDeviceWidth": 430
   },
   "tabBar": {
-    "color": "#A79E97",
+    "color": "#9A9AAB",
     "selectedColor": "#F56A44",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",

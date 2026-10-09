@@ -132,7 +132,7 @@ function back(): void {
   height: 176rpx;
   border-radius: 50%;
   border: 4rpx solid #ffd6cc;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: #e8755a;
 }
 .fb-mic.rec {

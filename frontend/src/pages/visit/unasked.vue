@@ -171,13 +171,13 @@ function goGen(): void {
   font-size: 26rpx;
   padding: 12rpx 26rpx;
   border-radius: 30rpx;
-  border: 3rpx solid var(--border, #f0e9e2);
+  border: 3rpx solid var(--border, #ffe0d6);
   background: var(--warm);
   color: var(--ink2);
 }
 .un-ei-chip.on {
   border-color: var(--coral, #ff8c69);
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: #e8755a;
   font-weight: 700;
 }
@@ -192,7 +192,7 @@ function goGen(): void {
   font-size: 26rpx;
   padding: 16rpx 24rpx;
   border-radius: 22rpx;
-  border: 3rpx solid var(--border, #f0e9e2);
+  border: 3rpx solid var(--border, #ffe0d6);
   background: var(--warm);
   color: var(--ink);
 }
@@ -245,7 +245,7 @@ function goGen(): void {
   border-radius: 12rpx;
 }
 .un-tag.coral {
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: #e8755a;
 }
 .un-tag.gray {

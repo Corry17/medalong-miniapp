@@ -6,7 +6,7 @@
       <!-- 共享总开关卡 -->
       <view class="card">
         <view class="fam-head">
-          <view class="ui-ic ic-box">👥</view>
+          <view class="ui-ic ic-box"><SvgIcon :name="13" color="#FF8C69" /></view>
           <view class="fh-info">
             <view class="fh-name">{{ primaryFamily ? primaryFamily.name : '我的家庭' }}（您是家长）</view>
             <view class="fh-sub">已绑定 <text class="b">{{ families.length }}</text> 位家人 · 1 个邀请待处理</view>
@@ -67,7 +67,7 @@
 
       <!-- 邀请入口 -->
       <view class="card invite-entry" hover-class="tap-dim" @click="inviteEntry">
-        <view class="ui-ic ic-box ic-gray">👤</view>
+        <view class="ui-ic ic-box ic-gray"><SvgIcon :name="14" color="#B2ABA0" /></view>
         <view class="ie-info">
           <view class="ie-title">邀请其他家人</view>
           <view class="ie-sub">微信发卡片，点开就绑定，不用下载</view>
@@ -220,6 +220,7 @@
 import { ref, computed } from 'vue'
 import AppTabBar from '@/components/AppTabBar.vue'
 import GlobalToast from '@/components/GlobalToast.vue'
+import SvgIcon from '@/components/SvgIcon.vue'
 import { store } from '@/store/patient'
 import { toast } from '@/utils/toast'
 import type { Family } from '@/types/patient'
@@ -758,7 +759,7 @@ function joinByLink(): void {
 }
 .badge-green {
   background: #ecfdf5;
-  color: #22a06b;
+  color: #10b981;
 }
 .badge-orange {
   background: #fff3e0;
@@ -814,7 +815,7 @@ function joinByLink(): void {
   width: 92rpx;
   height: 92rpx;
   border-radius: 50%;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -898,7 +899,7 @@ function joinByLink(): void {
   min-width: 160rpx;
   padding: 18rpx 24rpx;
   border-radius: 48rpx;
-  border: 4rpx solid var(--border, #f0e9e2);
+  border: 4rpx solid var(--border, #ffe0d6);
   background: #f2efea;
   color: var(--ink3);
   font-size: 30rpx;
@@ -918,7 +919,7 @@ function joinByLink(): void {
 }
 .pm-pill.pm-none {
   background: #f2efea;
-  border-color: var(--border, #f0e9e2);
+  border-color: var(--border, #ffe0d6);
   color: var(--ink3);
 }
 .toggle {
@@ -963,9 +964,11 @@ function joinByLink(): void {
   width: 88rpx;
   height: 88rpx;
   border-radius: 24rpx;
-  background: var(--coral-bg, #ffede8);
-  color: var(--coral, #ff8c69);
-  font-size: 40rpx;
+  background: var(--coral-bg, #fff0eb);
+}
+.ic-box .svg-ic {
+  width: 44rpx;
+  height: 44rpx;
 }
 .ic-gray {
   background: #f0ece6;
@@ -987,7 +990,7 @@ function joinByLink(): void {
 }
 .ie-btn {
   flex-shrink: 0;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: var(--coral, #ff8c69);
   font-size: 30rpx;
   font-weight: 700;
@@ -1030,7 +1033,7 @@ function joinByLink(): void {
 .fm-add-mini {
   flex-shrink: 0;
   border: 3rpx solid var(--coral, #ff8c69);
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: #e8755a;
   font-size: 28rpx;
   font-weight: 800;
@@ -1079,7 +1082,8 @@ function joinByLink(): void {
   }
 }
 .fm-card {
-  width: 100%;
+  /* 上方已声明 margin:12rpx 32rpx，width:100% 会导致横向溢出 */
+  width: auto;
   background: #fff;
   border: 3rpx solid #f3eee8;
   border-radius: 36rpx;
@@ -1110,7 +1114,7 @@ function joinByLink(): void {
   width: 96rpx;
   height: 96rpx;
   border-radius: 28rpx;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: #e8755a;
   display: flex;
   align-items: center;
@@ -1200,13 +1204,13 @@ function joinByLink(): void {
   color: var(--ink3);
 }
 .fm-c-status.islive {
-  color: #22a06b;
+  color: #10b981;
 }
 .fm-dot-live {
   width: 16rpx;
   height: 16rpx;
   border-radius: 50%;
-  background: #22a06b;
+  background: #10b981;
   animation: fmPulse 1.3s infinite;
 }
 .fm-c-sline {
@@ -1239,9 +1243,10 @@ function joinByLink(): void {
   font-weight: 300;
 }
 .fm-add {
-  width: 100%;
+  /* 上方已有 margin:20rpx 32rpx，width:100% 会横向溢出 */
+  width: auto;
   border: 4rpx dashed #ffd6cc;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   border-radius: 32rpx;
   padding: 34rpx;
   font-size: 31rpx;

@@ -116,7 +116,7 @@ export const mockArchiveRows: ArchiveRow[] = [
   },
   {
     id: 'a2',
-    iconBg: '#FFEDE8',
+    iconBg: '#FFF0EB',
     iconColor: '#FF8C69',
     title: '吃药 / 复诊提醒',
     sub: '漏确认自动升级通知家人',
@@ -126,7 +126,7 @@ export const mockArchiveRows: ArchiveRow[] = [
   {
     id: 'a3',
     iconBg: '#F2EFEA',
-    iconColor: '#A79E97',
+    iconColor: '#9A9AAB',
     title: '历史就诊归档',
     sub: '全部科室 · 按时间线查看',
     target: 'summary',
@@ -196,7 +196,7 @@ export const mockSummaryMedications: SummaryMedication[] = [
     usage: '每天早上 1 次，每次 1 片',
     status: 'ok',
     statusText: '已设提醒',
-    iconBg: '#FFEDE8',
+    iconBg: '#FFF0EB',
     iconColor: '#FF8C69',
   },
   {
@@ -206,7 +206,7 @@ export const mockSummaryMedications: SummaryMedication[] = [
     status: 'stop',
     statusText: '停用',
     iconBg: '#F2EFEA',
-    iconColor: '#A79E97',
+    iconColor: '#9A9AAB',
   },
 ]
 
@@ -311,7 +311,7 @@ export const mockFamilyDetail: FamilyDetailData = {
       id: 'd1',
       title: '我的家人',
       sub: '王秀兰等 3 位家庭成员',
-      iconBg: '#FFEDE8',
+      iconBg: '#FFF0EB',
       iconColor: '#FF8C69',
     },
     {
@@ -326,7 +326,7 @@ export const mockFamilyDetail: FamilyDetailData = {
       title: '家庭健康档案',
       sub: '按家庭成员区分',
       iconBg: '#E8F8F1',
-      iconColor: '#22A06B',
+      iconColor: '#10B981',
     },
   ],
 }
@@ -378,7 +378,7 @@ export const mockLogEntries: LogEntry[] = [
     action: '王秀兰 确认了吃药',
     detail: '氨氯地平 · 今早那次',
     time: '08:12',
-    dotBg: '#FFEDE8',
+    dotBg: '#FFF0EB',
     dotColor: '#FF8C69',
   },
   {
@@ -403,7 +403,7 @@ export const mockLogEntries: LogEntry[] = [
     detail: '家属成员',
     time: '8/10',
     dotBg: '#E8F8F1',
-    dotColor: '#22A06B',
+    dotColor: '#10B981',
   },
 ]
 
@@ -415,7 +415,7 @@ export const mockNotifications: AppNotification[] = [
     sub: '王秀兰 · 老年医学科 09:30，就诊前一起把要说的整理好',
     time: '刚刚',
     dot: true,
-    iconBg: '#FFEDE8',
+    iconBg: '#FFF0EB',
     iconColor: '#FF8C69',
     target: 'pre',
   },
@@ -426,7 +426,7 @@ export const mockNotifications: AppNotification[] = [
     time: '12 分钟前',
     dot: true,
     iconBg: '#E8F8F1',
-    iconColor: '#22A06B',
+    iconColor: '#10B981',
     target: 'remote',
   },
   {

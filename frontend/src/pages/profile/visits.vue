@@ -117,7 +117,7 @@ function back(): void {
   width: 104rpx;
   flex-shrink: 0;
   text-align: center;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   border-radius: 26rpx;
   padding: 18rpx 8rpx;
 }

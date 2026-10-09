@@ -126,12 +126,12 @@ function goReminds() {
 .sum-head-dept {
   font-size: 34rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .sum-head-sub {
   font-size: 24rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 8rpx;
 }
 
@@ -149,7 +149,7 @@ function goReminds() {
 }
 
 .sum-tag-coral {
-  background: #ffede8;
+  background: #fff0eb;
   color: #ff8c69;
 }
 
@@ -164,7 +164,7 @@ function goReminds() {
   gap: 14rpx;
   font-size: 26rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
   margin-bottom: 18rpx;
 }
 
@@ -175,7 +175,7 @@ function goReminds() {
 
 .sum-say {
   font-size: 26rpx;
-  color: #1a1410;
+  color: #1a1a2e;
   line-height: 1.7;
 
   .b {
@@ -191,7 +191,7 @@ function goReminds() {
 }
 
 .sum-medrow-bd {
-  border-bottom: 2rpx solid #f0e9e2;
+  border-bottom: 2rpx solid #ffe0d6;
 }
 
 .sum-medrow:last-child {
@@ -209,7 +209,7 @@ function goReminds() {
 }
 
 .sum-med-ic-coral {
-  background: #ffede8;
+  background: #fff0eb;
 }
 
 .sum-med-ic-gray {
@@ -229,12 +229,12 @@ function goReminds() {
 .sum-med-name {
   font-size: 26rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .sum-med-sub {
   font-size: 22rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 4rpx;
 }
 
@@ -247,7 +247,7 @@ function goReminds() {
 
 .sum-badge-green {
   background: #e8f8f1;
-  color: #22a06b;
+  color: #10b981;
 }
 
 .sum-badge-red {
@@ -258,12 +258,12 @@ function goReminds() {
 .sum-next-date {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .sum-next-sub {
   font-size: 22rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 6rpx;
 }
 
@@ -300,7 +300,7 @@ function goReminds() {
 .sum-foot {
   text-align: center;
   padding: 12rpx 40rpx 32rpx;
-  color: #a79e97;
+  color: #9a9aab;
   font-size: 22rpx;
   line-height: 1.5;
 }

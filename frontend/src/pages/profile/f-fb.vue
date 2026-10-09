@@ -99,7 +99,7 @@ function submit() {
 
 .fb-lead {
   font-size: 24rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   padding: 4rpx 4rpx 18rpx;
   line-height: 1.6;
 }
@@ -113,13 +113,13 @@ function submit() {
 
 .fb-record-date {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-bottom: 10rpx;
 }
 
 .fb-record-txt {
   font-size: 26rpx;
-  color: #1a1410;
+  color: #1a1a2e;
   line-height: 1.6;
 }
 
@@ -133,7 +133,7 @@ function submit() {
 .fb-type-h {
   font-size: 26rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
   margin-bottom: 20rpx;
 }
 
@@ -159,7 +159,7 @@ function submit() {
 }
 
 .fb-chip.on {
-  background: #ffede8;
+  background: #fff0eb;
   color: #ff8c69;
   border-color: #ff8c69;
 }
@@ -177,7 +177,7 @@ function submit() {
 }
 
 .fb-textarea-ph {
-  color: #a79e97;
+  color: #9a9aab;
 }
 
 .fb-submit {
@@ -196,6 +196,6 @@ function submit() {
 }
 
 .fb-submit-done {
-  background: #22a06b;
+  background: #10b981;
 }
 </style>

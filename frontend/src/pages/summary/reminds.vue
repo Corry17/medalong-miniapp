@@ -105,7 +105,7 @@ function confirmEaten() {
 .rm-date {
   font-size: 22rpx;
   font-weight: 700;
-  color: #a79e97;
+  color: #9a9aab;
   padding: 4rpx 4rpx 14rpx;
 }
 
@@ -141,7 +141,7 @@ function confirmEaten() {
 }
 
 .rm-ic-coral {
-  background: #ffede8;
+  background: #fff0eb;
 }
 
 .rm-ic-amber {
@@ -161,12 +161,12 @@ function confirmEaten() {
 .rm-name {
   font-size: 26rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .rm-sub {
   font-size: 22rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 4rpx;
 }
 
@@ -204,7 +204,7 @@ function confirmEaten() {
   margin-top: 20rpx;
   font-size: 24rpx;
   font-weight: 700;
-  color: #22a06b;
+  color: #10b981;
 }
 
 .rm-note {
@@ -226,7 +226,7 @@ function confirmEaten() {
 
 .rm-note-txt {
   font-size: 22rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   line-height: 1.6;
 }
 </style>

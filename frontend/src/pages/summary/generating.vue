@@ -62,7 +62,7 @@ onUnload(() => {
   width: 192rpx;
   height: 192rpx;
   border-radius: 50%;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   display: flex;
   align-items: center;
   justify-content: center;

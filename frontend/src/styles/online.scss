@@ -14,7 +14,7 @@
 .brand-name {
   font-size: 36rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .bell-btn {
   position: relative;
@@ -243,11 +243,11 @@
 .fp-name {
   font-size: 28rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .fp-sub {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 4rpx;
 }
 
@@ -314,7 +314,7 @@
 }
 .stage-index.is-green {
   background: #e8f8f1;
-  color: #22a06b;
+  color: #10b981;
 }
 .stage-index.is-yellow {
   background: #fff3d6;
@@ -323,11 +323,11 @@
 .stage-title {
   font-size: 28rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .stage-desc {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 2rpx;
 }
 
@@ -343,19 +343,19 @@
 .vc-t {
   font-size: 26rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .vc-tag {
   display: inline-block;
   margin-top: 6rpx;
   font-size: 18rpx;
-  color: #22a06b;
+  color: #10b981;
   background: #e8f8f1;
   border-radius: 8rpx;
   padding: 2rpx 10rpx;
 }
 .vc-tag.is-ink {
-  color: #a79e97;
+  color: #9a9aab;
   background: #f2efea;
 }
 .vc-body {
@@ -365,11 +365,11 @@
 .vc-title {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .vc-sub {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 4rpx;
 }
 .vc-go {
@@ -414,11 +414,11 @@
 .ar-title {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .ar-sub {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 4rpx;
 }
 .ar-badge {
@@ -456,7 +456,7 @@
 .subview-title {
   font-size: 34rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 /* ================= 远程陪伴视图 ================= */
@@ -487,11 +487,11 @@
 .rc-name {
   font-size: 28rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .rc-sub {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 2rpx;
 }
 .rc-live {
@@ -500,7 +500,7 @@
   padding: 0 18rpx;
   border-radius: 26rpx;
   background: #e8f8f1;
-  color: #22a06b;
+  color: #10b981;
   font-size: 22rpx;
   font-weight: 700;
   display: flex;
@@ -511,7 +511,7 @@
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
-  background: #22a06b;
+  background: #10b981;
 }
 
 .rc-note {
@@ -568,11 +568,11 @@
 .speaker-name {
   font-size: 22rpx;
   font-weight: 700;
-  color: #6b625b;
+  color: #5c5c6d;
 }
 .voice-pill {
   font-size: 18rpx;
-  color: #a79e97;
+  color: #9a9aab;
   background: #f2efea;
   border-radius: 8rpx;
   padding: 2rpx 10rpx;
@@ -584,7 +584,7 @@
   border-radius: 24rpx;
   background: #fff;
   font-size: 26rpx;
-  color: #1a1410;
+  color: #1a1a2e;
   line-height: 1.6;
 }
 .bubble.is-whisper {
@@ -598,7 +598,7 @@
 .bubble-head {
   font-size: 20rpx;
   font-weight: 700;
-  color: #a79e97;
+  color: #9a9aab;
   margin-bottom: 8rpx;
 }
 
@@ -618,7 +618,7 @@
   max-height: 160rpx;
   padding: 14rpx 20rpx;
   font-size: 26rpx;
-  color: #1a1410;
+  color: #1a1a2e;
   line-height: 1.5;
 }
 .rc-send-btn {
@@ -638,7 +638,7 @@
   justify-content: center;
   gap: 8rpx;
   font-size: 20rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-bottom: 12rpx;
 }
 
@@ -649,12 +649,12 @@
 .pre-h {
   font-size: 28rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
   margin-bottom: 12rpx;
 }
 .said-complaint {
   font-size: 26rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   line-height: 1.7;
 }
 .suggest-box {
@@ -670,7 +670,7 @@
 }
 .suggest-line {
   font-size: 24rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   line-height: 1.7;
 }
 
@@ -680,7 +680,7 @@
 .obs-title {
   font-size: 26rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
   margin-bottom: 14rpx;
 }
 .obs-grid {
@@ -696,7 +696,7 @@
   border-radius: 32rpx;
   background: #fff;
   font-size: 24rpx;
-  color: #6b625b;
+  color: #5c5c6d;
 }
 .obs-chip.is-picked {
   background: #ffe6dd;
@@ -705,7 +705,7 @@
 }
 .obs-val {
   font-size: 20rpx;
-  color: #a79e97;
+  color: #9a9aab;
 }
 .obs-chip.is-picked .obs-val {
   color: #d98a6c;
@@ -728,7 +728,7 @@
 .summary-sec-h {
   font-size: 28rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
   margin-bottom: 14rpx;
 }
 .med-list {
@@ -757,11 +757,11 @@
 .med-name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .med-usage {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 4rpx;
   line-height: 1.5;
 }
@@ -775,15 +775,15 @@
   display: flex;
   align-items: center;
   background: #e8f8f1;
-  color: #22a06b;
+  color: #10b981;
 }
 .med-status.is-stop {
   background: #f2efea;
-  color: #a79e97;
+  color: #9a9aab;
 }
 .plan-text {
   font-size: 26rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   line-height: 1.7;
 }
 
@@ -812,11 +812,11 @@
 .remind-title {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .remind-sub {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 6rpx;
   line-height: 1.5;
 }
@@ -838,11 +838,11 @@
 }
 .remind-btn.is-gray {
   background: #f2efea;
-  color: #6b625b;
+  color: #5c5c6d;
 }
 .remind-btn.is-done {
   background: #e8f8f1;
-  color: #22a06b;
+  color: #10b981;
 }
 
 /* ================= 家庭视图 ================= */
@@ -874,11 +874,11 @@
 .fc-name {
   font-size: 30rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .fc-sub {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 4rpx;
 }
 .fc-members {
@@ -904,7 +904,7 @@
 .fc-current {
   margin-top: 12rpx;
   font-size: 20rpx;
-  color: #22a06b;
+  color: #10b981;
   font-weight: 700;
 }
 
@@ -916,7 +916,7 @@
   height: 96rpx;
   border-radius: 28rpx;
   border: 3rpx dashed #d8d2cc;
-  color: #6b625b;
+  color: #5c5c6d;
   font-size: 26rpx;
   font-weight: 700;
   margin-top: 24rpx;
@@ -943,11 +943,11 @@
 .fd-mem-name {
   font-size: 24rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .fd-mem-role {
   font-size: 20rpx;
-  color: #a79e97;
+  color: #9a9aab;
 }
 .fd-visit-list {
   display: flex;
@@ -967,7 +967,7 @@
   flex-shrink: 0;
   font-size: 26rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .fd-v-body {
   flex: 1;
@@ -981,7 +981,7 @@
 .fd-v-name {
   font-size: 26rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .fd-v-status {
   font-size: 18rpx;
@@ -992,16 +992,16 @@
 }
 .fd-v-status.is-gray {
   background: #f2efea;
-  color: #a79e97;
+  color: #9a9aab;
 }
 .fd-v-dept {
   font-size: 22rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 4rpx;
 }
 .fd-v-desc {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 4rpx;
   line-height: 1.5;
 }
@@ -1031,11 +1031,11 @@
 .fd-data-title {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .fd-data-sub {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 4rpx;
 }
 
@@ -1076,7 +1076,7 @@
 .nick {
   font-size: 34rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .plan-tag {
   font-size: 18rpx;
@@ -1097,7 +1097,7 @@
 }
 .profile-sub {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 8rpx;
 }
 .upgrade-btn {
@@ -1117,7 +1117,7 @@
 .up-right {
   margin-left: auto;
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
 }
 
 .role-row {
@@ -1136,17 +1136,17 @@
   justify-content: center;
 }
 .role-on {
-  background: #1a1410;
+  background: #1a1a2e;
   color: #fff;
 }
 .role-off {
   background: #fff;
-  color: #6b625b;
+  color: #5c5c6d;
 }
 
 .group-title {
   font-size: 24rpx;
-  color: #a79e97;
+  color: #9a9aab;
   font-weight: 700;
   margin: 8rpx 4rpx 16rpx;
 }
@@ -1184,11 +1184,11 @@
 .list-name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .list-sub {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 4rpx;
 }
 
@@ -1238,7 +1238,7 @@
   flex: 1;
   font-size: 32rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .sheet-close {
   width: 56rpx;
@@ -1292,11 +1292,11 @@
 .plan-name {
   font-size: 28rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .plan-desc {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 6rpx;
   line-height: 1.5;
 }
@@ -1309,7 +1309,7 @@
 .plan-price small {
   font-size: 20rpx;
   font-weight: 400;
-  color: #a79e97;
+  color: #9a9aab;
 }
 .sheet-primary-btn {
   margin-top: 28rpx;
@@ -1354,17 +1354,17 @@
 .log-action {
   font-size: 26rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .log-detail {
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   margin-top: 4rpx;
 }
 .log-time {
   flex-shrink: 0;
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
 }
 
 /* 反馈 */
@@ -1379,7 +1379,7 @@
   border-radius: 32rpx;
   background: #faf7f3;
   font-size: 24rpx;
-  color: #6b625b;
+  color: #5c5c6d;
 }
 .fb-type-chip.is-sel {
   background: #ffe6dd;
@@ -1393,7 +1393,7 @@
   background: #faf7f3;
   padding: 24rpx;
   font-size: 26rpx;
-  color: #1a1410;
+  color: #1a1a2e;
   box-sizing: border-box;
 }
 
@@ -1410,7 +1410,7 @@
 }
 .edit-label {
   font-size: 24rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   font-weight: 700;
 }
 .edit-input {
@@ -1419,13 +1419,13 @@
   background: #faf7f3;
   padding: 0 24rpx;
   font-size: 28rpx;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 /* 手机号换绑 */
 .phone-tip {
   font-size: 24rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   line-height: 1.6;
   margin-bottom: 24rpx;
 }
@@ -1488,7 +1488,7 @@
 .notif-head-title {
   font-size: 32rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 .notif-readall {
   margin-left: auto;
@@ -1498,7 +1498,7 @@
 }
 .notif-tip {
   font-size: 23rpx;
-  color: #a79e97;
+  color: #9a9aab;
   padding: 8rpx 0 16rpx;
   line-height: 1.5;
 }
@@ -1510,7 +1510,7 @@
   align-items: center;
   gap: 24rpx;
   padding: 26rpx 8rpx;
-  border-bottom: 2rpx solid #f0e9e2;
+  border-bottom: 2rpx solid #ffe0d6;
 }
 .notif-row:last-child {
   border-bottom: none;
@@ -1531,7 +1531,7 @@
 .notif-title {
   font-size: 28rpx;
   font-weight: 800;
-  color: #1a1410;
+  color: #1a1a2e;
   display: flex;
   align-items: center;
   gap: 12rpx;
@@ -1545,13 +1545,13 @@
 }
 .notif-sub {
   font-size: 23rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 6rpx;
   line-height: 1.5;
 }
 .notif-time {
   font-size: 20rpx;
-  color: #a79e97;
+  color: #9a9aab;
   flex-shrink: 0;
   align-self: flex-start;
   margin-top: 4rpx;
@@ -1562,7 +1562,7 @@
   padding: 26rpx;
   border-radius: 26rpx;
   background: #faf7f3;
-  color: #6b625b;
+  color: #5c5c6d;
   font-size: 30rpx;
   font-weight: 700;
   text-align: center;

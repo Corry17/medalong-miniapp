@@ -18,9 +18,6 @@
   "h5": {
     "router": {
       "base": "/"
-    },
-    "rpxCalcMaxDeviceWidth": 430,
-    "rpxCalcBaseDeviceWidth": 375,
-    "rpxCalcIncludeWidth": 750
+    }
   }
 }

@@ -149,7 +149,7 @@ function goHistory(): void {
   width: 14rpx;
   height: 14rpx;
   border-radius: 50%;
-  background: #22a06b;
+  background: #10b981;
 }
 .fl-btn {
   display: flex;
@@ -191,7 +191,7 @@ function goHistory(): void {
   width: 84rpx;
   height: 84rpx;
   border-radius: 24rpx;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: var(--coral, #ff8c69);
   font-size: 38rpx;
   display: flex;

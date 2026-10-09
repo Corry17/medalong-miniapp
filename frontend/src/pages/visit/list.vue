@@ -8,7 +8,7 @@
           <view class="bz-hello-sub">一次就诊就是一份档案：诊前整理、诊中转写、诊后摘要都在一起；不急着分享也可以，先把病看了。</view>
         </view>
         <view class="bz-newbtn" hover-class="new-hover" @click="openNew">
-          <text class="newbtn-plus">＋</text>
+          <SvgIcon class="newbtn-plus" :name="12" color="#fff" />
           <text>发起新就诊</text>
         </view>
       </view>
@@ -27,7 +27,8 @@
             <text>就诊人：{{ v.self ? '我本人' : v.patientName }}</text>
           </view>
           <view class="bz-vc-fam">
-            <text>🏠 归属家庭：{{ famName(v.familyId) }}（仅此家庭可见） ·</text>
+            <SvgIcon :name="74" color="#2E7D32" />
+            <text>归属家庭：{{ famName(v.familyId) }}（仅此家庭可见） ·</text>
             <text class="bz-perm-link" @click.stop="openPerm(v.id)">谁能看/改 ›</text>
           </view>
           <view class="bz-steps">
@@ -845,9 +846,12 @@ function clone(id: string): void {
   box-shadow: 0 20rpx 44rpx -20rpx rgba(245, 96, 61, 0.6);
 }
 .newbtn-plus {
-  font-size: 42rpx;
   line-height: 1;
   margin-bottom: 4rpx;
+}
+.newbtn-plus.svg-ic {
+  width: 42rpx;
+  height: 42rpx;
 }
 .bz-seclabel {
   font-size: 28rpx;
@@ -871,7 +875,8 @@ function clone(id: string): void {
   font-weight: 600;
 }
 .bz-vcard {
-  width: 100%;
+  /* 上方已声明 margin:10rpx 32rpx，这里再用 width:100% 会横向溢出 18px */
+  width: auto;
   background: #fff;
   border-radius: 36rpx;
   padding: 32rpx;
@@ -922,7 +927,7 @@ function clone(id: string): void {
 }
 .bz-stage.done {
   background: #ecfdf5;
-  color: #22a06b;
+  color: #10b981;
 }
 .bz-vc-meta {
   font-size: 25rpx;
@@ -943,7 +948,7 @@ function clone(id: string): void {
   width: 44rpx;
   height: 44rpx;
   border-radius: 14rpx;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: #e8755a;
   font-size: 24rpx;
   display: flex;
@@ -964,7 +969,19 @@ function clone(id: string): void {
   padding: 8rpx 18rpx;
   margin-top: 18rpx;
 }
+.bz-vc-fam .svg-ic {
+  width: 26rpx;
+  height: 26rpx;
+  flex-shrink: 0;
+}
+/* 原型是整条不换行；rpx 在 430 宽大屏上比原型 px 大约 15%，改为让说明文字换行、链接保持完整 */
+.bz-vc-fam text:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
 .bz-perm-link {
+  flex-shrink: 0;
+  white-space: nowrap;
   color: #e8755a;
 }
 .bz-steps {
@@ -1018,14 +1035,14 @@ function clone(id: string): void {
   display: none;
 }
 .bz-step.done .bz-dot {
-  background: #22a06b;
+  background: #10b981;
   color: #fff;
 }
 .bz-step.done::before {
-  background: #22a06b;
+  background: #10b981;
 }
 .bz-step.done .bz-sl {
-  color: #22a06b;
+  color: #10b981;
 }
 .bz-step.cur .bz-dot {
   background: var(--coral, #ff8c69);
@@ -1075,14 +1092,15 @@ function clone(id: string): void {
   border-radius: 30rpx;
   padding: 26rpx 30rpx;
   margin-bottom: 18rpx;
-  width: 100%;
+  /* 上方已有 margin:6rpx 32rpx，width:100% 会横向溢出 18px */
+  width: auto;
   text-align: left;
 }
 .bz-h-ic {
   width: 84rpx;
   height: 84rpx;
   border-radius: 24rpx;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   color: var(--coral, #ff8c69);
   font-size: 38rpx;
   display: flex;
@@ -1115,7 +1133,7 @@ function clone(id: string): void {
   font-size: 21rpx;
   font-weight: 800;
   color: #e8755a;
-  background: var(--coral-bg, #ffede8);
+  background: var(--coral-bg, #fff0eb);
   border: 2rpx solid #ffd6cc;
   border-radius: 12rpx;
   padding: 4rpx 14rpx;

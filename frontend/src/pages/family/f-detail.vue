@@ -212,7 +212,7 @@ function invite() {
 .fd-section-h {
   font-size: 30rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
   margin-bottom: 24rpx;
 }
 
@@ -245,7 +245,7 @@ function invite() {
 }
 
 .fd-date-gray {
-  color: #a79e97;
+  color: #9a9aab;
 }
 
 .fd-visit-body {
@@ -256,12 +256,12 @@ function invite() {
 .fd-visit-name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .fd-visit-sub {
   font-size: 22rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 4rpx;
 }
 
@@ -272,18 +272,18 @@ function invite() {
 }
 
 .fd-pill-coral {
-  background: #ffede8;
+  background: #fff0eb;
   color: #ff8c69;
 }
 
 .fd-pill-gray {
   background: #f0f0f0;
-  color: #a79e97;
+  color: #9a9aab;
 }
 
 .fd-visit-desc {
   font-size: 22rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   padding-left: 110rpx;
   line-height: 1.5;
 }
@@ -306,7 +306,7 @@ function invite() {
 }
 
 .fd-entry-ic-coral {
-  background: #ffede8;
+  background: #fff0eb;
 }
 
 .fd-entry-ic-blue {
@@ -330,12 +330,12 @@ function invite() {
 .fd-entry-name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1a1410;
+  color: #1a1a2e;
 }
 
 .fd-entry-sub {
   font-size: 22rpx;
-  color: #6b625b;
+  color: #5c5c6d;
   margin-top: 4rpx;
 }
 
@@ -347,7 +347,7 @@ function invite() {
 .fd-foot {
   text-align: center;
   font-size: 22rpx;
-  color: #a79e97;
+  color: #9a9aab;
   padding: 20rpx 0 8rpx;
 }
 </style>
