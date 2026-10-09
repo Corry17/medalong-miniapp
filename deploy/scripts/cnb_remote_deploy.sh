@@ -69,6 +69,23 @@ if docker compose up --help 2>/dev/null | grep -q -- '--pull'; then
     up=(up -d --pull never --remove-orphans)
 fi
 
+# 镜像里应用跑在 uid 10001（appuser），日志目录是宿主机 bind mount。
+# 属主不一致时每条日志都会 PermissionError，Dockerfile 那句注释要求一致但没人保证。
+logs_dir="$ROOT/deploy/logs"
+mkdir -p "$logs_dir"
+if [[ "$(stat -c '%u' "$logs_dir" 2>/dev/null || echo -1)" != "10001" ]]; then
+    echo "==> chown $logs_dir 为 10001:10001"
+    sudo -n chown -R 10001:10001 "$logs_dir" \
+        || echo "==> 跳过 chown（无免密 sudo）：日志可能报 PermissionError"
+fi
+
 echo "==> compose ${up[*]}"
 docker compose -f "$COMPOSE" --env-file "$ENV_FILE" "${up[@]}"
+
+# nginx 只在启动/reload 那一刻解析 upstream 域名。backend 容器被重建换了 IP 之后，
+# nginx 仍按旧地址转发并报 113 Host is unreachable，探活就会被误判成后端挂了。
+# 所以上完之后强制 nginx 重新起一次，让它重新解析。
+echo "==> restart nginx（重新解析 backend 地址）"
+docker compose -f "$COMPOSE" --env-file "$ENV_FILE" restart nginx
+
 bash "$ROOT/deploy/scripts/wait_http.sh" http://127.0.0.1/health "$COMPOSE" "$ENV_FILE"

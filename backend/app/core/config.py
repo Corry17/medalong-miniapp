@@ -39,5 +39,8 @@ class Settings(BaseSettings):
     db_max_overflow: int = 20
     db_echo: bool = False
 
+    # arq 队列。本机 docker-compose 是 redis://redis:6379/0，.env.example 里给的是 127.0.0.1
+    redis_url: str = "redis://127.0.0.1:6379/0"
+
 
 settings = Settings()
