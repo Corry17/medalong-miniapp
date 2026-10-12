@@ -322,6 +322,35 @@
 
 ---
 
+## 还没接上的页面内容（需要后端新增接口）
+
+`src/mock/` 已删空，但**还有一批页面的内容是直接写死在模板里的**——它们当初不在 mock 模块里，
+所以躲过了「删 mock」这一步。下表是逐个页面核出来的缺口，也是这份文档目前**还没定契约**的部分。
+后端按这张表补接口，前端再逐页把字面量换成绑定；在接口到位前，这些页面会一直显示假内容。
+
+判定标准：静态界面文案（如「隐私 · 通知 · 关于」这类菜单描述）**不算数据**，保持写死是对的。
+
+| 页面 | 现在写死的内容 | 需要哪个接口 | 备注 |
+| --- | --- | --- | --- |
+| `summary/index` | 整个页内摘要对象：`digest` / `quote` / `paras` / 医生原话 / 未问问题清单 | `GET /summaries/{visit_id}` | 现有 Visit 只给了 `summary: string[]`，撑不起这个页面 |
+| `summary/transcript` | 转写全文 | `GET /visits/{visit_id}/messages` | 与 WebSocket 的 `subtitle.final` 同源，需要能回看 |
+| `visit/transcribe` | 转写流、已陪伴时长、声纹确认状态 | `GET /visits/{visit_id}/messages` + `GET /visits/{visit_id}/live-state` | 时长和在线态建议走 WS，不要轮询 |
+| `visit/remote` | 家属悄悄话候选、声纹待确认项 | 同上 + `POST /visits/{visit_id}/hints` | |
+| `visit/visit` | 「老年医学科 · 复诊」「今天 09:42 · 张明主任」等就诊信息行 | `GET /visits/{visit_id}` | 单条详情接口，列表接口不返回全部字段 |
+| `prepare/card` | 就诊卡正文与主诉草稿 | `GET /visits/{visit_id}/card` | 对应 `consultation_card` 表 |
+| `prepare/chief` | AI 追问的问答内容 | `GET /visits/{visit_id}/prep-messages` | 对应 `consultation_prep_message` |
+| `profile/remind` | 用药/检查/复诊三类待办的条目与确认态 | `GET /medications/reminders` 已有，但**缺确认态与分组** | 需要补 `status`、`group`、`confirmable` |
+| `profile/history` `profile/visits` `profile/archive` | 历史就诊行、档案卡 | `GET /visits?year=` 或复用 `GET /families/{id}/visits` | 倾向复用，避免多套列表接口 |
+| `family/index` `family/f-detail` | 成员行（「儿子 · 小勇」）、家庭统计 | `GET /families/mine` 已有 members，**统计字段缺** | 需要 `month_visits`、`pending_invitations` |
+| `profile/f-member` | 套餐权益文案 | `GET /family/plans` 已有，字段不够细 | 需要 `features: string[]` 而非一段文案 |
+| `login/f-b*` 注册流程页 | 邀请人、家庭名、成员数 | 已接 `GET /families/invitation` | 剩余字面量是流程说明文案，保留 |
+
+### 对已定契约的两处补充
+
+1. **`Visit.summary` 撑不起摘要页**。现在只是 `string[]`，但页面要的是「医嘱大白话 / 医生原话 / 用药要点 / 未问问题」四种不同版式。
+   建议 `GET /summaries/{visit_id}` 返回结构化对象，而不是让前端去猜一段文本该怎么排版。
+2. **`JoinResult` 缺 `inviter_nickname`**。加入成功页文案「已加入 ×× 的家庭」现在只能退化成「已加入 家人的家庭」——这是实测出来的，不是推测。
+
 ## 前端已按此实现，联调时的自查顺序
 
 1. 请求没发出 / 浏览器报 `ERR_FAILED` → 先查 **CORS 预检**是否放行 `Authorization` 与 `Content-Type`。
