@@ -4,18 +4,38 @@
 import { request } from '@/utils/request'
 import type { Family, Visit, UserProfile, Reminder } from '@/types/patient'
 
+/**
+ * 后端 /users/me 目前给的是 nickname / default_view，前端页面读的是 nick / identity。
+ * 在这里做一次归一，页面就不用到处写两套字段名。
+ * avatar_char 与 avatar_color 本来就是前端自己算的（见 docs/api-contract.md）。
+ */
+function toUserProfile(raw: Record<string, unknown>): UserProfile {
+  const nickname = (raw.nickname as string) || (raw.nick as string) || ''
+  return {
+    nick: nickname,
+    avatarChar: nickname.slice(0, 1) || '我',
+    avatarColor: Number(raw.avatar_color ?? 0),
+    identity: (raw.identity as UserProfile['identity'])
+      || (raw.default_view === 'family' ? 'family' : 'patient'),
+    boundPhone: (raw.bound_phone as string) || ''
+  }
+}
+
 /** GET /users/me —— 当前登录用户 */
-export function fetchProfile(): Promise<UserProfile> {
-  return request<UserProfile>({ url: '/users/me' })
+export async function fetchProfile(): Promise<UserProfile> {
+  const raw = await request<Record<string, unknown>>({ url: '/users/me' })
+  return toUserProfile(raw)
 }
 
 /** PUT /users/me —— 更新昵称/头像等资料。后端尚未实现，见 docs/api.md */
-export function putUser(patch: Partial<UserProfile>): Promise<UserProfile> {
-  return request<UserProfile>({
+export async function putUser(patch: Partial<UserProfile>): Promise<UserProfile> {
+  // 线上只认后端已有的字段；avatarChar / avatarColor 是前端派生值，不发
+  const raw = await request<Record<string, unknown>>({
     url: '/users/me',
     method: 'PUT',
-    data: patch as unknown as Record<string, unknown>
+    data: { nickname: patch.nick }
   })
+  return toUserProfile(raw)
 }
 
 /** PUT /users/me/preferences —— 只写界面视角，后端已实现 */

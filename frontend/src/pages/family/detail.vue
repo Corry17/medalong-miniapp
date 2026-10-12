@@ -54,7 +54,8 @@ import type { Visit } from '@/types/patient'
 const fid = ref<string>('')
 
 onLoad((q) => {
-  fid.value = (q && q.id) || 'wang'
+  // 取不到就留空：写死一个假家庭 id 会让页面查不到任何档案
+  fid.value = (q && q.id) || ''
 })
 
 const fam = computed(() => store.family(fid.value))

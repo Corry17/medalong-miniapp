@@ -25,8 +25,9 @@
 后端已实现的 `UserProfile` 是 `{id, nickname, avatar_url, default_view}`，
 前端 `src/types/patient.ts` 期望的是 `{nick, avatar_char, avatar_color, identity, bound_phone}`。
 
-前端按「后端为准」改了自己的类型，所以**请后端在 `/users/me` 的 `data` 里补齐下面这些字段**，
-其中 `avatar_char` / `avatar_color` 前端可以自己算（见各接口的第三段），标 *必须* 的不能少：
+前端已在 `api/patient.ts` 的 `toUserProfile()` 做了一层归一：读 `nickname` 当昵称、
+按昵称首字算头像字、`default_view` 推 identity。所以**这一组现在能跑通**，
+但下面两项后端仍需补，前端无法自己算出来：
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -34,7 +35,7 @@
 | `nickname` | string\|null | 已实现 |
 | `avatar_url` | string\|null | 已实现 |
 | `default_view` | `"self"`\|`"family"`\|null | 已实现。`null` = 还没选过身份，前端据此弹注册第 3 步 |
-| `identity` *必须* | `"patient"`\|`"family"` | 该用户在**当前家庭**里的身份，来自 `family_member.role`。多家庭时按 `X-Family-Id` 或 `?family_id=` 决定取哪一条 |
+| `identity` | `"patient"`\|`"family"` | 后端没给时前端按 `default_view` 推（family→family，其余→patient） | 该用户在**当前家庭**里的身份，来自 `family_member.role`。多家庭时按 `X-Family-Id` 或 `?family_id=` 决定取哪一条 |
 | `bound_phone` | string\|null | 脱敏手机号，如 `138****8000`。前端只展示，不参与逻辑 |
 
 ---

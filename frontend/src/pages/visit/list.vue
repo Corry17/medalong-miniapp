@@ -193,8 +193,10 @@ import { store } from '@/store/patient'
 import { toast } from '@/utils/toast'
 import type { Visit } from '@/types/patient'
 
-/* 页面当前按「我的小家」展示档案（源 HTML 中档案中心默认家庭） */
-const currentFid = ref<string>('wang')
+/* 家庭由接口决定：没手动切过就取 /families/mine 的第一个，
+   绝不能写死 id——后端返回的是 ULID/自增主键，硬编码会让整页查不到档案 */
+const pickedFid = ref<string>('')
+const currentFid = computed<string>(() => pickedFid.value || store.state.families[0]?.id || '')
 const familyName = computed<string>(() => store.family(currentFid.value)?.name ?? '我的小家')
 
 const list = computed<Visit[]>(() => store.visitsOf(currentFid.value))
