@@ -43,7 +43,7 @@ import AuthConfirmModal from '@/components/AuthConfirmModal.vue'
 import { login } from '@/api/auth'
 import { store } from '@/store/patient'
 import { toast } from '@/utils/toast'
-import { getPendingInviteToken } from '@/utils/invite'
+import { getPendingInviteToken, setNeedsProfile } from '@/utils/invite'
 
 const m1Visible = ref(false)
 const m2Visible = ref(false)
@@ -69,6 +69,7 @@ async function authDone(): Promise<void> {
     const result = await login()
     store.state.user = result.user
     store.setLoggedIn(true)
+    setNeedsProfile(result.needs_profile)
     // 邀请 token 是启动时从分享链接里捕获的，不是页面上能自己造的。
     // 有 pending 邀请就先走「加入家庭」确认页，没有才按是否选过身份分流。
     if (getPendingInviteToken()) {

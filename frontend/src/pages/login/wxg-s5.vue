@@ -9,16 +9,16 @@
     </view>
     <scroll-view class="wxg-body" scroll-y>
       <view class="wxg-pf">
-        <view class="wxg-locktip">💡 李小明 已在邀请时为你指定身份，如需调整请谨慎操作</view>
+        <view class="wxg-locktip">💡 {{ inviter }} 邀请你加入「{{ familyName }}」，下面选的身份会写进这个家庭</view>
         <view class="wxg-ava">
           <view class="av">
-            妈
+            {{ avatarChar }}
             <view class="cam"><SvgIcon :name="3" color="#FF8C69" /></view>
           </view>
         </view>
         <view class="wxg-field">
           <text class="field-label">昵称 <text class="em">*</text></text>
-          <input v-model="nick" class="field-input" />
+          <input v-model="nick" class="field-input" placeholder="怎么称呼你？" />
         </view>
         <view class="wxg-field">
           <text class="field-label">你的身份 <text class="em">*</text></text>
@@ -46,21 +46,67 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import SvgIcon from '@/components/SvgIcon.vue'
 import { store } from '@/store/patient'
+import { joinFamily } from '@/api/family'
+import {
+  getPendingInviteToken,
+  clearPendingInviteToken,
+  clearNeedsProfile
+} from '@/utils/invite'
+import { toast } from '@/utils/toast'
 
-const nick = ref<string>('李秀兰')
+const nick = ref<string>('')
+const inviter = ref('家人')
+const familyName = ref('')
+
+/** 头像字跟着昵称走，让用户在点保存前就看到家人将来看到的样子 */
+const avatarChar = computed(() => nick.value.trim().slice(0, 1) || '我')
+const saving = ref(false)
+
+onLoad(() => {
+  try {
+    const raw = uni.getStorageSync('medalong_invite_preview')
+    if (raw) {
+      const p = JSON.parse(raw as string) as { inviterNickname?: string; familyName?: string }
+      if (p.inviterNickname) inviter.value = p.inviterNickname
+      familyName.value = p.familyName || ''
+    }
+  } catch {
+    /* 读不到就退回「家人」，不影响填昵称 */
+  }
+})
 
 function backS3(): void {
   uni.redirectTo({ url: '/pages/login/wxg-s3' })
 }
 
-function saveJoin(): void {
-  const finalNick = nick.value.trim() || '李秀兰'
-  store.updateUser({ nick: finalNick, identity: 'patient' })
-  store.setLoggedIn(true)
-  uni.redirectTo({ url: '/pages/login/wxg-s6' })
+async function saveJoin(): Promise<void> {
+  const finalNick = nick.value.trim()
+  if (!finalNick) {
+    toast('请先填写昵称')
+    return
+  }
+  if (saving.value) return
+  saving.value = true
+  try {
+    // 先落资料再入家庭：join 会带上昵称生成的成员名，顺序反了家人看到的还是空
+    await store.updateUser({ nick: finalNick, identity: 'patient' })
+    const token = getPendingInviteToken()
+    if (token) {
+      const result = await joinFamily(token, 'patient')
+      uni.setStorageSync('medalong_last_joined_family', JSON.stringify(result))
+      clearPendingInviteToken()
+    }
+    store.setLoggedIn(true)
+    clearNeedsProfile()
+    uni.redirectTo({ url: '/pages/login/wxg-s6' })
+  } catch (e) {
+    saving.value = false
+    toast((e as Error).message || '保存失败，请重试')
+  }
 }
 </script>
 

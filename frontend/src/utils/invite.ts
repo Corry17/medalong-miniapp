@@ -59,3 +59,22 @@ export function getPendingInviteToken(): string {
 export function clearPendingInviteToken(): void {
   uni.removeStorageSync(TOKEN_KEY)
 }
+
+const NEEDS_PROFILE_KEY = 'medalong_needs_profile'
+
+/**
+ * 登录响应里的 needs_profile 暂存一下。
+ * 「要不要先去完善资料」这个判断只有登录那一刻最准（后端刚查完 user_identity 和资料字段），
+ * 等到 s4 再问一次是多一趟请求，而且中途用户可能已经填过了。
+ */
+export function setNeedsProfile(value: boolean): void {
+  uni.setStorageSync(NEEDS_PROFILE_KEY, value ? '1' : '')
+}
+
+export function getNeedsProfile(): boolean {
+  return uni.getStorageSync(NEEDS_PROFILE_KEY) === '1'
+}
+
+export function clearNeedsProfile(): void {
+  uni.removeStorageSync(NEEDS_PROFILE_KEY)
+}

@@ -40,16 +40,56 @@
 <script setup lang="ts">
 import { onReady } from '@dcloudio/uni-app'
 import SvgIcon from '@/components/SvgIcon.vue'
+import { joinFamily, type JoinResult } from '@/api/family'
+import {
+  getPendingInviteToken,
+  clearPendingInviteToken,
+  getNeedsProfile,
+  clearNeedsProfile
+} from '@/utils/invite'
+import { store } from '@/store/patient'
+import { toast } from '@/utils/toast'
+
+const JOINED_KEY = 'medalong_last_joined_family'
 
 function backS3(): void {
   uni.redirectTo({ url: '/pages/login/wxg-s3' })
 }
 
-onReady(() => {
-  // 模拟 openid 查库：新用户分支 → 完善资料页（S5）
-  setTimeout(() => {
+function stash(result: JoinResult): void {
+  uni.setStorageSync(JOINED_KEY, JSON.stringify(result))
+  clearPendingInviteToken()
+  clearNeedsProfile()
+}
+
+/** 邀请分支里新用户身份固定为患者（S5 的身份卡是锁定的）；老用户按他自己选过的走 */
+function roleOfJoin(): 'patient' | 'companion' {
+  return getNeedsProfile() || store.state.user.identity === 'patient' ? 'patient' : 'companion'
+}
+
+onReady(async () => {
+  const token = getPendingInviteToken()
+  if (!token) {
+    uni.redirectTo({ url: '/pages/login/wxg-s1' })
+    return
+  }
+  // 这一页对应后端「拿 openid 查库再决定走哪条分支」，本来就有一次网络往返，
+  // 提示闪一下反而像出错了，所以保留一点时长
+  await new Promise((r) => setTimeout(r, 1200))
+
+  if (getNeedsProfile()) {
+    // 新用户：先去完善资料，昵称填好再由 S5 提交 join，否则会带着空昵称加入家庭
     uni.redirectTo({ url: '/pages/login/wxg-s5' })
-  }, 1600)
+    return
+  }
+
+  try {
+    stash(await joinFamily(token, roleOfJoin()))
+    uni.redirectTo({ url: '/pages/login/wxg-s6' })
+  } catch (e) {
+    toast((e as Error).message || '加入失败，请重试')
+    uni.redirectTo({ url: '/pages/login/wxg-s3' })
+  }
 })
 </script>
 

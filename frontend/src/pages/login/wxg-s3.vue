@@ -43,14 +43,12 @@
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import SvgIcon from '@/components/SvgIcon.vue'
-import { previewInvitation, joinFamily, type InvitationPreview } from '@/api/family'
+import { previewInvitation, type InvitationPreview } from '@/api/family'
 import { getPendingInviteToken, clearPendingInviteToken } from '@/utils/invite'
 import { store } from '@/store/patient'
 import { toast } from '@/utils/toast'
 
 const preview = ref<InvitationPreview | null>(null)
-const joining = ref(false)
-
 const inviterChar = computed(() => (preview.value?.inviterNickname || '家').slice(0, 1))
 
 /**
@@ -84,30 +82,24 @@ onLoad(async () => {
       return
     }
     preview.value = p
+    uni.setStorageSync('medalong_invite_preview', JSON.stringify(p))
   } catch (e) {
     toast((e as Error).message || '邀请已失效')
     uni.redirectTo({ url: '/pages/login/wxg-s1' })
   }
 })
 
-async function joinNow(): Promise<void> {
-  const token = getPendingInviteToken()
-  if (!token || joining.value) return
-  joining.value = true
-  try {
-    const result = await joinFamily(token, role.value)
-    // 交给加入成功页渲染，避免那一页再写死家庭名和邀请人
-    uni.setStorageSync('medalong_last_joined_family', JSON.stringify(result))
-    clearPendingInviteToken()
-    uni.redirectTo({ url: '/pages/login/wxg-s6' })
-  } catch (e) {
-    joining.value = false
-    toast((e as Error).message || '加入失败，请重试')
-  }
-}
-
 function backDirect(): void {
   uni.redirectTo({ url: '/pages/login/wxg-s1' })
+}
+
+/**
+ * 确认页不直接调 join：新用户得先去完善资料（S5），
+ * 否则会以空昵称加入家庭。分流判断放在 S4 那个过渡页里做。
+ */
+function joinNow(): void {
+  if (!preview.value) return
+  uni.redirectTo({ url: '/pages/login/wxg-s4' })
 }
 </script>
 
