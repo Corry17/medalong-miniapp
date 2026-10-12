@@ -241,12 +241,12 @@ function pickFamily(id: string): void {
 function onDate(e: { detail: { value: string } }): void {
   form.date = e.detail.value
 }
-function confirmCreate(): void {
+async function confirmCreate(): Promise<void> {
   if (!canCreate.value) {
     toast('请先填写科室')
     return
   }
-  const v = store.createVisit({
+  const v = await store.createVisit({
     familyId: form.familyId,
     patientId: form.patientId,
     dept: form.dept.trim(),
@@ -303,8 +303,8 @@ function openRo(id: string): void {
   roVisit.value = store.state.visits.find((v) => v.id === id) ?? null
   roMask.value = true
 }
-function clone(id: string): void {
-  const v = store.cloneAsFollowup(id)
+async function clone(id: string): Promise<void> {
+  const v = await store.cloneAsFollowup(id)
   roMask.value = false
   if (v) {
     store.setCurrent(v.id)

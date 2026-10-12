@@ -9,13 +9,14 @@ import { onShow } from '@dcloudio/uni-app'
 import SvgIcon from '@/components/SvgIconF.vue'
 import NotifCenter from '@/components/NotifCenter.vue'
 import { fetchHome } from '@/utils/api-family'
+import { familyContext, ensureFamily } from '@/store/family'
 import type { HomeData } from '@/types/family'
 
 const home = ref<HomeData | null>(null)
 const showNotif = ref(false)
 
-onShow(() => {
-  fetchHome().then((d) => (home.value = d))
+onShow(async () => {
+  if (await ensureFamily()) home.value = await fetchHome(familyContext.familyId)
 })
 
 function enterRoom() {

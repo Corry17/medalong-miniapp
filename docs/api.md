@@ -2,6 +2,9 @@
 
 接口设计草案，实现时在 `backend/app/api/v1/` 下按下表分模块落地（一个功能页面组一个文件）。
 
+> **字段级契约见 [api-contract.md](./api-contract.md)** —— 前端已删除全部 mock，
+> 那份文档里写的就是前端此刻会去读的字段，缺一个就是页面上的一块空白。
+
 所有接口前缀 `/api/v1`，除 `auth/*`、`health` 与协议读取接口（`GET /agreements`、
 `GET /agreements/{code}`）外均需 `Authorization: Bearer <access_token>`。
 协议读取免鉴权是因为登录页底部的《用户协议》链接在登录前就要能点开。
@@ -11,7 +14,7 @@
 
 > 2026-09-29 按当前工程更新（玉兔·患者端 + 嫦娥·家属端合并后的单工程 frontend/）。
 > 前端数据流：`pages/*` → `api/patient.ts`（患者）/ `utils/api-family.ts`（家属）→ `utils/request.ts`（统一封装，`direct`/`cloudrun` 双模式，自动拼 `/api/v1` 前缀并解包 `{code,message,data}`）。
-> Mock 开关：`.env.*` 的 `VITE_USE_MOCK`（默认 `true` = 本地演示数据；切真实后端改 `false` 即可，页面代码不需改动）。
+> Mock 已于 2026-10-09 全部移除：`VITE_USE_MOCK` 开关与 `src/mock/` 都已删除，页面每次 onShow 直接打后端。
 > "后端"列：✓=已实现，~=部分实现，✗=待实现（按本表在 `backend/app/api/v1/` 落地）。
 
 ### 患者端（玉兔）pages
@@ -40,7 +43,7 @@
 | `pages/prepare/f-pre`（诊前协同） | `GET /family/supplement-friends` | ✗ |
 | `pages/summary/f-summary`（就诊摘要） | `GET /family/summary-medications` | ✗ |
 
-> 家属端 `/family/*` 为 BFF 风格聚合接口（一页一次拉齐），后端落地时保持这些路径与统一响应体即可被前端直接切换调用（改 `VITE_USE_MOCK=false`）。
+> 家属端 `/family/*` 为 BFF 风格聚合接口（一页一次拉齐），必须显式带 `family_id` / `visit_id` / `date`。
 
 ## 协议与授权（注册 9 步）
 

@@ -16,6 +16,7 @@ import { computed, ref } from 'vue'
 import SvgIcon from '@/components/SvgIconF.vue'
 import NotifCenter from '@/components/NotifCenter.vue'
 import LogoutSheet from '@/components/LogoutSheet.vue'
+import { familyContext, ensureFamily } from '@/store/family'
 import {
   fetchLogs,
   fetchPlans,
@@ -34,7 +35,9 @@ const showLogout = ref(false)
 
 fetchProfile().then((d) => (profile.value = d))
 fetchPlans().then((d) => (plans.value = d.map((p) => ({ ...p }))))
-fetchLogs().then((d) => (logs.value = d))
+void (async () => {
+  if (await ensureFamily()) logs.value = await fetchLogs(familyContext.familyId)
+})()
 
 onHide(() => {
   // 与线上 go() 一致：离开我的页回到主视图

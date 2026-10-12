@@ -178,7 +178,7 @@ function doInvite(): void {
 }
 
 function loadDemo(): void {
-  store.resetToSeed()
+  store.hydrate()
   toast('已载入演示数据，可查看完整页与各 Tab')
 }
 </script>

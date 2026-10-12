@@ -8,6 +8,7 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import SupplementSheet from '@/components/SupplementSheet.vue'
 import { fetchSupplementFriends } from '@/utils/api-family'
+import { familyContext } from '@/store/family'
 import type { SupplementFriend } from '@/types/family'
 
 interface ObsItem {
@@ -67,7 +68,7 @@ const supplementVisible = ref(false)
 const friends = ref<SupplementFriend[]>([])
 
 onShow(() => {
-  fetchSupplementFriends().then((d) => (friends.value = d))
+  if (familyContext.visitId) fetchSupplementFriends(familyContext.visitId).then((d) => (friends.value = d))
 })
 
 function openSupplement() {

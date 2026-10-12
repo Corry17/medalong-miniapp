@@ -14,6 +14,7 @@ import { onShow, onHide } from '@dcloudio/uni-app'
 import SvgIcon from '@/components/SvgIconF.vue'
 import NotifCenter from '@/components/NotifCenter.vue'
 import SupplementSheet from '@/components/SupplementSheet.vue'
+import { familyContext, ensureFamily, setDate, setVisit } from '@/store/family'
 import {
   fetchArchiveRows,
   fetchChatMsgs,
@@ -75,22 +76,33 @@ const showScs = ref(false)
 const scsFriends = ref<SupplementFriend[]>([])
 const scsCount = computed(() => scsFriends.value.filter((f) => f.picked).length)
 
-/* ---------- 选中态（日期/就诊人）---------- */
-const selectedDateId = ref('d2')
-const selectedPersonId = ref('p1')
+/* ---------- 选中态（日期/就诊人）----------
+   存在全局家庭上下文里，页面切换后回来仍停在原来那次就诊上 */
+const selectedDateId = computed(() => familyContext.dateId)
+const selectedPersonId = computed(() => familyContext.visitId)
 
-onShow(() => {
-  fetchDateOptions().then((d) => (dates.value = d))
-  fetchConsultFamilyCard().then((d) => (familyCard.value = d))
-  fetchChatMsgs().then((d) => (chatMsgs.value = d))
-  fetchSummaryMedications().then((d) => (summaryMeds.value = d))
-  fetchReminds().then((d) => (reminds.value = d.map((r) => ({ ...r }))))
-  fetchVisitStages().then((d) => (stages.value = d))
-  fetchArchiveRows().then((d) => (archives.value = d))
-  fetchNotifications().then((d) => (notifications.value = d))
-  fetchSaidComplaint().then((d) => (saidComplaint.value = d))
-  fetchObservationGroups().then((d) => (obsGroups.value = d))
-  fetchSupplementFriends().then((d) => (scsFriends.value = d.map((f) => ({ ...f }))))
+onShow(async () => {
+  if (!(await ensureFamily())) return
+  const fid = familyContext.familyId
+
+  notifications.value = await fetchNotifications()
+
+  dates.value = await fetchDateOptions(fid)
+  // 缓存里的日期可能已经不在列表里（跨天了），以列表为准重新选
+  if (!dates.value.some((d) => d.id === familyContext.dateId)) {
+    setDate(dates.value.find((d) => d.selected)?.id ?? dates.value[0]?.id ?? '')
+  }
+
+  familyCard.value = await fetchConsultFamilyCard(fid, familyContext.dateId)
+  const persons = familyCard.value?.persons ?? []
+  // 就诊人换成别的了，之前那次就诊就不该继续用
+  if (!persons.some((x) => x.id === familyContext.visitId)) {
+    setVisit(persons.find((x) => x.selected)?.id ?? persons[0]?.id ?? '')
+  }
+  await loadVisitScoped()
+
+  archives.value = await fetchArchiveRows(fid, familyContext.dateId)
+  reminds.value = (await fetchReminds(fid)).map((r) => ({ ...r }))
 
   // 支持从首页大卡/通知/通知中心带参进入指定视图
   const app = getApp<{ globalData?: Record<string, unknown> }>()
@@ -105,6 +117,27 @@ onShow(() => {
     app.globalData = { ...(app.globalData || {}), consultView: '' }
   }
 })
+
+/** 依赖「哪次就诊」的那几块；切换就诊人或进入 remote/pre/summary 视图时重拉 */
+async function loadVisitScoped(): Promise<void> {
+  const vid = familyContext.visitId
+  if (!vid) return
+  const [msgs, meds, st, said, obs, friends] = await Promise.all([
+    fetchChatMsgs(vid),
+    fetchSummaryMedications(vid),
+    fetchVisitStages(vid),
+    fetchSaidComplaint(vid),
+    fetchObservationGroups(vid),
+    fetchSupplementFriends(vid)
+  ])
+  chatMsgs.value = msgs
+  summaryMeds.value = meds
+  stages.value = st
+  saidComplaint.value = said
+  obsGroups.value = obs
+  scsFriends.value = friends.map((f) => ({ ...f }))
+}
+
 
 onHide(() => {
   resetPre()
@@ -122,10 +155,12 @@ function backMain() {
 
 /* ============ 日期 / 就诊人 ============ */
 function pickDate(d: DateOption) {
-  selectedDateId.value = d.id
+  setDate(d.id)
+  void loadVisitScoped()
 }
 function pickPerson(p: PersonOption) {
-  selectedPersonId.value = p.id
+  setVisit(p.id)
+  void loadVisitScoped()
 }
 
 /* ============ 诊前观察 ============ */

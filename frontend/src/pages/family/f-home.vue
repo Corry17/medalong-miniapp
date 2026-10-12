@@ -32,7 +32,7 @@ function goHome() {
 }
 
 function showDetail(card: FamilyCardData) {
-  fetchFamilyDetail().then((d) => {
+  fetchFamilyDetail(card.id).then((d) => {
     // 以点击的家庭名为权威头
     detail.value = { ...d, name: card.name, countText: `${card.memberCount} 位家人 · 本月 ${card.visits} 次就诊` }
     detailTitle.value = card.name

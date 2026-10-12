@@ -41,6 +41,9 @@ import { ref } from 'vue'
 import SvgIcon from '@/components/SvgIcon.vue'
 import AgreementModal from '@/components/AgreementModal.vue'
 import AuthConfirmModal from '@/components/AuthConfirmModal.vue'
+import { login } from '@/api/auth'
+import { store } from '@/store/patient'
+import { toast } from '@/utils/toast'
 
 const m1Visible = ref(false)
 const m2Visible = ref(false)
@@ -60,9 +63,19 @@ function backToM1(): void {
     m1Visible.value = true
   }, 120)
 }
-function authDone(): void {
+async function authDone(): Promise<void> {
   m2Visible.value = false
-  uni.redirectTo({ url: '/pages/login/wxg-s2' })
+  try {
+    const result = await login()
+    store.state.user = result.user
+    store.setLoggedIn(true)
+    // needs_profile 为 true 表示还没选过身份，接着走注册第 2 步；老用户直接进首页
+    uni[result.needs_profile ? 'redirectTo' : 'reLaunch']({
+      url: result.needs_profile ? '/pages/login/wxg-s2' : '/pages/home/index'
+    })
+  } catch (e) {
+    toast((e as Error).message || '登录失败，请重试')
+  }
 }
 function goInvite(): void {
   uni.redirectTo({ url: '/pages/login/wxg-s3?flow=invite' })

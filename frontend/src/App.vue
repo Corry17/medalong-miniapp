@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import { onLaunch } from '@dcloudio/uni-app'
+import { onLaunch, onShow } from '@dcloudio/uni-app'
+import { store } from '@/store/patient'
 
 onLaunch(() => {
   console.log('安诊同行 启动')
+})
+
+// 已登录时回到前台就重新拉一次：档案状态、提醒这些都在服务端变了
+onShow(() => {
+  if (store.state.loggedIn) void store.hydrate()
 })
 </script>
 
