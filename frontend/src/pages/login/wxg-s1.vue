@@ -18,7 +18,6 @@
         <view class="wxg-cta-wrap">
           <view class="wxg-wbtn" hover-class="wbtn-hover" @click="requestAuth">微信一键登录</view>
           <view class="wxg-wel-foot">登录即代表同意 <text class="wel-link">《平台服务协议》</text> 与 <text class="wel-link">《隐私政策》</text></view>
-          <view class="wxg-demo-link" hover-class="demo-hover" @click="goInvite">▸ 模拟收到家人微信邀请链接</view>
         </view>
       </view>
     </scroll-view>
@@ -44,6 +43,7 @@ import AuthConfirmModal from '@/components/AuthConfirmModal.vue'
 import { login } from '@/api/auth'
 import { store } from '@/store/patient'
 import { toast } from '@/utils/toast'
+import { getPendingInviteToken } from '@/utils/invite'
 
 const m1Visible = ref(false)
 const m2Visible = ref(false)
@@ -69,16 +69,18 @@ async function authDone(): Promise<void> {
     const result = await login()
     store.state.user = result.user
     store.setLoggedIn(true)
-    // needs_profile 为 true 表示还没选过身份，接着走注册第 2 步；老用户直接进首页
-    uni[result.needs_profile ? 'redirectTo' : 'reLaunch']({
-      url: result.needs_profile ? '/pages/login/wxg-s2' : '/pages/home/index'
-    })
+    // 邀请 token 是启动时从分享链接里捕获的，不是页面上能自己造的。
+    // 有 pending 邀请就先走「加入家庭」确认页，没有才按是否选过身份分流。
+    if (getPendingInviteToken()) {
+      uni.redirectTo({ url: '/pages/login/wxg-s3?flow=invite' })
+    } else if (result.needs_profile) {
+      uni.redirectTo({ url: '/pages/login/wxg-s2' })
+    } else {
+      uni.reLaunch({ url: '/pages/home/index' })
+    }
   } catch (e) {
     toast((e as Error).message || '登录失败，请重试')
   }
-}
-function goInvite(): void {
-  uni.redirectTo({ url: '/pages/login/wxg-s3?flow=invite' })
 }
 </script>
 

@@ -277,6 +277,51 @@
 
 ---
 
+## 家庭邀请（后端已实现，前端刚接上）
+
+前端原先靠登录页一个「▸ 模拟收到家人微信邀请链接」的按钮进这套界面，**该按钮已删除**。
+现在 token 的真实来源是小程序启动参数：`utils/invite.ts` 在 `onLaunch` 里从
+`getLaunchOptionsSync().query.token`（或 `scene` 里的 `token%3D…`）捕获并暂存，
+等 `POST /auth/wechat/login` 完成后由 `wxg-s3` 消费。H5 侧支持地址栏 `?token=`。
+
+### `GET /families/invitation?token=` — 预览邀请
+
+前端发：query `token`。
+前端读（已按后端 `InvitationPreview` 对齐，`family_id` 是 int，前端统一转字符串）：
+
+| 字段 | 类型 | 前端怎么用 |
+| --- | --- | --- |
+| `state` | `joinable`/`can_rejoin`/`already_member`/`self`/`invalid` | **有效性完全由服务端判定**，前端不自己算过期和名额。`already_member` → 提示后直接进首页；`invalid`/`self` → 静默回登录页 |
+| `family_id` | int\|null | 转字符串使用 |
+| `family_name` | string\|null | 渲染「「××」」标题 |
+| `inviter_nickname` | string\|null | 渲染「×× 邀请你加入」，首字用作头像 |
+| `expires_at` | string\|null | 暂不展示 |
+| `other_family_count` | number | >0 且以患者身份加入时要提示「就诊记录将同时对多个家庭可见」。**前端目前还没做这个提示，是待办** |
+
+### `POST /families/join` — 接受邀请
+
+前端发 `{token, role}`，`role` 取 `patient` / `companion`。
+
+**一处原型文案与表结构矛盾，请后端确认**：加入页原来写着「你的身份 患者 **（由邀请者指定）**」，
+但 `family_invitation` 没有被邀请人字段，`InvitationPreview` 也不返回 role——邀请者无从指定。
+前端已改成取**自己在注册第 3 步选的身份**（`user.default_view` 映射），并把那句括号删掉。
+如果将来真要做「邀请者指定身份」，需要加 `invitee_role` 列并在预览里返回，那是另一回事。
+
+前端读 `JoinResult`：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `state` | `joined`/`rejoined`/`already_member` | |
+| `family_id` | int | 前端转字符串 |
+| `family_name` | string | 加入成功页标题 |
+| `role` | `patient`/`companion` | |
+| `inviter_nickname` | string | **请补上**。成功页文案「已加入 ×× 的家庭」需要它，现在只能退化成「已加入 家人 的家庭」 |
+
+加入成功后前端会 `GET /families/mine` 重新 hydrate，用真实成员数渲染「家庭成员 · 共 N 人」，
+所以 **join 之后 `/families/mine` 必须立刻能查到这个新家庭**（别放在最终一致性后面）。
+
+---
+
 ## 前端已按此实现，联调时的自查顺序
 
 1. 请求没发出 / 浏览器报 `ERR_FAILED` → 先查 **CORS 预检**是否放行 `Authorization` 与 `Content-Type`。
@@ -286,3 +331,5 @@
    这是设计如此（没家庭就没内容），不是 bug。
 4. 所有请求都 401 → 前端只在 `loggedIn` 为真时才 hydrate；如果登录接口没通，
    `POST /auth/wechat/login` 必须在小程序真机或开发者工具里测，H5 拿不到 `code`。
+5. 邀请页不出现 → 检查启动参数里有没有 `token`。开发者工具模拟时用「编译模式 → 启动参数」加
+   `token=xxx`，页面里已经没有任何手动进入邀请流程的入口了。

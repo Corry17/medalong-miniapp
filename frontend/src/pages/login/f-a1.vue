@@ -32,9 +32,6 @@
     <view class="ceg-cta-stick">
       <view class="ceg-btn" hover-class="ceg-btn-hover" @click="openM1">微信一键登录</view>
       <view class="ceg-footnote">登录即代表同意《平台服务协议》与《隐私政策》</view>
-      <view class="ceg-demo" hover-class="ceg-demo-hover" @click="goB1">
-        ▸ 模拟收到家人微信邀请链接
-      </view>
     </view>
 
     <!-- M1 申请权限（登录门） -->
@@ -52,10 +49,6 @@ const showM1 = ref(false)
 
 function openM1() {
   showM1.value = true
-}
-
-function goB1() {
-  uni.navigateTo({ url: '/pages/login/f-b1' })
 }
 
 function onAuthDone() {

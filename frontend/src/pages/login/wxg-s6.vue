@@ -5,8 +5,11 @@
       <view class="succ">
         <view class="succic"><SvgIcon :name="4" color="#FF8C69" /></view>
         <view class="succ-h2">您已成功加入</view>
-        <view class="succ-p">已加入 李小明 的家庭<text class="br"></text>「李家健康」</view>
-        <view class="familychip"><SvgIcon :name="7" color="#FF8C69" /><text>家庭成员 · 共 3 人</text></view>
+        <view class="succ-p">已加入 {{ inviter || '家人' }} 的家庭<text class="br"></text>「{{ familyName }}」</view>
+        <view v-if="memberCount" class="familychip">
+          <SvgIcon :name="7" color="#FF8C69" />
+          <text>家庭成员 · 共 {{ memberCount }} 人</text>
+        </view>
         <view class="succ-actions">
           <view class="sbtn fill" hover-class="tap-dim" @click="enterFamily">查看家庭成员</view>
           <view class="sbtn ghost" hover-class="tap-dim" @click="enterHome">直接进入首页</view>
@@ -18,7 +21,34 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import SvgIcon from '@/components/SvgIcon.vue'
+import { store } from '@/store/patient'
+
+const inviter = ref('')
+const familyName = ref('')
+const memberCount = ref(0)
+
+onLoad(async () => {
+  // 家庭名来自刚才 POST /families/join 的回执，成员数要等档案刷完才有
+  try {
+    const raw = uni.getStorageSync('medalong_last_joined_family')
+    if (raw) {
+      const joined = JSON.parse(raw as string) as { familyName?: string }
+      familyName.value = joined.familyName || ''
+      uni.removeStorageSync('medalong_last_joined_family')
+    }
+  } catch {
+    /* 读不到回执就只展示家庭名为空，不拦用户进首页 */
+  }
+  await store.hydrate()
+  const fam = store.state.families.find((f) => f.name === familyName.value) ?? store.state.families[0]
+  if (fam) {
+    familyName.value = fam.name
+    memberCount.value = fam.members.length
+  }
+})
 
 function enterFamily(): void {
   uni.reLaunch({ url: '/pages/family/index' })
